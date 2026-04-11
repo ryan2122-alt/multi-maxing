@@ -1,8 +1,9 @@
 import { Feather } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
+import * as FaceDetector from "expo-face-detector";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Platform,
@@ -25,11 +26,10 @@ import { generateCategories, useApp } from "@/context/AppContext";
 import { PaywallScreen } from "@/screens/PaywallScreen";
 import { useColors } from "@/hooks/useColors";
 
-function ScanLine() {
-  const colors = useColors();
+function ScanLine({ color }: { color: string }) {
   const translateY = useSharedValue(0);
 
-  React.useEffect(() => {
+  useEffect(() => {
     translateY.value = withRepeat(
       withSequence(
         withTiming(280, { duration: 1600, easing: Easing.inOut(Easing.sin) }),
@@ -43,8 +43,8 @@ function ScanLine() {
   const lineStyle = useAnimatedStyle(() => ({ transform: [{ translateY: translateY.value }] }));
 
   return (
-    <Animated.View style={[styles.scanLine, { backgroundColor: colors.primary + "BB" }, lineStyle]}>
-      <View style={[styles.scanGlow, { backgroundColor: colors.primary + "33" }]} />
+    <Animated.View style={[styles.scanLine, { backgroundColor: color + "BB" }, lineStyle]}>
+      <View style={[styles.scanGlow, { backgroundColor: color + "33" }]} />
     </Animated.View>
   );
 }
@@ -53,7 +53,7 @@ function PulseRing({ color }: { color: string }) {
   const scale = useSharedValue(1);
   const opacity = useSharedValue(0.7);
 
-  React.useEffect(() => {
+  useEffect(() => {
     scale.value = withRepeat(withTiming(1.4, { duration: 1000, easing: Easing.out(Easing.ease) }), -1, true);
     opacity.value = withRepeat(withTiming(0, { duration: 1000 }), -1, true);
   }, [scale, opacity]);
@@ -71,14 +71,14 @@ function PulseRing({ color }: { color: string }) {
   );
 }
 
-function FaceGuide({ color }: { color: string }) {
+function FaceGuide({ cornerColor, scanLineColor }: { cornerColor: string; scanLineColor: string }) {
   return (
     <View style={styles.faceGuide} pointerEvents="none">
-      <View style={[styles.corner, styles.tl, { borderColor: color }]} />
-      <View style={[styles.corner, styles.tr, { borderColor: color }]} />
-      <View style={[styles.corner, styles.bl, { borderColor: color }]} />
-      <View style={[styles.corner, styles.br, { borderColor: color }]} />
-      <ScanLine />
+      <View style={[styles.corner, styles.tl, { borderColor: cornerColor }]} />
+      <View style={[styles.corner, styles.tr, { borderColor: cornerColor }]} />
+      <View style={[styles.corner, styles.bl, { borderColor: cornerColor }]} />
+      <View style={[styles.corner, styles.br, { borderColor: cornerColor }]} />
+      <ScanLine color={scanLineColor} />
     </View>
   );
 }
@@ -124,6 +124,8 @@ function WebFallback({ onAnalyze, freeScansUsed, isPro }: { onAnalyze: () => voi
   );
 }
 
+const FACE_CHECK_INTERVAL = 2000;
+
 export function ScanScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
@@ -134,13 +136,57 @@ export function ScanScreen() {
   const [analyzing, setAnalyzing] = useState(false);
   const [analyzeProgress, setAnalyzeProgress] = useState(0);
   const [showPaywall, setShowPaywall] = useState(false);
+  const [noFaceError, setNoFaceError] = useState(false);
+
+  const [faceInFrame, setFaceInFrame] = useState<boolean | null>(null);
+  const faceCheckActive = useRef(true);
+  const faceCheckTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+
   const progressAnim = useSharedValue(0);
   const captureScale = useSharedValue(1);
 
   const progressStyle = useAnimatedStyle(() => ({ width: `${progressAnim.value * 100}%` }));
   const btnStyle = useAnimatedStyle(() => ({ transform: [{ scale: captureScale.value }] }));
 
+  useEffect(() => {
+    if (Platform.OS === "web" || !permission?.granted) return;
+
+    faceCheckActive.current = true;
+
+    const checkFace = async () => {
+      if (!faceCheckActive.current || !cameraRef.current || analyzing || capturing) return;
+      try {
+        const snap = await cameraRef.current.takePictureAsync({
+          quality: 0.1,
+          base64: false,
+          skipProcessing: true,
+        } as Parameters<CameraView["takePictureAsync"]>[0]);
+        if (!snap?.uri || !faceCheckActive.current) return;
+        const result = await FaceDetector.detectFacesAsync(snap.uri, {
+          mode: FaceDetector.FaceDetectorMode.fast,
+          detectLandmarks: FaceDetector.FaceDetectorLandmarks.none,
+          runClassifications: FaceDetector.FaceDetectorClassifications.none,
+        });
+        if (faceCheckActive.current) {
+          setFaceInFrame(result.faces.length > 0);
+        }
+      } catch {
+        // camera may not be ready yet
+      }
+    };
+
+    const initial = setTimeout(checkFace, 1200);
+    faceCheckTimer.current = setInterval(checkFace, FACE_CHECK_INTERVAL);
+
+    return () => {
+      faceCheckActive.current = false;
+      clearTimeout(initial);
+      if (faceCheckTimer.current) clearInterval(faceCheckTimer.current);
+    };
+  }, [permission?.granted, analyzing, capturing]);
+
   const runAnalysis = (photoUri?: string) => {
+    setNoFaceError(false);
     setAnalyzing(true);
     progressAnim.value = 0;
     progressAnim.value = withTiming(1, { duration: 2400, easing: Easing.out(Easing.cubic) });
@@ -182,9 +228,31 @@ export function ScanScreen() {
       withTiming(1, { duration: 120 })
     );
     setCapturing(true);
+
     try {
       const photo = await cameraRef.current?.takePictureAsync({ quality: 0.8, base64: false });
-      runAnalysis(photo?.uri);
+      if (!photo?.uri) {
+        runAnalysis(undefined);
+        return;
+      }
+
+      const result = await FaceDetector.detectFacesAsync(photo.uri, {
+        mode: FaceDetector.FaceDetectorMode.accurate,
+        detectLandmarks: FaceDetector.FaceDetectorLandmarks.none,
+        runClassifications: FaceDetector.FaceDetectorClassifications.none,
+      });
+
+      if (result.faces.length === 0) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+        setCapturing(false);
+        setFaceInFrame(false);
+        setNoFaceError(true);
+        setTimeout(() => setNoFaceError(false), 2800);
+        return;
+      }
+
+      setFaceInFrame(true);
+      runAnalysis(photo.uri);
     } catch {
       runAnalysis(undefined);
     }
@@ -194,7 +262,26 @@ export function ScanScreen() {
   const botPad = Platform.OS === "web" ? 100 : insets.bottom + 20;
 
   const outOfScans = !state.isPro && state.freeScansUsed >= 1;
-  const scanBtnColor = outOfScans ? colors.muted : colors.primary;
+
+  const cornerColor = outOfScans
+    ? "#555"
+    : noFaceError
+    ? "#EF4444"
+    : faceInFrame === true
+    ? "#22C55E"
+    : faceInFrame === false
+    ? "#F59E0B"
+    : colors.primary;
+
+  const scanLineColor = outOfScans
+    ? "#555"
+    : noFaceError
+    ? "#EF4444"
+    : faceInFrame === true
+    ? "#22C55E"
+    : colors.primary;
+
+  const captureReady = !outOfScans && faceInFrame === true && !analyzing && !capturing && !noFaceError;
 
   if (Platform.OS === "web") {
     return (
@@ -261,14 +348,29 @@ export function ScanScreen() {
           </View>
 
           <View style={styles.guideArea}>
-            <FaceGuide color={outOfScans ? "#555" : colors.primary} />
-            {!outOfScans && <PulseRing color={colors.primary} />}
+            <FaceGuide cornerColor={cornerColor} scanLineColor={scanLineColor} />
+            {!outOfScans && <PulseRing color={faceInFrame === true ? "#22C55E" : colors.primary} />}
           </View>
 
           {outOfScans ? (
             <View style={styles.lockedInstruction}>
               <Feather name="lock" size={14} color="rgba(255,255,255,0.75)" />
               <Text style={styles.instruction}>Free scan used · Upgrade to continue</Text>
+            </View>
+          ) : noFaceError ? (
+            <View style={styles.noFaceRow}>
+              <Feather name="alert-circle" size={15} color="#EF4444" />
+              <Text style={[styles.instruction, { color: "#EF4444" }]}>No face detected — move closer</Text>
+            </View>
+          ) : faceInFrame === true ? (
+            <View style={styles.faceDetectedRow}>
+              <Feather name="check-circle" size={15} color="#22C55E" />
+              <Text style={[styles.instruction, { color: "#22C55E" }]}>Face detected — tap to scan</Text>
+            </View>
+          ) : faceInFrame === false ? (
+            <View style={styles.noFaceRow}>
+              <Feather name="alert-triangle" size={15} color="#F59E0B" />
+              <Text style={[styles.instruction, { color: "#F59E0B" }]}>No face in frame — center your face</Text>
             </View>
           ) : (
             <Text style={styles.instruction}>
@@ -307,14 +409,35 @@ export function ScanScreen() {
               <View style={styles.captureRow}>
                 <Animated.View style={btnStyle}>
                   <Pressable
-                    style={[styles.captureOuter, { borderColor: scanBtnColor }]}
+                    style={[
+                      styles.captureOuter,
+                      {
+                        borderColor: captureReady ? "#22C55E" : faceInFrame === false || noFaceError ? "#EF444466" : colors.primary + "88",
+                        opacity: faceInFrame === null ? 0.5 : 1,
+                      },
+                    ]}
                     onPress={handleCapture}
-                    disabled={capturing}
+                    disabled={capturing || faceInFrame === null}
                   >
-                    <View style={[styles.captureInner, { backgroundColor: capturing ? colors.muted : scanBtnColor }]} />
+                    <View
+                      style={[
+                        styles.captureInner,
+                        {
+                          backgroundColor: capturing
+                            ? colors.muted
+                            : captureReady
+                            ? "#22C55E"
+                            : noFaceError
+                            ? "#EF444488"
+                            : colors.primary + "88",
+                        },
+                      ]}
+                    />
                   </Pressable>
                 </Animated.View>
-                <Text style={styles.captureHint}>Tap to scan</Text>
+                <Text style={[styles.captureHint, { color: captureReady ? "#22C55E" : "rgba(255,255,255,0.55)" }]}>
+                  {faceInFrame === null ? "Searching for face..." : captureReady ? "Ready — tap to scan" : "Position face in frame"}
+                </Text>
               </View>
             )}
           </View>
@@ -351,15 +474,17 @@ const styles = StyleSheet.create({
   scanLine: { position: "absolute", left: 0, right: 0, height: 2 },
   scanGlow: { position: "absolute", top: -8, left: 0, right: 0, height: 18 },
   pulseRing: { position: "absolute", width: 280, height: 340, borderRadius: 140, borderWidth: 2 },
-  instruction: { color: "rgba(255,255,255,0.75)", fontSize: 13, fontWeight: "600", textAlign: "center", paddingHorizontal: 24, paddingBottom: 12, backgroundColor: "rgba(0,0,0,0.3)", marginHorizontal: 40, borderRadius: 12, paddingTop: 8 },
+  instruction: { color: "rgba(255,255,255,0.75)", fontSize: 13, fontWeight: "600", textAlign: "center", paddingHorizontal: 24, paddingBottom: 8, paddingTop: 8, backgroundColor: "rgba(0,0,0,0.4)", marginHorizontal: 40, borderRadius: 12 },
   lockedInstruction: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 24, paddingVertical: 10, backgroundColor: "rgba(0,0,0,0.5)", marginHorizontal: 40, borderRadius: 12 },
+  noFaceRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: "rgba(0,0,0,0.5)", marginHorizontal: 40, borderRadius: 12 },
+  faceDetectedRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 20, paddingVertical: 10, backgroundColor: "rgba(34,197,94,0.12)", marginHorizontal: 40, borderRadius: 12 },
   freeScanBadge: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 6, backgroundColor: "rgba(34,197,94,0.15)", marginHorizontal: 40, borderRadius: 8 },
   freeScanText: { color: "#22C55E", fontSize: 12, fontWeight: "700" },
   bottomArea: { alignItems: "center", gap: 20, paddingTop: 20 },
   captureRow: { alignItems: "center", gap: 12 },
   captureOuter: { width: 80, height: 80, borderRadius: 40, borderWidth: 3, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.3)" },
   captureInner: { width: 62, height: 62, borderRadius: 31 },
-  captureHint: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: "600" },
+  captureHint: { fontSize: 13, fontWeight: "600" },
   upgradeBlock: { alignItems: "center", gap: 10 },
   upgradeBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 32, paddingVertical: 16, borderRadius: 30 },
   upgradeBtnText: { color: "#fff", fontSize: 17, fontWeight: "800" },
