@@ -1,6 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Platform,
   Pressable,
@@ -14,11 +14,13 @@ import Animated, {
   useSharedValue,
   withSpring,
   withTiming,
+  Easing,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useApp } from "@/context/AppContext";
 import { CoachPaywallScreen } from "@/screens/CoachPaywallScreen";
+import { SlideToUnlock } from "@/components/SlideToUnlock";
 import { useColors } from "@/hooks/useColors";
 
 type Goal = {
@@ -174,11 +176,26 @@ export function CoachScreen() {
     setSelectedId((prev) => (prev === id ? null : id));
   };
 
+  const enterOpacity = useSharedValue(0);
+  const enterY = useSharedValue(36);
+
+  useEffect(() => {
+    if (!state.isMultiMaxPro) {
+      enterOpacity.value = withTiming(1, { duration: 500, easing: Easing.out(Easing.cubic) });
+      enterY.value = withTiming(0, { duration: 500, easing: Easing.out(Easing.cubic) });
+    }
+  }, [state.isMultiMaxPro]);
+
+  const enterStyle = useAnimatedStyle(() => ({
+    opacity: enterOpacity.value,
+    transform: [{ translateY: enterY.value }],
+  }));
+
   if (!state.isMultiMaxPro) {
     return (
       <>
         <View style={[styles.lockedContainer, { backgroundColor: colors.background, paddingTop: topPad, paddingBottom: botPad }]}>
-          <View style={styles.lockedContent}>
+          <Animated.View style={[styles.lockedContent, enterStyle]}>
             <View style={[styles.lockedOrb, { backgroundColor: "#A855F720", borderColor: "#A855F755" }]}>
               <Text style={styles.lockedOrbEmoji}>🧠</Text>
             </View>
@@ -199,15 +216,13 @@ export function CoachScreen() {
                 </View>
               ))}
             </View>
-            <Pressable
-              style={({ pressed }) => [styles.lockedCta, { backgroundColor: "#A855F7", opacity: pressed ? 0.85 : 1 }]}
-              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setShowPaywall(true); }}
-            >
-              <Text style={styles.lockedCtaEmoji}>🧠</Text>
-              <Text style={styles.lockedCtaText}>Get Multi-Max Pro · $3.99/wk</Text>
-            </Pressable>
+            <SlideToUnlock
+              label="Slide to unlock · $3.99/wk"
+              accentColor="#A855F7"
+              onSlideComplete={() => setShowPaywall(true)}
+            />
             <Text style={[styles.lockedFine, { color: colors.mutedForeground }]}>Cancel anytime · Billed weekly</Text>
-          </View>
+          </Animated.View>
         </View>
         <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
       </>

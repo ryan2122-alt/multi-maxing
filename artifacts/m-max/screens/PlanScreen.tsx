@@ -1,11 +1,13 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
-import Animated, { useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
+import Animated, { Easing, useAnimatedStyle, useSharedValue, withSequence, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useApp } from "@/context/AppContext";
+import { CoachPaywallScreen } from "@/screens/CoachPaywallScreen";
+import { SlideToUnlock } from "@/components/SlideToUnlock";
 import { useColors } from "@/hooks/useColors";
 
 const HABIT_META: Record<string, { icon: keyof typeof Feather.glyphMap; color: string; category: string }> = {
@@ -83,14 +85,78 @@ function HabitItem({ habit, onComplete }: {
   );
 }
 
+const PLAN_PREVIEW = [
+  { emoji: "📅", title: "Daily Habit Tracker", sub: "6 daily habits with streaks & XP" },
+  { emoji: "📋", title: "Weekly Schedule", sub: "7-day glow-up task calendar" },
+  { emoji: "🧠", title: "Know Your Face", sub: "Science-backed improvement tips" },
+  { emoji: "⚡", title: "Focus Tip of the Day", sub: "Daily action based on your goals" },
+];
+
 export function PlanScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { state, completeHabit } = useApp();
   const [activeDay] = useState(new Date().getDay());
+  const [showPaywall, setShowPaywall] = useState(false);
 
   const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
   const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
+
+  const enterOpacity = useSharedValue(0);
+  const enterY = useSharedValue(36);
+
+  useEffect(() => {
+    if (!state.isMultiMaxPro) {
+      enterOpacity.value = withTiming(1, { duration: 500, easing: Easing.out(Easing.cubic) });
+      enterY.value = withTiming(0, { duration: 500, easing: Easing.out(Easing.cubic) });
+    }
+  }, [state.isMultiMaxPro]);
+
+  const enterStyle = useAnimatedStyle(() => ({
+    opacity: enterOpacity.value,
+    transform: [{ translateY: enterY.value }],
+  }));
+
+  if (!state.isMultiMaxPro) {
+    return (
+      <>
+        <View style={[styles.lockedContainer, { backgroundColor: colors.background, paddingTop: topPad, paddingBottom: botPad }]}>
+          <Animated.View style={[styles.lockedContent, enterStyle]}>
+            <View style={[styles.lockedOrb, { backgroundColor: "#A855F720", borderColor: "#A855F755" }]}>
+              <Text style={styles.lockedOrbEmoji}>📋</Text>
+            </View>
+            <View style={[styles.lockedBadge, { backgroundColor: "#A855F722", borderColor: "#A855F755" }]}>
+              <Text style={styles.lockedBadgeEmoji}>⚡</Text>
+              <Text style={[styles.lockedBadgeText, { color: "#A855F7" }]}>MULTI-MAX PRO</Text>
+            </View>
+            <Text style={[styles.lockedTitle, { color: colors.foreground }]}>Glow-Up Plan is Locked</Text>
+            <Text style={[styles.lockedSub, { color: colors.mutedForeground }]}>
+              Unlock daily habit tracking, weekly schedules, and your personalized glow-up roadmap.
+            </Text>
+            <View style={styles.lockedPreviewList}>
+              {PLAN_PREVIEW.map((p, i) => (
+                <View key={i} style={[styles.lockedPreviewRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                  <Text style={styles.lockedPreviewEmoji}>{p.emoji}</Text>
+                  <View style={styles.lockedPreviewText}>
+                    <Text style={[styles.lockedPreviewTitle, { color: colors.mutedForeground }]}>{p.title}</Text>
+                    <Text style={[styles.lockedPreviewSub, { color: colors.mutedForeground + "99" }]}>{p.sub}</Text>
+                  </View>
+                  <Feather name="lock" size={14} color={colors.mutedForeground} />
+                </View>
+              ))}
+            </View>
+            <SlideToUnlock
+              label="Slide to unlock · $3.99/wk"
+              accentColor="#A855F7"
+              onSlideComplete={() => setShowPaywall(true)}
+            />
+            <Text style={[styles.lockedFine, { color: colors.mutedForeground }]}>Cancel anytime · Billed weekly</Text>
+          </Animated.View>
+        </View>
+        <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
+      </>
+    );
+  }
 
   const completed = state.habits.filter((h) => h.completedToday).length;
   const total = state.habits.length;
@@ -220,4 +286,20 @@ const styles = StyleSheet.create({
   knowledgeContent: { flex: 1, gap: 5 },
   knowledgeTitle: { fontSize: 15, fontWeight: "700" },
   knowledgeBody: { fontSize: 13, lineHeight: 19 },
+  lockedContainer: { flex: 1, justifyContent: "center" },
+  lockedContent: { alignItems: "center", gap: 18, paddingHorizontal: 28 },
+  lockedOrb: { width: 100, height: 100, borderRadius: 50, alignItems: "center", justifyContent: "center", borderWidth: 1.5 },
+  lockedOrbEmoji: { fontSize: 44 },
+  lockedBadge: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1 },
+  lockedBadgeEmoji: { fontSize: 13 },
+  lockedBadgeText: { fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
+  lockedTitle: { fontSize: 26, fontWeight: "900", textAlign: "center", letterSpacing: -0.5 },
+  lockedSub: { fontSize: 14, textAlign: "center", lineHeight: 21 },
+  lockedPreviewList: { width: "100%", gap: 8 },
+  lockedPreviewRow: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: 1, padding: 14 },
+  lockedPreviewEmoji: { fontSize: 22 },
+  lockedPreviewText: { flex: 1 },
+  lockedPreviewTitle: { fontSize: 14, fontWeight: "600" },
+  lockedPreviewSub: { fontSize: 12, marginTop: 2 },
+  lockedFine: { fontSize: 12, textAlign: "center" },
 });
