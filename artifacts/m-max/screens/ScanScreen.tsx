@@ -21,8 +21,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { generateCategories } from "@/context/AppContext";
-import { useApp } from "@/context/AppContext";
+import { generateCategories, useApp } from "@/context/AppContext";
+import { PaywallScreen } from "@/screens/PaywallScreen";
 import { useColors } from "@/hooks/useColors";
 
 function ScanLine() {
@@ -83,9 +83,11 @@ function FaceGuide({ color }: { color: string }) {
   );
 }
 
-function WebFallback({ onAnalyze }: { onAnalyze: () => void }) {
+function WebFallback({ onAnalyze, freeScansUsed, isPro }: { onAnalyze: () => void; freeScansUsed: number; isPro: boolean }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const scansLeft = isPro ? "∞" : Math.max(0, 1 - freeScansUsed);
+  const outOfScans = !isPro && freeScansUsed >= 1;
   return (
     <View style={[styles.webFallback, { backgroundColor: colors.background, paddingTop: insets.top + 60, paddingBottom: insets.bottom + 100 }]}>
       <View style={[styles.webIcon, { backgroundColor: colors.primary + "20", borderColor: colors.primary + "40" }]}>
@@ -95,12 +97,28 @@ function WebFallback({ onAnalyze }: { onAnalyze: () => void }) {
       <Text style={[styles.webSub, { color: colors.mutedForeground }]}>
         Camera access works on your phone via Expo Go.{"\n"}Tap below to simulate a scan.
       </Text>
+      {!isPro && (
+        <View style={[styles.freeBanner, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
+          <Feather name={outOfScans ? "lock" : "gift"} size={14} color={outOfScans ? colors.destructive : colors.success} />
+          <Text style={[styles.freeBannerText, { color: outOfScans ? colors.destructive : colors.success }]}>
+            {outOfScans ? "Free scan used — upgrade to scan again" : `${scansLeft} free scan remaining`}
+          </Text>
+        </View>
+      )}
+      {isPro && (
+        <View style={[styles.proBanner, { backgroundColor: colors.primary + "20", borderColor: colors.primary + "40" }]}>
+          <Feather name="star" size={14} color={colors.primary} />
+          <Text style={[styles.proBannerText, { color: colors.primary }]}>Pro · Unlimited Scans</Text>
+        </View>
+      )}
       <Pressable
-        style={({ pressed }) => [styles.webBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.8 : 1 }]}
+        style={({ pressed }) => [styles.webBtn, { backgroundColor: outOfScans ? colors.secondary : colors.primary, opacity: pressed ? 0.8 : 1 }]}
         onPress={onAnalyze}
       >
-        <Feather name="cpu" size={18} color="#fff" />
-        <Text style={styles.webBtnText}>Analyze Face</Text>
+        <Feather name={outOfScans ? "lock" : "cpu"} size={18} color={outOfScans ? colors.mutedForeground : "#fff"} />
+        <Text style={[styles.webBtnText, { color: outOfScans ? colors.mutedForeground : "#fff" }]}>
+          {outOfScans ? "Upgrade to Scan" : "Analyze Face"}
+        </Text>
       </Pressable>
     </View>
   );
@@ -109,12 +127,13 @@ function WebFallback({ onAnalyze }: { onAnalyze: () => void }) {
 export function ScanScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { addScan } = useApp();
+  const { addScan, canScan, state } = useApp();
   const [permission, requestPermission] = useCameraPermissions();
   const cameraRef = useRef<CameraView>(null);
   const [capturing, setCapturing] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
   const [analyzeProgress, setAnalyzeProgress] = useState(0);
+  const [showPaywall, setShowPaywall] = useState(false);
   const progressAnim = useSharedValue(0);
   const captureScale = useSharedValue(1);
 
@@ -141,8 +160,22 @@ export function ScanScreen() {
     }, 2600);
   };
 
+  const attemptScan = (photoUri?: string) => {
+    if (!canScan()) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setShowPaywall(true);
+      return;
+    }
+    runAnalysis(photoUri);
+  };
+
   const handleCapture = async () => {
     if (capturing || analyzing) return;
+    if (!canScan()) {
+      Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      setShowPaywall(true);
+      return;
+    }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     captureScale.value = withSequence(
       withTiming(0.88, { duration: 90 }),
@@ -160,8 +193,20 @@ export function ScanScreen() {
   const topPad = Platform.OS === "web" ? 84 : insets.top;
   const botPad = Platform.OS === "web" ? 100 : insets.bottom + 20;
 
+  const outOfScans = !state.isPro && state.freeScansUsed >= 1;
+  const scanBtnColor = outOfScans ? colors.muted : colors.primary;
+
   if (Platform.OS === "web") {
-    return <WebFallback onAnalyze={() => runAnalysis(undefined)} />;
+    return (
+      <>
+        <WebFallback
+          onAnalyze={() => attemptScan(undefined)}
+          freeScansUsed={state.freeScansUsed}
+          isPro={state.isPro}
+        />
+        <PaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
+      </>
+    );
   }
 
   if (!permission) {
@@ -197,51 +242,86 @@ export function ScanScreen() {
   }
 
   return (
-    <View style={[styles.container, { backgroundColor: "#000" }]}>
-      <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="front">
-        <View style={[styles.topBar, { paddingTop: topPad + 12 }]}>
-          <Text style={styles.topTitle}>M-MAX SCAN</Text>
-          <View style={styles.privacyBadge}>
-            <Feather name="shield" size={11} color="#22C55E" />
-            <Text style={styles.privacyBadgeText}>On-device</Text>
-          </View>
-        </View>
-
-        <View style={styles.guideArea}>
-          <FaceGuide color={colors.primary} />
-          <PulseRing color={colors.primary} />
-        </View>
-
-        <Text style={styles.instruction}>
-          Center your face · Good lighting · Neutral expression
-        </Text>
-
-        <View style={[styles.bottomArea, { paddingBottom: botPad + 20 }]}>
-          {analyzing ? (
-            <View style={styles.analyzeContainer}>
-              <Text style={styles.analyzeLabel}>Analyzing...</Text>
-              <View style={styles.progressTrack}>
-                <Animated.View style={[styles.progressFill, { backgroundColor: colors.primary }, progressStyle]} />
+    <>
+      <View style={[styles.container, { backgroundColor: "#000" }]}>
+        <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="front">
+          <View style={[styles.topBar, { paddingTop: topPad + 12 }]}>
+            <Text style={styles.topTitle}>M-MAX SCAN</Text>
+            {state.isPro ? (
+              <View style={styles.proPill}>
+                <Feather name="star" size={10} color="#fff" />
+                <Text style={styles.proPillText}>PRO</Text>
               </View>
-              <Text style={styles.analyzeSteps}>Symmetry · Jawline · Skin · Eyes · Hair</Text>
+            ) : (
+              <View style={styles.privacyBadge}>
+                <Feather name="shield" size={11} color="#22C55E" />
+                <Text style={styles.privacyBadgeText}>On-device</Text>
+              </View>
+            )}
+          </View>
+
+          <View style={styles.guideArea}>
+            <FaceGuide color={outOfScans ? "#555" : colors.primary} />
+            {!outOfScans && <PulseRing color={colors.primary} />}
+          </View>
+
+          {outOfScans ? (
+            <View style={styles.lockedInstruction}>
+              <Feather name="lock" size={14} color="rgba(255,255,255,0.75)" />
+              <Text style={styles.instruction}>Free scan used · Upgrade to continue</Text>
             </View>
           ) : (
-            <View style={styles.captureRow}>
-              <Animated.View style={btnStyle}>
-                <Pressable
-                  style={[styles.captureOuter, { borderColor: colors.primary }]}
-                  onPress={handleCapture}
-                  disabled={capturing}
-                >
-                  <View style={[styles.captureInner, { backgroundColor: capturing ? colors.muted : colors.primary }]} />
-                </Pressable>
-              </Animated.View>
-              <Text style={styles.captureHint}>Tap to scan</Text>
+            <Text style={styles.instruction}>
+              Center your face · Good lighting · Neutral expression
+            </Text>
+          )}
+
+          {!state.isPro && !outOfScans && (
+            <View style={styles.freeScanBadge}>
+              <Feather name="gift" size={12} color="#22C55E" />
+              <Text style={styles.freeScanText}>1 free scan</Text>
             </View>
           )}
-        </View>
-      </CameraView>
-    </View>
+
+          <View style={[styles.bottomArea, { paddingBottom: botPad + 20 }]}>
+            {analyzing ? (
+              <View style={styles.analyzeContainer}>
+                <Text style={styles.analyzeLabel}>Analyzing...</Text>
+                <View style={styles.progressTrack}>
+                  <Animated.View style={[styles.progressFill, { backgroundColor: colors.primary }, progressStyle]} />
+                </View>
+                <Text style={styles.analyzeSteps}>Symmetry · Jawline · Skin · Eyes · Hair</Text>
+              </View>
+            ) : outOfScans ? (
+              <View style={styles.upgradeBlock}>
+                <Pressable
+                  style={({ pressed }) => [styles.upgradeBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
+                  onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setShowPaywall(true); }}
+                >
+                  <Feather name="star" size={18} color="#fff" />
+                  <Text style={styles.upgradeBtnText}>Upgrade to Pro</Text>
+                </Pressable>
+                <Text style={styles.upgradeHint}>Unlock unlimited scans</Text>
+              </View>
+            ) : (
+              <View style={styles.captureRow}>
+                <Animated.View style={btnStyle}>
+                  <Pressable
+                    style={[styles.captureOuter, { borderColor: scanBtnColor }]}
+                    onPress={handleCapture}
+                    disabled={capturing}
+                  >
+                    <View style={[styles.captureInner, { backgroundColor: capturing ? colors.muted : scanBtnColor }]} />
+                  </Pressable>
+                </Animated.View>
+                <Text style={styles.captureHint}>Tap to scan</Text>
+              </View>
+            )}
+          </View>
+        </CameraView>
+      </View>
+      <PaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
+    </>
   );
 }
 
@@ -259,6 +339,8 @@ const styles = StyleSheet.create({
   topTitle: { color: "#fff", fontSize: 13, fontWeight: "800", letterSpacing: 3 },
   privacyBadge: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "rgba(0,0,0,0.5)", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
   privacyBadgeText: { color: "#22C55E", fontSize: 11, fontWeight: "700" },
+  proPill: { flexDirection: "row", alignItems: "center", gap: 5, backgroundColor: "#7C3AED", paddingHorizontal: 10, paddingVertical: 4, borderRadius: 12 },
+  proPillText: { color: "#fff", fontSize: 11, fontWeight: "800", letterSpacing: 0.5 },
   guideArea: { flex: 1, alignItems: "center", justifyContent: "center" },
   faceGuide: { width: 240, height: 300, position: "relative" },
   corner: { position: "absolute", width: 28, height: 28, borderWidth: 3 },
@@ -270,11 +352,18 @@ const styles = StyleSheet.create({
   scanGlow: { position: "absolute", top: -8, left: 0, right: 0, height: 18 },
   pulseRing: { position: "absolute", width: 280, height: 340, borderRadius: 140, borderWidth: 2 },
   instruction: { color: "rgba(255,255,255,0.75)", fontSize: 13, fontWeight: "600", textAlign: "center", paddingHorizontal: 24, paddingBottom: 12, backgroundColor: "rgba(0,0,0,0.3)", marginHorizontal: 40, borderRadius: 12, paddingTop: 8 },
+  lockedInstruction: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 24, paddingVertical: 10, backgroundColor: "rgba(0,0,0,0.5)", marginHorizontal: 40, borderRadius: 12 },
+  freeScanBadge: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 6, paddingVertical: 6, backgroundColor: "rgba(34,197,94,0.15)", marginHorizontal: 40, borderRadius: 8 },
+  freeScanText: { color: "#22C55E", fontSize: 12, fontWeight: "700" },
   bottomArea: { alignItems: "center", gap: 20, paddingTop: 20 },
   captureRow: { alignItems: "center", gap: 12 },
   captureOuter: { width: 80, height: 80, borderRadius: 40, borderWidth: 3, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.3)" },
   captureInner: { width: 62, height: 62, borderRadius: 31 },
   captureHint: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: "600" },
+  upgradeBlock: { alignItems: "center", gap: 10 },
+  upgradeBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 32, paddingVertical: 16, borderRadius: 30 },
+  upgradeBtnText: { color: "#fff", fontSize: 17, fontWeight: "800" },
+  upgradeHint: { color: "rgba(255,255,255,0.6)", fontSize: 13, fontWeight: "600" },
   analyzeContainer: { alignItems: "center", gap: 12, paddingHorizontal: 32, width: "100%" },
   analyzeLabel: { color: "#fff", fontSize: 17, fontWeight: "800" },
   progressTrack: { width: "100%", height: 6, backgroundColor: "rgba(255,255,255,0.2)", borderRadius: 3, overflow: "hidden" },
@@ -285,6 +374,9 @@ const styles = StyleSheet.create({
   webTitle: { fontSize: 22, fontWeight: "800" },
   webSub: { fontSize: 14, textAlign: "center", lineHeight: 22 },
   webBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 32, paddingVertical: 16, borderRadius: 30, marginTop: 8 },
-  webBtnText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  webBtnText: { fontSize: 16, fontWeight: "700" },
+  freeBanner: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
+  freeBannerText: { fontSize: 13, fontWeight: "700" },
+  proBanner: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 16, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
+  proBannerText: { fontSize: 13, fontWeight: "700" },
 });
-

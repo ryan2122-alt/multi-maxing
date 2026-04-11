@@ -1,13 +1,14 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import { XPBar } from "@/components/XPBar";
+import { PaywallScreen } from "@/screens/PaywallScreen";
 
 function MiniBar({ value, max, color }: { value: number; max: number; color: string }) {
   const colors = useColors();
@@ -27,6 +28,7 @@ export function ProgressScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { state } = useApp();
+  const [showPaywall, setShowPaywall] = useState(false);
 
   const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
   const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
@@ -40,6 +42,7 @@ export function ProgressScreen() {
   const bestScan = state.scanHistory.reduce((best, r) => (!best || r.overall > best.overall ? r : best), state.scanHistory[0] ?? null);
 
   return (
+    <>
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, gap: 28, paddingHorizontal: 20 }}
@@ -47,13 +50,39 @@ export function ProgressScreen() {
     >
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.foreground }]}>Progress</Text>
-        <View style={[styles.streakBadge, { backgroundColor: "#F59E0B22", borderColor: "#F59E0B44" }]}>
-          <Feather name="zap" size={14} color="#F59E0B" />
-          <Text style={[styles.streakText, { color: "#F59E0B" }]}>{state.streak}d streak</Text>
+        <View style={styles.headerRight}>
+          {state.isPro && (
+            <View style={[styles.proBadge, { backgroundColor: colors.primary + "25", borderColor: colors.primary + "50" }]}>
+              <Feather name="star" size={12} color={colors.primary} />
+              <Text style={[styles.proBadgeText, { color: colors.primary }]}>PRO</Text>
+            </View>
+          )}
+          <View style={[styles.streakBadge, { backgroundColor: "#F59E0B22", borderColor: "#F59E0B44" }]}>
+            <Feather name="zap" size={14} color="#F59E0B" />
+            <Text style={[styles.streakText, { color: "#F59E0B" }]}>{state.streak}d streak</Text>
+          </View>
         </View>
       </View>
 
-      <View style={[styles.levelCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+      {!state.isPro && (
+        <Pressable
+          style={({ pressed }) => [styles.upgradeCard, { backgroundColor: colors.primary + "12", borderColor: colors.primary + "40", opacity: pressed ? 0.85 : 1 }]}
+          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); setShowPaywall(true); }}
+        >
+          <View style={[styles.upgradeIcon, { backgroundColor: colors.primary + "25" }]}>
+            <Feather name="star" size={20} color={colors.primary} />
+          </View>
+          <View style={styles.upgradeMeta}>
+            <Text style={[styles.upgradeTitle, { color: colors.foreground }]}>Upgrade to Pro</Text>
+            <Text style={[styles.upgradeSub, { color: colors.mutedForeground }]}>
+              {state.freeScansUsed >= 1 ? "Free scan used · Unlock unlimited scans" : "Unlimited scans + full analysis"}
+            </Text>
+          </View>
+          <Feather name="chevron-right" size={18} color={colors.primary} />
+        </Pressable>
+      )}
+
+      <View style={[styles.levelCard, { backgroundColor: colors.card, borderColor: state.isPro ? colors.primary + "40" : colors.border }]}>
         <View style={styles.levelTop}>
           <View>
             <Text style={[styles.username, { color: colors.foreground }]}>{state.username}</Text>
@@ -148,15 +177,25 @@ export function ProgressScreen() {
         </Pressable>
       )}
     </ScrollView>
+    <PaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
+    </>
   );
 }
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 8 },
   title: { fontSize: 28, fontWeight: "900", letterSpacing: -0.5 },
+  proBadge: { flexDirection: "row", alignItems: "center", gap: 5, paddingHorizontal: 10, paddingVertical: 5, borderRadius: 16, borderWidth: 1 },
+  proBadgeText: { fontSize: 12, fontWeight: "800", letterSpacing: 0.5 },
   streakBadge: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 20, borderWidth: 1 },
   streakText: { fontSize: 13, fontWeight: "700" },
+  upgradeCard: { flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 16, borderWidth: 1.5, padding: 16 },
+  upgradeIcon: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  upgradeMeta: { flex: 1 },
+  upgradeTitle: { fontSize: 16, fontWeight: "800" },
+  upgradeSub: { fontSize: 12, marginTop: 3 },
   levelCard: { borderRadius: 18, borderWidth: 1, padding: 18, gap: 16 },
   levelTop: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   username: { fontSize: 20, fontWeight: "800" },

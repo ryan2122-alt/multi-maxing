@@ -48,6 +48,8 @@ export interface AppState {
   habits: Habit[];
   badges: Badge[];
   totalScans: number;
+  isPro: boolean;
+  freeScansUsed: number;
 }
 
 const TIPS_BY_CATEGORY: Record<string, string[]> = {
@@ -151,6 +153,8 @@ const DEFAULT_STATE: AppState = {
   habits: DEFAULT_HABITS,
   badges: DEFAULT_BADGES,
   totalScans: 0,
+  isPro: false,
+  freeScansUsed: 0,
 };
 
 const STORAGE_KEY = "@mmax_v2_state";
@@ -161,6 +165,8 @@ interface AppContextType {
   completeHabit: (id: string) => void;
   updateUsername: (name: string) => void;
   getLatestScan: () => ScanResult | null;
+  unlockPro: () => void;
+  canScan: () => boolean;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -265,6 +271,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         totalScans,
         scanHistory,
         badges,
+        freeScansUsed: prev.freeScansUsed + 1,
       };
       save(updated);
       return updated;
@@ -309,10 +316,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return state.scanHistory[0] ?? null;
   }, [state.scanHistory]);
 
+  const unlockPro = useCallback(() => {
+    setState((prev) => {
+      const updated = { ...prev, isPro: true };
+      save(updated);
+      return updated;
+    });
+  }, [save]);
+
+  const canScan = useCallback(() => {
+    return state.isPro || state.freeScansUsed < 1;
+  }, [state.isPro, state.freeScansUsed]);
+
   if (!loaded) return null;
 
   return (
-    <AppContext.Provider value={{ state, addScan, completeHabit, updateUsername, getLatestScan }}>
+    <AppContext.Provider value={{ state, addScan, completeHabit, updateUsername, getLatestScan, unlockPro, canScan }}>
       {children}
     </AppContext.Provider>
   );
