@@ -95,7 +95,9 @@ function WebFallback({ onAnalyze, freeScansUsed, isPro }: { onAnalyze: () => voi
       </View>
       <Text style={[styles.webTitle, { color: colors.foreground }]}>Camera Preview</Text>
       <Text style={[styles.webSub, { color: colors.mutedForeground }]}>
-        Camera access works on your phone via Expo Go.{"\n"}Tap below to simulate a scan.
+        {Platform.OS === "ios"
+          ? "Tap below to simulate a scan and see your results."
+          : "Camera access works on your phone via Expo Go.\nTap below to simulate a scan."}
       </Text>
       {!isPro && (
         <View style={[styles.freeBanner, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
@@ -241,7 +243,7 @@ export function ScanScreen() {
 
   const captureReady = !outOfScans && faceInFrame === true && !analyzing && !capturing && !noFaceError;
 
-  if (Platform.OS === "web") {
+  if (Platform.OS === "web" || Platform.OS === "ios") {
     return (
       <>
         <WebFallback
