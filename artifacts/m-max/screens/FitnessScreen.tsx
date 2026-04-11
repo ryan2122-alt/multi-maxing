@@ -24,7 +24,7 @@ const WORKOUT_PLANS: WorkoutPlan[] = [
     name: "Upper Body Power",
     type: "Strength",
     duration: 45,
-    color: "#D4A853",
+    color: "#7C3AED",
     icon: "award",
     exercises: [
       { name: "Bench Press", sets: "4x8" },

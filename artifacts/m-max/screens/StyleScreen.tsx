@@ -28,7 +28,7 @@ interface OutfitFormula {
 
 const STYLE_TIPS: StyleTip[] = [
   { category: "Fit", tip: "Clothes that fit your body > any brand. Slim-fit for lean builds.", icon: "check-circle", color: "#60A5FA" },
-  { category: "Colors", tip: "Build a wardrobe around neutrals. Add one accent per outfit.", icon: "droplet", color: "#D4A853" },
+  { category: "Colors", tip: "Build a wardrobe around neutrals. Add one accent per outfit.", icon: "droplet", color: "#7C3AED" },
   { category: "Grooming", tip: "Clean, well-fitted clothes with sharp grooming beats expensive fits.", icon: "scissors", color: "#22C55E" },
   { category: "Shoes", tip: "People notice shoes. Invest in 3 quality pairs: clean white sneakers, boots, formal.", icon: "compass", color: "#A78BFA" },
   { category: "Layering", tip: "Master layering: tee + overshirt or jacket adds depth and adaptability.", icon: "layers", color: "#F59E0B" },

@@ -20,7 +20,7 @@ const QUOTES = [
 ];
 
 const BADGES_DISPLAY = [
-  { id: "b1", icon: "camera", label: "First Scan", color: "#D4A853" },
+  { id: "b1", icon: "camera", label: "First Scan", color: "#7C3AED" },
   { id: "b2", icon: "zap", label: "Iron Discipline", color: "#F59E0B" },
   { id: "b3", icon: "activity", label: "First Workout", color: "#22C55E" },
   { id: "b4", icon: "award", label: "Level 10", color: "#60A5FA" },
