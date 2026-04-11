@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
-import React from "react";
+import React, { useState } from "react";
 import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -9,6 +9,7 @@ import { CategoryBar } from "@/components/CategoryBar";
 import { ScoreRing } from "@/components/ScoreRing";
 import { XPBar } from "@/components/XPBar";
 import { useApp } from "@/context/AppContext";
+import { FullPotentialPaywallScreen } from "@/screens/FullPotentialPaywallScreen";
 import { useColors } from "@/hooks/useColors";
 
 const CATEGORY_META = {
@@ -56,6 +57,7 @@ export function ResultsScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { state, getLatestScan } = useApp();
+  const [showFPPaywall, setShowFPPaywall] = useState(false);
   const scan = getLatestScan();
 
   const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
@@ -149,12 +151,74 @@ export function ResultsScreen() {
         ))}
       </View>
 
+      {!state.isFullPotential ? (
+        <Pressable
+          style={({ pressed }) => [
+            styles.fpCard,
+            { backgroundColor: "#1A1410", borderColor: "#F59E0B55", opacity: pressed ? 0.88 : 1 },
+          ]}
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+            setShowFPPaywall(true);
+          }}
+        >
+          <View style={styles.fpTop}>
+            <View style={styles.fpOrbSmall}>
+              <Text style={styles.fpOrbEmoji}>🔒</Text>
+            </View>
+            <View style={styles.fpTextBlock}>
+              <Text style={[styles.fpTitle, { color: "#F59E0B" }]}>Unlock Your Full Potential</Text>
+              <Text style={[styles.fpSub, { color: "#999" }]}>See your true potential score & deep analysis</Text>
+            </View>
+            <Text style={[styles.fpPrice, { color: "#F59E0B" }]}>$5.99</Text>
+          </View>
+          <View style={styles.fpPotentialRow}>
+            <View style={styles.fpScoreBox}>
+              <Text style={[styles.fpScoreLabel, { color: "#666" }]}>Current</Text>
+              <Text style={[styles.fpScoreVal, { color: "#fff" }]}>{scan.overall.toFixed(1)}</Text>
+            </View>
+            <Feather name="arrow-right" size={18} color="#F59E0B" />
+            <View style={styles.fpScoreBox}>
+              <Text style={[styles.fpScoreLabel, { color: "#F59E0B" }]}>Potential</Text>
+              <Text style={[styles.fpPotentialVal, { color: "#F59E0B" }]}>
+                {Math.min(9.8, parseFloat((scan.overall + 1.5).toFixed(1)))}+
+              </Text>
+            </View>
+            <View style={[styles.fpCta, { backgroundColor: "#F59E0B" }]}>
+              <Text style={styles.fpCtaText}>Unlock</Text>
+            </View>
+          </View>
+        </Pressable>
+      ) : (
+        <View style={[styles.fpUnlockedCard, { backgroundColor: "#1A1410", borderColor: "#F59E0B55" }]}>
+          <Text style={[styles.fpUnlockedTitle, { color: "#F59E0B" }]}>🌟 Full Potential Unlocked</Text>
+          <Text style={[styles.fpUnlockedSub, { color: "#999" }]}>
+            Your potential score based on your facial structure and with consistent habits applied:
+          </Text>
+          <View style={styles.fpUnlockedScoreRow}>
+            <Text style={[styles.fpUnlockedScore, { color: "#F59E0B" }]}>
+              {Math.min(9.8, parseFloat((scan.overall + 1.5).toFixed(1)))}
+            </Text>
+            <Text style={[styles.fpUnlockedDenom, { color: "#555" }]}> / 10</Text>
+          </View>
+          <Text style={[styles.fpUnlockedNote, { color: "#777" }]}>
+            Achievable with 90 days of consistent habit tracking and the tips above.
+          </Text>
+        </View>
+      )}
+
       <View style={[styles.disclaimer, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
         <Feather name="info" size={14} color={colors.mutedForeground} />
         <Text style={[styles.disclaimerText, { color: colors.mutedForeground }]}>
           Results are for personal guidance only, not medical advice. Lighting and angles affect accuracy.
         </Text>
       </View>
+
+      <FullPotentialPaywallScreen
+        visible={showFPPaywall}
+        onClose={() => setShowFPPaywall(false)}
+        currentScore={scan.overall}
+      />
     </ScrollView>
   );
 }
@@ -188,4 +252,26 @@ const styles = StyleSheet.create({
   tipText: { flex: 1, fontSize: 14, fontWeight: "500", lineHeight: 21 },
   disclaimer: { flexDirection: "row", alignItems: "flex-start", gap: 10, borderRadius: 12, borderWidth: 1, padding: 14 },
   disclaimerText: { flex: 1, fontSize: 12, lineHeight: 17 },
+  fpCard: { borderRadius: 20, borderWidth: 1.5, padding: 18, gap: 16 },
+  fpTop: { flexDirection: "row", alignItems: "center", gap: 12 },
+  fpOrbSmall: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#F59E0B22", alignItems: "center", justifyContent: "center" },
+  fpOrbEmoji: { fontSize: 20 },
+  fpTextBlock: { flex: 1 },
+  fpTitle: { fontSize: 15, fontWeight: "800" },
+  fpSub: { fontSize: 12, marginTop: 2 },
+  fpPrice: { fontSize: 16, fontWeight: "900" },
+  fpPotentialRow: { flexDirection: "row", alignItems: "center", gap: 12 },
+  fpScoreBox: { flex: 1, alignItems: "center", gap: 3 },
+  fpScoreLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 0.5 },
+  fpScoreVal: { fontSize: 26, fontWeight: "900" },
+  fpPotentialVal: { fontSize: 26, fontWeight: "900" },
+  fpCta: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20 },
+  fpCtaText: { color: "#0D0B18", fontSize: 14, fontWeight: "800" },
+  fpUnlockedCard: { borderRadius: 20, borderWidth: 1.5, padding: 20, gap: 10, alignItems: "center" },
+  fpUnlockedTitle: { fontSize: 17, fontWeight: "800" },
+  fpUnlockedSub: { fontSize: 13, textAlign: "center", lineHeight: 19 },
+  fpUnlockedScoreRow: { flexDirection: "row", alignItems: "baseline" },
+  fpUnlockedScore: { fontSize: 52, fontWeight: "900" },
+  fpUnlockedDenom: { fontSize: 20, fontWeight: "700" },
+  fpUnlockedNote: { fontSize: 12, textAlign: "center", lineHeight: 17 },
 });

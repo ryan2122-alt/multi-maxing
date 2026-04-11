@@ -33,22 +33,25 @@ const PLANS = [
     per: "/ week",
     badge: null,
     color: "#7C3AED",
+    allAccess: false,
   },
   {
     id: "monthly",
     label: "Monthly",
     price: "$14.99",
     per: "/ month",
-    badge: "BEST VALUE",
+    badge: "POPULAR",
     color: "#A78BFA",
+    allAccess: false,
   },
   {
     id: "yearly",
-    label: "Annual",
+    label: "All Access",
     price: "$59.99",
     per: "/ year",
-    badge: "SAVE 67%",
-    color: "#22C55E",
+    badge: "EVERYTHING",
+    color: "#F59E0B",
+    allAccess: true,
   },
 ];
 
@@ -78,7 +81,7 @@ interface PaywallScreenProps {
 export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { unlockPro } = useApp();
+  const { unlockPro, unlockAllAccess } = useApp();
   const [selected, setSelected] = useState("monthly");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -106,7 +109,11 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
       setLoading(false);
       setSuccess(true);
       successScale.value = withSpring(1, { damping: 12 });
-      unlockPro();
+      if (selected === "yearly") {
+        unlockAllAccess();
+      } else {
+        unlockPro();
+      }
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setTimeout(() => {
         onClose();
@@ -207,26 +214,39 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
               {success ? (
                 <Animated.View style={[styles.successBanner, { backgroundColor: colors.success + "20", borderColor: colors.success + "40" }, successStyle]}>
                   <Feather name="check-circle" size={28} color={colors.success} />
-                  <Text style={[styles.successText, { color: colors.success }]}>Pro Unlocked!</Text>
+                  <Text style={[styles.successText, { color: colors.success }]}>
+                    {selected === "yearly" ? "All Access Unlocked! 🎉" : "Pro Unlocked!"}
+                  </Text>
                 </Animated.View>
               ) : (
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.subscribeBtn,
-                    { backgroundColor: selectedPlan.color, opacity: (pressed || loading) ? 0.85 : 1 },
-                  ]}
-                  onPress={handleSubscribe}
-                  disabled={loading}
-                >
-                  {loading ? (
-                    <Text style={styles.subscribeBtnText}>Processing...</Text>
-                  ) : (
-                    <>
-                      <Feather name="zap" size={18} color="#fff" />
-                      <Text style={styles.subscribeBtnText}>Start {selectedPlan.label} — {selectedPlan.price}</Text>
-                    </>
+                <>
+                  {selected === "yearly" && (
+                    <View style={[styles.allAccessNote, { backgroundColor: "#F59E0B18", borderColor: "#F59E0B44" }]}>
+                      <Text style={[styles.allAccessText, { color: "#F59E0B" }]}>
+                        ✨ Includes Scan Pro + AI Coach + Glow-Up Plan + Full Potential
+                      </Text>
+                    </View>
                   )}
-                </Pressable>
+                  <Pressable
+                    style={({ pressed }) => [
+                      styles.subscribeBtn,
+                      { backgroundColor: selectedPlan.color, opacity: (pressed || loading) ? 0.85 : 1 },
+                    ]}
+                    onPress={handleSubscribe}
+                    disabled={loading}
+                  >
+                    {loading ? (
+                      <Text style={styles.subscribeBtnText}>Processing...</Text>
+                    ) : (
+                      <>
+                        <Feather name="zap" size={18} color={selected === "yearly" ? "#0D0B18" : "#fff"} />
+                        <Text style={[styles.subscribeBtnText, selected === "yearly" && { color: "#0D0B18" }]}>
+                          {selected === "yearly" ? `Unlock Everything — $59.99/yr` : `Start ${selectedPlan.label} — ${selectedPlan.price}`}
+                        </Text>
+                      </>
+                    )}
+                  </Pressable>
+                </>
               )}
 
               <Text style={[styles.trialNote, { color: colors.mutedForeground }]}>
@@ -276,4 +296,6 @@ const styles = StyleSheet.create({
   successText: { fontSize: 20, fontWeight: "800" },
   trialNote: { fontSize: 12, textAlign: "center" },
   skipText: { fontSize: 14, fontWeight: "600", textDecorationLine: "underline", textDecorationStyle: "dotted" },
+  allAccessNote: { width: "100%", borderRadius: 12, borderWidth: 1, padding: 12, alignItems: "center" },
+  allAccessText: { fontSize: 13, fontWeight: "700", textAlign: "center" },
 });

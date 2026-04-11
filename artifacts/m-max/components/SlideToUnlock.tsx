@@ -42,7 +42,7 @@ export function SlideToUnlock({ label = "Slide to unlock", accentColor = "#A855F
       onStartShouldSetPanResponder: () => true,
       onPanResponderGrant: () => {
         Haptics.selectionAsync();
-        Animated.spring(thumbScale, { toValue: 0.93, useNativeDriver: true, speed: 40 }).start();
+        Animated.spring(thumbScale, { toValue: 0.93, useNativeDriver: false, speed: 40 }).start();
       },
       onPanResponderMove: (_, gs) => {
         const clamped = Math.max(0, Math.min(gs.dx, maxX.current));
@@ -72,7 +72,7 @@ export function SlideToUnlock({ label = "Slide to unlock", accentColor = "#A855F
             Animated.spring(fillOpacity, { toValue: 0, useNativeDriver: false, speed: 14 }),
           ]).start();
         }
-        Animated.spring(thumbScale, { toValue: 1, useNativeDriver: true, speed: 40 }).start();
+        Animated.spring(thumbScale, { toValue: 1, useNativeDriver: false, speed: 40 }).start();
       },
     })
   ).current;

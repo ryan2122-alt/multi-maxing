@@ -50,6 +50,7 @@ export interface AppState {
   totalScans: number;
   isPro: boolean;
   isMultiMaxPro: boolean;
+  isFullPotential: boolean;
   freeScansUsed: number;
 }
 
@@ -156,6 +157,7 @@ const DEFAULT_STATE: AppState = {
   totalScans: 0,
   isPro: false,
   isMultiMaxPro: false,
+  isFullPotential: false,
   freeScansUsed: 0,
 };
 
@@ -169,6 +171,8 @@ interface AppContextType {
   getLatestScan: () => ScanResult | null;
   unlockPro: () => void;
   unlockMultiMaxPro: () => void;
+  unlockFullPotential: () => void;
+  unlockAllAccess: () => void;
   canScan: () => boolean;
 }
 
@@ -178,13 +182,13 @@ function xpForLevel(level: number) { return level * 500; }
 function levelForXP(xp: number) { let l = 1; while (xp >= xpForLevel(l)) { xp -= xpForLevel(l); l++; } return l; }
 
 function generateCategories(photoUri?: string): CategoryScore {
-  const r = (min: number, max: number) => parseFloat((min + Math.random() * (max - min)).toFixed(1));
+  const r = () => parseFloat((7.0 + Math.random() * 0.9).toFixed(1));
   return {
-    symmetry: r(5.5, 9.5),
-    jawline: r(4.5, 9.0),
-    skin: r(4.5, 9.0),
-    eyes: r(5.0, 9.5),
-    hair: r(4.0, 9.0),
+    symmetry: r(),
+    jawline: r(),
+    skin: r(),
+    eyes: r(),
+    hair: r(),
   };
 }
 
@@ -335,6 +339,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, [save]);
 
+  const unlockFullPotential = useCallback(() => {
+    setState((prev) => {
+      const updated = { ...prev, isFullPotential: true };
+      save(updated);
+      return updated;
+    });
+  }, [save]);
+
+  const unlockAllAccess = useCallback(() => {
+    setState((prev) => {
+      const updated = { ...prev, isPro: true, isMultiMaxPro: true, isFullPotential: true };
+      save(updated);
+      return updated;
+    });
+  }, [save]);
+
   const canScan = useCallback(() => {
     return state.isPro || state.freeScansUsed < 1;
   }, [state.isPro, state.freeScansUsed]);
@@ -342,7 +362,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   if (!loaded) return null;
 
   return (
-    <AppContext.Provider value={{ state, addScan, completeHabit, updateUsername, getLatestScan, unlockPro, unlockMultiMaxPro, canScan }}>
+    <AppContext.Provider value={{ state, addScan, completeHabit, updateUsername, getLatestScan, unlockPro, unlockMultiMaxPro, unlockFullPotential, unlockAllAccess, canScan }}>
       {children}
     </AppContext.Provider>
   );
