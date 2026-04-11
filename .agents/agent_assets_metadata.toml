@@ -1,0 +1,8 @@
+uploads = []
+outputs = []
+
+[[generated]]
+id = "Ms7J73yf-ZY1Kqf0MmaIM"
+uri = "file://artifacts/m-max/assets/images/icon.png"
+type = "image"
+title = "m-max app icon gold crown"

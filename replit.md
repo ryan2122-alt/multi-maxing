@@ -25,3 +25,22 @@ pnpm workspace monorepo using TypeScript. Each package manages its own dependenc
 - `pnpm --filter @workspace/api-server run dev` — run API server locally
 
 See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and package details.
+
+## Artifacts
+
+### M-Max Mobile App (`artifacts/m-max`)
+
+A self-improvement mobile app with 5 sections: Home, Looks Max, Fitness Max, Style Max, and Mindset Max.
+
+**Features:**
+- Home dashboard with level/XP system, streak tracking, and score overview
+- Looks Max: AI face analysis with breakdown scores and improvement tips
+- Fitness Max: 4 workout plans with exercise tracking, XP rewards, and session history
+- Style Max: Color palettes, outfit formulas, and style rules
+- Mindset Max: Daily habit tracking with streaks, badges, and motivational content
+- Gamification: Levels (1-100), XP, badges, streaks
+- Local persistence via AsyncStorage
+
+**Stack:** Expo Router, React Native, @react-native-async-storage/async-storage, expo-haptics, react-native-reanimated
+
+**Theme:** Dark gold & black (#0A0A0A background, #D4A853 gold primary)
