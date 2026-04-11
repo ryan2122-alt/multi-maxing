@@ -289,7 +289,10 @@ export function ScanScreen() {
   return (
     <>
       <View style={[styles.container, { backgroundColor: "#000" }]}>
-        <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="front">
+        <CameraView ref={cameraRef} style={StyleSheet.absoluteFill} facing="front" />
+
+        {/* Overlay — outside CameraView so touches work on iOS */}
+        <View style={[StyleSheet.absoluteFill, styles.overlay]} pointerEvents="box-none">
           <View style={[styles.topBar, { paddingTop: topPad + 12 }]}>
             <Text style={styles.topTitle}>M-MAX SCAN</Text>
             {state.isPro ? (
@@ -305,39 +308,39 @@ export function ScanScreen() {
             )}
           </View>
 
-          <View style={styles.guideArea}>
+          <View style={styles.guideArea} pointerEvents="none">
             <FaceGuide cornerColor={cornerColor} scanLineColor={scanLineColor} />
             {!outOfScans && <PulseRing color={faceInFrame === true ? "#22C55E" : colors.primary} />}
           </View>
 
           {outOfScans ? (
-            <View style={styles.lockedInstruction}>
+            <View style={styles.lockedInstruction} pointerEvents="none">
               <Feather name="lock" size={14} color="rgba(255,255,255,0.75)" />
               <Text style={styles.instruction}>Free scan used · Upgrade to continue</Text>
             </View>
           ) : noFaceError ? (
-            <View style={styles.noFaceRow}>
+            <View style={styles.noFaceRow} pointerEvents="none">
               <Feather name="alert-circle" size={15} color="#EF4444" />
               <Text style={[styles.instruction, { color: "#EF4444" }]}>No face detected — move closer</Text>
             </View>
           ) : faceInFrame === true ? (
-            <View style={styles.faceDetectedRow}>
+            <View style={styles.faceDetectedRow} pointerEvents="none">
               <Feather name="check-circle" size={15} color="#22C55E" />
               <Text style={[styles.instruction, { color: "#22C55E" }]}>Face detected — tap to scan</Text>
             </View>
           ) : faceInFrame === false ? (
-            <View style={styles.noFaceRow}>
+            <View style={styles.noFaceRow} pointerEvents="none">
               <Feather name="alert-triangle" size={15} color="#F59E0B" />
               <Text style={[styles.instruction, { color: "#F59E0B" }]}>No face in frame — center your face</Text>
             </View>
           ) : (
-            <Text style={styles.instruction}>
+            <Text style={styles.instruction} pointerEvents="none">
               Center your face · Good lighting · Neutral expression
             </Text>
           )}
 
           {!state.isPro && !outOfScans && (
-            <View style={styles.freeScanBadge}>
+            <View style={styles.freeScanBadge} pointerEvents="none">
               <Feather name="gift" size={12} color="#22C55E" />
               <Text style={styles.freeScanText}>1 free scan</Text>
             </View>
@@ -345,7 +348,7 @@ export function ScanScreen() {
 
           <View style={[styles.bottomArea, { paddingBottom: botPad + 20 }]}>
             {analyzing ? (
-              <View style={styles.analyzeContainer}>
+              <View style={styles.analyzeContainer} pointerEvents="none">
                 <Text style={styles.analyzeLabel}>Analyzing...</Text>
                 <View style={styles.progressTrack}>
                   <Animated.View style={[styles.progressFill, { backgroundColor: colors.primary }, progressStyle]} />
@@ -399,7 +402,7 @@ export function ScanScreen() {
               </View>
             )}
           </View>
-        </CameraView>
+        </View>
       </View>
       <PaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
     </>
@@ -408,6 +411,7 @@ export function ScanScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+  overlay: { flex: 1, flexDirection: "column" },
   permContainer: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, gap: 20 },
   permIcon: { width: 88, height: 88, borderRadius: 44, alignItems: "center", justifyContent: "center", borderWidth: 1.5 },
   permTitle: { fontSize: 22, fontWeight: "800", textAlign: "center" },
