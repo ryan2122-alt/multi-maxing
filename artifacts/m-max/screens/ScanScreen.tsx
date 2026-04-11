@@ -1,7 +1,14 @@
 import { Feather } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
-import * as FaceDetector from "expo-face-detector";
 import * as Haptics from "expo-haptics";
+
+type FaceDetectorModule = typeof import("expo-face-detector");
+let FaceDetector: FaceDetectorModule | null = null;
+try {
+  FaceDetector = require("expo-face-detector") as FaceDetectorModule;
+} catch {
+  FaceDetector = null;
+}
 import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -155,6 +162,10 @@ export function ScanScreen() {
 
     const checkFace = async () => {
       if (!faceCheckActive.current || !cameraRef.current || analyzing || capturing) return;
+      if (!FaceDetector) {
+        setFaceInFrame(true);
+        return;
+      }
       try {
         const snap = await cameraRef.current.takePictureAsync({
           quality: 0.1,
@@ -236,22 +247,25 @@ export function ScanScreen() {
         return;
       }
 
-      const result = await FaceDetector.detectFacesAsync(photo.uri, {
-        mode: FaceDetector.FaceDetectorMode.accurate,
-        detectLandmarks: FaceDetector.FaceDetectorLandmarks.none,
-        runClassifications: FaceDetector.FaceDetectorClassifications.none,
-      });
+      if (FaceDetector) {
+        const result = await FaceDetector.detectFacesAsync(photo.uri, {
+          mode: FaceDetector.FaceDetectorMode.accurate,
+          detectLandmarks: FaceDetector.FaceDetectorLandmarks.none,
+          runClassifications: FaceDetector.FaceDetectorClassifications.none,
+        });
 
-      if (result.faces.length === 0) {
-        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-        setCapturing(false);
-        setFaceInFrame(false);
-        setNoFaceError(true);
-        setTimeout(() => setNoFaceError(false), 2800);
-        return;
+        if (result.faces.length === 0) {
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
+          setCapturing(false);
+          setFaceInFrame(false);
+          setNoFaceError(true);
+          setTimeout(() => setNoFaceError(false), 2800);
+          return;
+        }
+
+        setFaceInFrame(true);
       }
 
-      setFaceInFrame(true);
       runAnalysis(photo.uri);
     } catch {
       runAnalysis(undefined);
