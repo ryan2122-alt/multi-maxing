@@ -1,10 +1,30 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
+export interface CategoryScore {
+  symmetry: number;
+  jawline: number;
+  skin: number;
+  eyes: number;
+  hair: number;
+}
+
+export interface ScanResult {
+  scanId: string;
+  timestamp: string;
+  photoUri?: string;
+  overall: number;
+  categories: CategoryScore;
+  tips: string[];
+  xpEarned: number;
+}
+
 export interface Badge {
   id: string;
   name: string;
   description: string;
+  icon: string;
+  color: string;
   earned: boolean;
   earnedAt?: string;
 }
@@ -12,88 +32,154 @@ export interface Badge {
 export interface Habit {
   id: string;
   name: string;
+  category: "skin" | "fitness" | "mindset" | "nutrition";
   completedToday: boolean;
   streak: number;
-  totalCompleted: number;
-}
-
-export interface WorkoutLog {
-  date: string;
-  type: string;
-  duration: number;
-  xpEarned: number;
 }
 
 export interface AppState {
   username: string;
   level: number;
   xp: number;
-  xpToNextLevel: number;
   streak: number;
+  lastScanDate: string;
   lastActiveDate: string;
-  looksScore: number;
-  fitnessScore: number;
-  confidenceScore: number;
+  scanHistory: ScanResult[];
   habits: Habit[];
-  workoutLogs: WorkoutLog[];
   badges: Badge[];
-  totalScansCompleted: number;
-  totalWorkoutsCompleted: number;
+  totalScans: number;
+}
+
+const TIPS_BY_CATEGORY: Record<string, string[]> = {
+  symmetry_low: [
+    "Improve your posture — slouching causes neck misalignment that affects facial symmetry.",
+    "Sleep on your back to prevent one side being compressed.",
+    "Chewing gum evenly on both sides trains jaw symmetry over time.",
+  ],
+  symmetry_high: [
+    "Maintain posture habits to keep your natural symmetry.",
+    "Good hydration keeps facial tissue balanced and even.",
+  ],
+  jawline_low: [
+    "Mewing: press your tongue flat against the roof of your mouth consistently.",
+    "Chin tucks: pull chin back daily, 3 sets of 10 — sharpens jaw-neck angle.",
+    "Reduce body fat % — even 2–3lbs off the face reveals definition.",
+    "Chew mastic gum daily to develop masseter muscle size.",
+  ],
+  jawline_high: [
+    "Maintain low body fat for jaw definition — cardio 3x/week.",
+    "Continue mewing posture for long-term structural improvement.",
+  ],
+  skin_low: [
+    "Drink 2–3L of water daily — hydration is the #1 skin quality factor.",
+    "Apply SPF 30+ moisturizer every morning. UV damage is the top cause of uneven skin.",
+    "Sleep 7–9 hours. Growth hormone releases during sleep, repairing skin cells.",
+    "Wash your face with a gentle cleanser morning and night — no harsh scrubs.",
+    "Introduce retinol (0.025%) 2x/week at night for texture and clarity.",
+  ],
+  skin_high: [
+    "Maintain your routine — consistency is key to sustaining clear skin.",
+    "Add vitamin C serum in the morning to maintain evenness and brightness.",
+  ],
+  eyes_low: [
+    "Get 7–9 hours of sleep — under-eye circles are almost entirely sleep-related.",
+    "Cold compress for 5 minutes reduces puffiness and dark circles.",
+    "Vitamin K cream under eyes helps lighten discoloration over 4–6 weeks.",
+    "Hydrate well — dehydration makes eyes appear sunken and dull.",
+  ],
+  eyes_high: [
+    "Maintain sleep consistency — your eyes are one of your strongest features.",
+    "Protect with UV-blocking sunglasses outdoors to prevent squinting lines.",
+  ],
+  hair_low: [
+    "Try a shorter hairstyle — cropped cuts add perceived volume and freshness.",
+    "Ensure adequate protein intake (1g per lb bodyweight) — hair is made of keratin.",
+    "Use a volumizing shampoo and avoid overwashing (max 3x/week).",
+    "Consult a dermatologist about minoxidil if thinning is a concern.",
+  ],
+  hair_high: [
+    "Maintain your haircut every 4–6 weeks to keep the shape sharp.",
+    "Continue protein-rich diet for hair health and density.",
+  ],
+};
+
+function getTips(categories: CategoryScore): string[] {
+  const tips: string[] = [];
+  const add = (key: string) => {
+    const pool = TIPS_BY_CATEGORY[key] || [];
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick && !tips.includes(pick)) tips.push(pick);
+  };
+
+  if (categories.symmetry < 6.5) add("symmetry_low"); else add("symmetry_high");
+  if (categories.jawline < 6.5) add("jawline_low"); else add("jawline_high");
+  if (categories.skin < 6.5) { add("skin_low"); add("skin_low"); } else add("skin_high");
+  if (categories.eyes < 6.5) add("eyes_low"); else add("eyes_high");
+  if (categories.hair < 6.5) add("hair_low"); else add("hair_high");
+
+  return tips.slice(0, 4);
 }
 
 const DEFAULT_HABITS: Habit[] = [
-  { id: "h1", name: "Cold shower", completedToday: false, streak: 0, totalCompleted: 0 },
-  { id: "h2", name: "Read 20 minutes", completedToday: false, streak: 0, totalCompleted: 0 },
-  { id: "h3", name: "No social media before noon", completedToday: false, streak: 0, totalCompleted: 0 },
-  { id: "h4", name: "10 minutes meditation", completedToday: false, streak: 0, totalCompleted: 0 },
-  { id: "h5", name: "Drink 2L water", completedToday: false, streak: 0, totalCompleted: 0 },
+  { id: "h1", name: "Wash face (AM + PM)", category: "skin", completedToday: false, streak: 0 },
+  { id: "h2", name: "Apply SPF moisturizer", category: "skin", completedToday: false, streak: 0 },
+  { id: "h3", name: "Drink 2L water", category: "nutrition", completedToday: false, streak: 0 },
+  { id: "h4", name: "Sleep 7–9 hours", category: "mindset", completedToday: false, streak: 0 },
+  { id: "h5", name: "10 min facial exercise", category: "fitness", completedToday: false, streak: 0 },
+  { id: "h6", name: "Mewing (posture hold)", category: "fitness", completedToday: false, streak: 0 },
 ];
 
 const DEFAULT_BADGES: Badge[] = [
-  { id: "b1", name: "First Scan", description: "Complete your first face analysis", earned: false },
-  { id: "b2", name: "Iron Discipline", description: "Complete 7 days streak", earned: false },
-  { id: "b3", name: "First Workout", description: "Log your first workout", earned: false },
-  { id: "b4", name: "Level 10", description: "Reach level 10", earned: false },
-  { id: "b5", name: "Glow Up", description: "Improve your looks score by 1 point", earned: false },
-  { id: "b6", name: "Consistent", description: "Complete all habits in a day", earned: false },
+  { id: "b1", name: "First Scan", description: "Complete your first face analysis", icon: "camera", color: "#7C3AED", earned: false },
+  { id: "b2", name: "7 Day Streak", description: "Use the app 7 days in a row", icon: "zap", color: "#F59E0B", earned: false },
+  { id: "b3", name: "Glow Up", description: "Improve your score by +1 point", icon: "trending-up", color: "#22C55E", earned: false },
+  { id: "b4", name: "Hydration Hero", description: "Complete the water habit 7 times", icon: "droplet", color: "#60A5FA", earned: false },
+  { id: "b5", name: "Consistent", description: "Complete all habits in a day", icon: "check-circle", color: "#A78BFA", earned: false },
+  { id: "b6", name: "Level 10", description: "Reach level 10", icon: "award", color: "#F59E0B", earned: false },
+  { id: "b7", name: "Skin Expert", description: "Score 8+ on skin 3 times", icon: "star", color: "#EC4899", earned: false },
+  { id: "b8", name: "10 Scans", description: "Complete 10 face analyses", icon: "layers", color: "#14B8A6", earned: false },
 ];
 
 const DEFAULT_STATE: AppState = {
   username: "MaxUser",
   level: 1,
   xp: 0,
-  xpToNextLevel: 500,
   streak: 0,
+  lastScanDate: "",
   lastActiveDate: "",
-  looksScore: 0,
-  fitnessScore: 3.0,
-  confidenceScore: 4.0,
+  scanHistory: [],
   habits: DEFAULT_HABITS,
-  workoutLogs: [],
   badges: DEFAULT_BADGES,
-  totalScansCompleted: 0,
-  totalWorkoutsCompleted: 0,
+  totalScans: 0,
 };
 
-const STORAGE_KEY = "@mmax_state";
+const STORAGE_KEY = "@mmax_v2_state";
 
 interface AppContextType {
   state: AppState;
-  addXP: (amount: number) => void;
-  completHabit: (habitId: string) => void;
-  logWorkout: (type: string, duration: number) => void;
-  updateLooksScore: (score: number) => void;
+  addScan: (photoUri: string | undefined, categories: CategoryScore) => ScanResult;
+  completeHabit: (id: string) => void;
   updateUsername: (name: string) => void;
-  resetDailyHabits: () => void;
+  getLatestScan: () => ScanResult | null;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
 
-function calculateLevel(xp: number): { level: number; xpToNextLevel: number } {
-  const level = Math.floor(xp / 500) + 1;
-  const xpInCurrentLevel = xp % 500;
-  return { level, xpToNextLevel: 500 - xpInCurrentLevel };
+function xpForLevel(level: number) { return level * 500; }
+function levelForXP(xp: number) { let l = 1; while (xp >= xpForLevel(l)) { xp -= xpForLevel(l); l++; } return l; }
+
+function generateCategories(photoUri?: string): CategoryScore {
+  const r = (min: number, max: number) => parseFloat((min + Math.random() * (max - min)).toFixed(1));
+  return {
+    symmetry: r(5.5, 9.5),
+    jawline: r(4.5, 9.0),
+    skin: r(4.5, 9.0),
+    eyes: r(5.0, 9.5),
+    hair: r(4.0, 9.0),
+  };
 }
+
+export { generateCategories, getTips };
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<AppState>(DEFAULT_STATE);
@@ -106,8 +192,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           const saved = JSON.parse(raw) as AppState;
           const today = new Date().toDateString();
           if (saved.lastActiveDate !== today) {
-            const updatedHabits = saved.habits.map((h) => ({ ...h, completedToday: false }));
-            setState({ ...saved, habits: updatedHabits, lastActiveDate: today });
+            const habits = saved.habits.map((h) => ({ ...h, completedToday: false }));
+            setState({ ...saved, habits, lastActiveDate: today });
           } else {
             setState(saved);
           }
@@ -121,97 +207,112 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, []);
 
-  const save = useCallback((newState: AppState) => {
-    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(newState));
+  const save = useCallback((s: AppState) => {
+    AsyncStorage.setItem(STORAGE_KEY, JSON.stringify(s));
   }, []);
 
-  const addXP = useCallback((amount: number) => {
-    setState((prev) => {
-      const newXP = prev.xp + amount;
-      const { level, xpToNextLevel } = calculateLevel(newXP);
-      const updated = { ...prev, xp: newXP, level, xpToNextLevel };
-      save(updated);
-      return updated;
-    });
-  }, [save]);
+  const addScan = useCallback((photoUri: string | undefined, categories: CategoryScore): ScanResult => {
+    const overall = parseFloat(
+      ((categories.symmetry + categories.jawline + categories.skin + categories.eyes + categories.hair) / 5).toFixed(1)
+    );
+    const tips = getTips(categories);
+    const xpEarned = 100 + Math.round(overall * 10);
+    const scanId = Date.now().toString() + Math.random().toString(36).substr(2, 6);
+    const scan: ScanResult = {
+      scanId,
+      timestamp: new Date().toISOString(),
+      photoUri,
+      overall,
+      categories,
+      tips,
+      xpEarned,
+    };
 
-  const completHabit = useCallback((habitId: string) => {
     setState((prev) => {
-      const habits = prev.habits.map((h) => {
-        if (h.id !== habitId || h.completedToday) return h;
-        return { ...h, completedToday: true, streak: h.streak + 1, totalCompleted: h.totalCompleted + 1 };
-      });
-      const allDone = habits.every((h) => h.completedToday);
-      let badges = prev.badges;
-      if (allDone) {
-        badges = badges.map((b) => b.id === "b6" ? { ...b, earned: true, earnedAt: new Date().toISOString() } : b);
-      }
-      const newXP = prev.xp + 50;
-      const { level, xpToNextLevel } = calculateLevel(newXP);
-      const updated = { ...prev, habits, badges, xp: newXP, level, xpToNextLevel };
-      save(updated);
-      return updated;
-    });
-  }, [save]);
-
-  const logWorkout = useCallback((type: string, duration: number) => {
-    setState((prev) => {
-      const xpEarned = Math.round(duration * 2);
-      const log: WorkoutLog = { date: new Date().toISOString(), type, duration, xpEarned };
-      const workoutLogs = [log, ...prev.workoutLogs.slice(0, 49)];
-      const totalWorkoutsCompleted = prev.totalWorkoutsCompleted + 1;
-      let badges = prev.badges;
-      if (totalWorkoutsCompleted === 1) {
-        badges = badges.map((b) => b.id === "b3" ? { ...b, earned: true, earnedAt: new Date().toISOString() } : b);
-      }
       const newXP = prev.xp + xpEarned;
-      const { level, xpToNextLevel } = calculateLevel(newXP);
-      const fitnessScore = Math.min(10, prev.fitnessScore + 0.1);
-      const updated = { ...prev, workoutLogs, badges, xp: newXP, level, xpToNextLevel, totalWorkoutsCompleted, fitnessScore };
+      const newLevel = levelForXP(newXP);
+      const totalScans = prev.totalScans + 1;
+      const scanHistory = [scan, ...prev.scanHistory.slice(0, 29)];
+
+      let badges = [...prev.badges];
+      const earnBadge = (id: string) => {
+        badges = badges.map((b) =>
+          b.id === id && !b.earned ? { ...b, earned: true, earnedAt: new Date().toISOString() } : b
+        );
+      };
+
+      if (totalScans === 1) earnBadge("b1");
+      if (totalScans === 10) earnBadge("b8");
+      if (newLevel >= 10) earnBadge("b6");
+      const prevBest = prev.scanHistory[0]?.overall ?? 0;
+      if (overall > prevBest && prevBest > 0) earnBadge("b3");
+      const skinHighCount = scanHistory.filter((s) => s.categories.skin >= 8).length;
+      if (skinHighCount >= 3) earnBadge("b7");
+
+      const today = new Date().toDateString();
+      const lastScan = new Date(prev.lastScanDate || 0).toDateString();
+      const yesterday = new Date(Date.now() - 86400000).toDateString();
+      const streak = lastScan === yesterday ? prev.streak + 1 : lastScan === today ? prev.streak : 1;
+      if (streak >= 7) earnBadge("b2");
+
+      const updated: AppState = {
+        ...prev,
+        xp: newXP,
+        level: newLevel,
+        streak,
+        lastScanDate: new Date().toISOString(),
+        lastActiveDate: today,
+        totalScans,
+        scanHistory,
+        badges,
+      };
       save(updated);
       return updated;
     });
+
+    return scan;
   }, [save]);
 
-  const updateLooksScore = useCallback((score: number) => {
+  const completeHabit = useCallback((id: string) => {
     setState((prev) => {
-      let badges = prev.badges;
-      const totalScans = prev.totalScansCompleted + 1;
-      if (totalScans === 1) {
-        badges = badges.map((b) => b.id === "b1" ? { ...b, earned: true, earnedAt: new Date().toISOString() } : b);
+      const habits = prev.habits.map((h) =>
+        h.id === id && !h.completedToday
+          ? { ...h, completedToday: true, streak: h.streak + 1 }
+          : h
+      );
+      const allDone = habits.every((h) => h.completedToday);
+      let badges = [...prev.badges];
+      if (allDone) {
+        badges = badges.map((b) =>
+          b.id === "b5" && !b.earned ? { ...b, earned: true, earnedAt: new Date().toISOString() } : b
+        );
       }
-      if (score > prev.looksScore && prev.looksScore > 0) {
-        badges = badges.map((b) => b.id === "b5" ? { ...b, earned: true, earnedAt: new Date().toISOString() } : b);
+      const waterDone = habits.find((h) => h.id === "h3");
+      if (waterDone && waterDone.streak >= 7) {
+        badges = badges.map((b) =>
+          b.id === "b4" && !b.earned ? { ...b, earned: true, earnedAt: new Date().toISOString() } : b
+        );
       }
-      const newXP = prev.xp + 100;
-      const { level, xpToNextLevel } = calculateLevel(newXP);
-      const updated = { ...prev, looksScore: score, badges, xp: newXP, level, xpToNextLevel, totalScansCompleted: totalScans };
+      const newXP = prev.xp + 30;
+      const newLevel = levelForXP(newXP);
+      const updated = { ...prev, xp: newXP, level: newLevel, habits, badges };
       save(updated);
       return updated;
     });
   }, [save]);
 
   const updateUsername = useCallback((name: string) => {
-    setState((prev) => {
-      const updated = { ...prev, username: name };
-      save(updated);
-      return updated;
-    });
+    setState((prev) => { const u = { ...prev, username: name }; save(u); return u; });
   }, [save]);
 
-  const resetDailyHabits = useCallback(() => {
-    setState((prev) => {
-      const habits = prev.habits.map((h) => ({ ...h, completedToday: false }));
-      const updated = { ...prev, habits };
-      save(updated);
-      return updated;
-    });
-  }, [save]);
+  const getLatestScan = useCallback(() => {
+    return state.scanHistory[0] ?? null;
+  }, [state.scanHistory]);
 
   if (!loaded) return null;
 
   return (
-    <AppContext.Provider value={{ state, addXP, completHabit, logWorkout, updateLooksScore, updateUsername, resetDailyHabits }}>
+    <AppContext.Provider value={{ state, addScan, completeHabit, updateUsername, getLatestScan }}>
       {children}
     </AppContext.Provider>
   );

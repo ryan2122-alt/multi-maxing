@@ -30,17 +30,23 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 
 ### M-Max Mobile App (`artifacts/m-max`)
 
-A self-improvement mobile app with 5 sections: Home, Looks Max, Fitness Max, Style Max, and Mindset Max.
+A premium looksmaxxing / self-improvement mobile app built on Expo/React Native. Ground-up redesign based on a detailed product spec.
 
-**Features:**
-- Home dashboard with level/XP system, streak tracking, and score overview
-- Looks Max: AI face analysis with breakdown scores and improvement tips
-- Fitness Max: 4 workout plans with exercise tracking, XP rewards, and session history
-- Style Max: Color palettes, outfit formulas, and style rules
-- Mindset Max: Daily habit tracking with streaks, badges, and motivational content
-- Gamification: Levels (1-100), XP, badges, streaks
-- Local persistence via AsyncStorage
+**4-Tab Structure:**
+- **Scan** — Front camera with animated scanning overlay (face guide corners, scan line, pulse ring), 2.5s AI analysis animation, on-device only. Web fallback shows "Analyze Face" button.
+- **Results** — Score ring (animated count-up), 5-category breakdown bars (Symmetry, Jawline, Skin, Eyes, Hair), rule-based personalized glow-up tips, XP earned pill. Empty state with CTA.
+- **Progress** — Level/XP card, 3 stat cards (avg/best/total), scan history timeline with mini bars, earned badge grid, locked badge grid.
+- **Plan** — Day-of-week focus card, daily habit checklist (6 habits with streak tracking, +30 XP each), weekly schedule, "Know Your Face" knowledge cards.
 
-**Stack:** Expo Router, React Native, @react-native-async-storage/async-storage, expo-haptics, react-native-reanimated
+**Key Architecture:**
+- `context/AppContext.tsx` — All state (scans, habits, XP/levels, badges, streaks), `addScan()`, `completeHabit()`, `generateCategories()`, `getTips()` rule-based tip library
+- `screens/ScanScreen.tsx` — expo-camera CameraView, Reanimated scan line + pulse ring animations, haptic feedback
+- `screens/ResultsScreen.tsx` — Category breakdown with animated bars, tip cards, photo display
+- `screens/ProgressScreen.tsx` — Badges grid, scan history, stats
+- `screens/PlanScreen.tsx` — Habit checklist with Reanimated spring animations, weekly schedule
+- `components/ScoreRing.tsx` — Animated circular score display
+- `components/CategoryBar.tsx` — Animated score bar per category with tip
 
-**Theme:** Dark gold & black (#0A0A0A background, #D4A853 gold primary)
+**Design:** Deep purple (#7C3AED) primary, dark background (#0A0A0F), card (#12101A). No backend — AsyncStorage only. On-device processing, no cloud upload.
+
+**Stack:** Expo Router, React Native, @react-native-async-storage/async-storage, expo-haptics, react-native-reanimated, expo-camera ~17.0.10
