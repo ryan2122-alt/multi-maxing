@@ -17,6 +17,8 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { useApp } from "@/context/AppContext";
+import { CoachPaywallScreen } from "@/screens/CoachPaywallScreen";
 import { useColors } from "@/hooks/useColors";
 
 type Goal = {
@@ -159,7 +161,9 @@ function TipCard({ tip, accent }: { tip: Goal["tips"][0]; accent: string }) {
 export function CoachScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const { state } = useApp();
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [showPaywall, setShowPaywall] = useState(false);
 
   const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
   const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
@@ -170,7 +174,48 @@ export function CoachScreen() {
     setSelectedId((prev) => (prev === id ? null : id));
   };
 
+  if (!state.isMultiMaxPro) {
+    return (
+      <>
+        <View style={[styles.lockedContainer, { backgroundColor: colors.background, paddingTop: topPad, paddingBottom: botPad }]}>
+          <View style={styles.lockedContent}>
+            <View style={[styles.lockedOrb, { backgroundColor: "#A855F720", borderColor: "#A855F755" }]}>
+              <Text style={styles.lockedOrbEmoji}>🧠</Text>
+            </View>
+            <View style={[styles.lockedBadge, { backgroundColor: "#A855F722", borderColor: "#A855F755" }]}>
+              <Text style={styles.lockedBadgeEmoji}>⚡</Text>
+              <Text style={[styles.lockedBadgeText, { color: "#A855F7" }]}>MULTI-MAX PRO</Text>
+            </View>
+            <Text style={[styles.lockedTitle, { color: colors.foreground }]}>AI Coach is Locked</Text>
+            <Text style={[styles.lockedSub, { color: colors.mutedForeground }]}>
+              Unlock personalized coaching plans for all 5 goals — muscle, fat loss, skin, jawline, and more.
+            </Text>
+            <View style={styles.lockedGoalList}>
+              {GOALS.map((g) => (
+                <View key={g.id} style={[styles.lockedGoalRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                  <Text style={styles.lockedGoalEmoji}>{g.emoji}</Text>
+                  <Text style={[styles.lockedGoalTitle, { color: colors.mutedForeground }]}>{g.title}</Text>
+                  <Feather name="lock" size={14} color={colors.mutedForeground} />
+                </View>
+              ))}
+            </View>
+            <Pressable
+              style={({ pressed }) => [styles.lockedCta, { backgroundColor: "#A855F7", opacity: pressed ? 0.85 : 1 }]}
+              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setShowPaywall(true); }}
+            >
+              <Text style={styles.lockedCtaEmoji}>🧠</Text>
+              <Text style={styles.lockedCtaText}>Get Multi-Max Pro · $3.99/wk</Text>
+            </Pressable>
+            <Text style={[styles.lockedFine, { color: colors.mutedForeground }]}>Cancel anytime · Billed weekly</Text>
+          </View>
+        </View>
+        <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
+      </>
+    );
+  }
+
   return (
+    <>
     <ScrollView
       style={[styles.container, { backgroundColor: colors.background }]}
       contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, gap: 24, paddingHorizontal: 20 }}
@@ -183,9 +228,9 @@ export function CoachScreen() {
             Pick a goal. Get your plan.
           </Text>
         </View>
-        <View style={[styles.coachBadge, { backgroundColor: colors.primary + "20", borderColor: colors.primary + "40" }]}>
-          <Text style={styles.coachBadgeEmoji}>🤖</Text>
-          <Text style={[styles.coachBadgeText, { color: colors.primary }]}>AI Coach</Text>
+        <View style={[styles.coachBadge, { backgroundColor: "#A855F722", borderColor: "#A855F755" }]}>
+          <Text style={styles.coachBadgeEmoji}>⚡</Text>
+          <Text style={[styles.coachBadgeText, { color: "#A855F7" }]}>Multi-Max Pro</Text>
         </View>
       </View>
 
@@ -243,6 +288,8 @@ export function CoachScreen() {
         </View>
       )}
     </ScrollView>
+    <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
+    </>
   );
 }
 
@@ -281,4 +328,21 @@ const styles = StyleSheet.create({
   emptyState: { borderRadius: 16, borderWidth: 1, borderStyle: "dashed", padding: 32, alignItems: "center", gap: 12 },
   emptyEmoji: { fontSize: 32 },
   emptyText: { fontSize: 14, textAlign: "center", lineHeight: 21 },
+  lockedContainer: { flex: 1, justifyContent: "center" },
+  lockedContent: { alignItems: "center", gap: 18, paddingHorizontal: 28 },
+  lockedOrb: { width: 100, height: 100, borderRadius: 50, alignItems: "center", justifyContent: "center", borderWidth: 1.5 },
+  lockedOrbEmoji: { fontSize: 44 },
+  lockedBadge: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1 },
+  lockedBadgeEmoji: { fontSize: 13 },
+  lockedBadgeText: { fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
+  lockedTitle: { fontSize: 26, fontWeight: "900", textAlign: "center", letterSpacing: -0.5 },
+  lockedSub: { fontSize: 14, textAlign: "center", lineHeight: 21 },
+  lockedGoalList: { width: "100%", gap: 8 },
+  lockedGoalRow: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: 1, padding: 14 },
+  lockedGoalEmoji: { fontSize: 22 },
+  lockedGoalTitle: { flex: 1, fontSize: 15, fontWeight: "600" },
+  lockedCta: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 32, paddingVertical: 18, borderRadius: 30, width: "100%", justifyContent: "center" },
+  lockedCtaEmoji: { fontSize: 18 },
+  lockedCtaText: { color: "#fff", fontSize: 16, fontWeight: "800" },
+  lockedFine: { fontSize: 12, textAlign: "center" },
 });

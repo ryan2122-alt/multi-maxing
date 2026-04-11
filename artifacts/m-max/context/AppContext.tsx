@@ -49,6 +49,7 @@ export interface AppState {
   badges: Badge[];
   totalScans: number;
   isPro: boolean;
+  isMultiMaxPro: boolean;
   freeScansUsed: number;
 }
 
@@ -154,6 +155,7 @@ const DEFAULT_STATE: AppState = {
   badges: DEFAULT_BADGES,
   totalScans: 0,
   isPro: false,
+  isMultiMaxPro: false,
   freeScansUsed: 0,
 };
 
@@ -166,6 +168,7 @@ interface AppContextType {
   updateUsername: (name: string) => void;
   getLatestScan: () => ScanResult | null;
   unlockPro: () => void;
+  unlockMultiMaxPro: () => void;
   canScan: () => boolean;
 }
 
@@ -324,6 +327,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, [save]);
 
+  const unlockMultiMaxPro = useCallback(() => {
+    setState((prev) => {
+      const updated = { ...prev, isMultiMaxPro: true };
+      save(updated);
+      return updated;
+    });
+  }, [save]);
+
   const canScan = useCallback(() => {
     return state.isPro || state.freeScansUsed < 1;
   }, [state.isPro, state.freeScansUsed]);
@@ -331,7 +342,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   if (!loaded) return null;
 
   return (
-    <AppContext.Provider value={{ state, addScan, completeHabit, updateUsername, getLatestScan, unlockPro, canScan }}>
+    <AppContext.Provider value={{ state, addScan, completeHabit, updateUsername, getLatestScan, unlockPro, unlockMultiMaxPro, canScan }}>
       {children}
     </AppContext.Provider>
   );
