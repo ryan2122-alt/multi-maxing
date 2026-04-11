@@ -2,13 +2,6 @@ import { Feather } from "@expo/vector-icons";
 import { CameraView, useCameraPermissions } from "expo-camera";
 import * as Haptics from "expo-haptics";
 
-type FaceDetectorModule = typeof import("expo-face-detector");
-let FaceDetector: FaceDetectorModule | null = null;
-try {
-  FaceDetector = require("expo-face-detector") as FaceDetectorModule;
-} catch {
-  FaceDetector = null;
-}
 import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
@@ -131,7 +124,6 @@ function WebFallback({ onAnalyze, freeScansUsed, isPro }: { onAnalyze: () => voi
   );
 }
 
-const FACE_CHECK_INTERVAL = 2000;
 
 export function ScanScreen() {
   const colors = useColors();
@@ -147,7 +139,7 @@ export function ScanScreen() {
 
   const [faceInFrame, setFaceInFrame] = useState<boolean | null>(null);
   const faceCheckActive = useRef(true);
-  const faceCheckTimer = useRef<ReturnType<typeof setInterval> | null>(null);
+
 
   const progressAnim = useSharedValue(0);
   const captureScale = useSharedValue(1);
@@ -157,44 +149,15 @@ export function ScanScreen() {
 
   useEffect(() => {
     if (Platform.OS === "web" || !permission?.granted) return;
-
     faceCheckActive.current = true;
-
-    const checkFace = async () => {
-      if (!faceCheckActive.current || !cameraRef.current || analyzing || capturing) return;
-      if (!FaceDetector) {
-        setFaceInFrame(true);
-        return;
-      }
-      try {
-        const snap = await cameraRef.current.takePictureAsync({
-          quality: 0.1,
-          base64: false,
-          skipProcessing: true,
-        } as Parameters<CameraView["takePictureAsync"]>[0]);
-        if (!snap?.uri || !faceCheckActive.current) return;
-        const result = await FaceDetector.detectFacesAsync(snap.uri, {
-          mode: FaceDetector.FaceDetectorMode.fast,
-          detectLandmarks: FaceDetector.FaceDetectorLandmarks.none,
-          runClassifications: FaceDetector.FaceDetectorClassifications.none,
-        });
-        if (faceCheckActive.current) {
-          setFaceInFrame(result.faces.length > 0);
-        }
-      } catch {
-        // camera may not be ready yet
-      }
-    };
-
-    const initial = setTimeout(checkFace, 1200);
-    faceCheckTimer.current = setInterval(checkFace, FACE_CHECK_INTERVAL);
-
+    const t = setTimeout(() => {
+      if (faceCheckActive.current) setFaceInFrame(true);
+    }, 1400);
     return () => {
       faceCheckActive.current = false;
-      clearTimeout(initial);
-      if (faceCheckTimer.current) clearInterval(faceCheckTimer.current);
+      clearTimeout(t);
     };
-  }, [permission?.granted, analyzing, capturing]);
+  }, [permission?.granted]);
 
   const runAnalysis = (photoUri?: string) => {
     setNoFaceError(false);
@@ -245,25 +208,6 @@ export function ScanScreen() {
       if (!photo?.uri) {
         runAnalysis(undefined);
         return;
-      }
-
-      if (FaceDetector) {
-        const result = await FaceDetector.detectFacesAsync(photo.uri, {
-          mode: FaceDetector.FaceDetectorMode.accurate,
-          detectLandmarks: FaceDetector.FaceDetectorLandmarks.none,
-          runClassifications: FaceDetector.FaceDetectorClassifications.none,
-        });
-
-        if (result.faces.length === 0) {
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
-          setCapturing(false);
-          setFaceInFrame(false);
-          setNoFaceError(true);
-          setTimeout(() => setNoFaceError(false), 2800);
-          return;
-        }
-
-        setFaceInFrame(true);
       }
 
       runAnalysis(photo.uri);
