@@ -119,18 +119,17 @@ interface SimProps {
   onBothCaptured: () => void;
 }
 
-function SimViewfinder({ step, faceGreen }: { step: ScanStep; faceGreen: boolean }) {
+function SimViewfinder({ step, faceGreen, facing }: { step: ScanStep; faceGreen: boolean; facing: "front" | "back" }) {
   const borderColor = faceGreen ? "#22C55E" : "#7C3AED";
   const size = 220;
+  const emoji = step === "side" ? "🫱" : facing === "front" ? "🤳" : "👤";
   return (
     <View style={[simStyles.viewfinder, { width: size, height: size * 1.35 }]} pointerEvents="none">
       <View style={[simStyles.vfCorner, simStyles.vfTL, { borderColor }]} />
       <View style={[simStyles.vfCorner, simStyles.vfTR, { borderColor }]} />
       <View style={[simStyles.vfCorner, simStyles.vfBL, { borderColor }]} />
       <View style={[simStyles.vfCorner, simStyles.vfBR, { borderColor }]} />
-      <Text style={[simStyles.vfFaceEmoji, { opacity: faceGreen ? 0.55 : 0.35 }]}>
-        {step === "front" ? "👤" : "🫱"}
-      </Text>
+      <Text style={[simStyles.vfFaceEmoji, { opacity: faceGreen ? 0.55 : 0.35 }]}>{emoji}</Text>
       {faceGreen && <ScanLine color={borderColor} />}
       {faceGreen && <PulseRing color={borderColor} />}
     </View>
@@ -143,11 +142,26 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
   const [phase, setPhase] = useState<SimPhase>("idle");
   const [countdownVal, setCountdownVal] = useState(3);
   const [faceDetected, setFaceDetected] = useState(false);
+  const [simFacing, setSimFacing] = useState<"front" | "back">("front");
   const countdownRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const faceRef = useRef(true);
+  const flipSpin = useSharedValue(0);
+  const flipStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${flipSpin.value}deg` }] }));
 
   const topPad = 84;
   const botPad = 100;
+
+  const handleSimFlip = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    flipSpin.value = withTiming(flipSpin.value + 180, { duration: 300, easing: Easing.out(Easing.cubic) });
+    setSimFacing((f) => (f === "front" ? "back" : "front"));
+    setFaceDetected(false);
+    faceRef.current = false;
+    setTimeout(() => {
+      faceRef.current = true;
+      setTimeout(() => { if (faceRef.current) setFaceDetected(true); }, 1200);
+    }, 50);
+  };
 
   useEffect(() => {
     if (!isPro) return;
@@ -218,7 +232,7 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
     return (
       <View style={simStyles.fullScreen}>
         <View style={simStyles.camBg}>
-          <SimViewfinder step="front" faceGreen={false} />
+          <SimViewfinder step="front" faceGreen={false} facing="front" />
         </View>
         <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(10,10,15,0.82)" }]} pointerEvents="none" />
         <View style={[StyleSheet.absoluteFill, { justifyContent: "space-between", paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 24 }]}>
@@ -255,7 +269,7 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
     return (
       <View style={simStyles.fullScreen}>
         <View style={simStyles.camBg}>
-          <SimViewfinder step={step} faceGreen={true} />
+          <SimViewfinder step={step} faceGreen={true} facing={simFacing} />
         </View>
         <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.52)" }]} pointerEvents="none" />
         <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", gap: 20 }]}>
@@ -281,7 +295,7 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
   if (phase === "review") {
     return (
       <View style={simStyles.fullScreen}>
-        <View style={simStyles.camBg}>
+        <View style={[simStyles.camBg, { backgroundColor: "#10112A" }]}>
           <View style={simStyles.reviewPhotoSim}>
             <Text style={simStyles.reviewPhotoSimEmoji}>{meta.emoji}</Text>
             <Text style={simStyles.reviewPhotoSimLabel}>
@@ -330,7 +344,7 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
   return (
     <View style={simStyles.fullScreen}>
       <View style={simStyles.camBg}>
-        <SimViewfinder step={step} faceGreen={faceDetected} />
+        <SimViewfinder step={step} faceGreen={faceDetected} facing={simFacing} />
       </View>
       <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.38)" }]} pointerEvents="none" />
       <View style={[StyleSheet.absoluteFill, { justifyContent: "space-between", paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 20 }]}>
@@ -359,15 +373,24 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
               <Text style={simStyles.frontDonePillText}>Front face captured ✓</Text>
             </View>
           )}
-          <Pressable
-            style={({ pressed }) => [simStyles.shutterBtn, { opacity: pressed ? 0.85 : 1, backgroundColor: faceDetected ? "#7C3AED" : "#ffffff30" }]}
-            onPress={startCountdown}
-            disabled={!faceDetected}
-          >
-            <View style={simStyles.shutterInner}>
-              <Feather name="camera" size={26} color="#fff" />
-            </View>
-          </Pressable>
+          <View style={simStyles.shutterRow}>
+            <View style={simStyles.shutterSpacer} />
+            <Pressable
+              style={({ pressed }) => [simStyles.shutterBtn, { opacity: pressed ? 0.85 : 1, backgroundColor: faceDetected ? "#7C3AED" : "#ffffff30" }]}
+              onPress={startCountdown}
+              disabled={!faceDetected}
+            >
+              <View style={simStyles.shutterInner}>
+                <Feather name="camera" size={26} color="#fff" />
+              </View>
+            </Pressable>
+            <Pressable style={simStyles.flipBtnSim} onPress={handleSimFlip}>
+              <Animated.View style={flipStyle}>
+                <Feather name="refresh-cw" size={24} color="#fff" />
+              </Animated.View>
+              <Text style={simStyles.flipBtnLabel}>Flip</Text>
+            </Pressable>
+          </View>
           <Text style={simStyles.shutterHint}>3-second countdown before capture</Text>
           <View style={simStyles.privacyBar}>
             <Feather name="shield" size={12} color="#22C55E" />
@@ -407,8 +430,12 @@ const simStyles = StyleSheet.create({
   hintCaption: { color: "rgba(255,255,255,0.55)", fontSize: 12, textAlign: "center", lineHeight: 18 },
   frontDonePill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#22C55E22", borderWidth: 1, borderColor: "#22C55E55", paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16 },
   frontDonePillText: { color: "#22C55E", fontSize: 12, fontWeight: "700" },
+  shutterRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", width: "100%" },
+  shutterSpacer: { flex: 1 },
   shutterBtn: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: "rgba(255,255,255,0.5)" },
   shutterInner: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
+  flipBtnSim: { flex: 1, alignItems: "center", justifyContent: "center", gap: 4 },
+  flipBtnLabel: { color: "rgba(255,255,255,0.6)", fontSize: 11, fontWeight: "600" },
   shutterHint: { color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: "500" },
   privacyBar: { flexDirection: "row", alignItems: "center", gap: 6 },
   privacyBarText: { color: "rgba(255,255,255,0.45)", fontSize: 11 },
@@ -458,12 +485,27 @@ export function ScanScreen() {
   const [cameraPhase, setCameraPhase] = useState<"idle" | "countdown" | "review">("idle");
   const [cdVal, setCdVal] = useState(3);
   const [reviewPhotoUri, setReviewPhotoUri] = useState<string | undefined>(undefined);
+  const [camFacing, setCamFacing] = useState<"front" | "back">("front");
   const cdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const progressAnim = useSharedValue(0);
   const captureScale = useSharedValue(1);
+  const flipRotate = useSharedValue(0);
   const progressStyle = useAnimatedStyle(() => ({ width: `${progressAnim.value * 100}%` }));
   const btnStyle = useAnimatedStyle(() => ({ transform: [{ scale: captureScale.value }] }));
+  const flipBtnStyle = useAnimatedStyle(() => ({ transform: [{ rotate: `${flipRotate.value}deg` }] }));
+
+  const handleFlipCamera = () => {
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+    flipRotate.value = withTiming(flipRotate.value + 180, { duration: 300, easing: Easing.out(Easing.cubic) });
+    setCamFacing((f) => (f === "front" ? "back" : "front"));
+    setFaceInFrame(null);
+    faceCheckActive.current = false;
+    setTimeout(() => {
+      faceCheckActive.current = true;
+      setTimeout(() => { if (faceCheckActive.current) setFaceInFrame(true); }, 1400);
+    }, 50);
+  };
 
   useEffect(() => {
     if (Platform.OS === "web" || !permission?.granted) return;
@@ -705,7 +747,7 @@ export function ScanScreen() {
         <CameraView
           ref={cameraRef}
           style={StyleSheet.absoluteFill}
-          facing={scanStep === "front" ? "front" : "back"}
+          facing={camFacing}
         />
 
         {cameraPhase === "countdown" && (
@@ -769,24 +811,37 @@ export function ScanScreen() {
                   <Text style={styles.analyzeSteps}>Symmetry · Jawline · Skin · Eyes · Hair</Text>
                 </View>
               ) : (
-                <View style={styles.captureRow}>
-                  <Animated.View style={btnStyle}>
-                    <Pressable
-                      style={[styles.captureOuter, { borderColor: captureReady ? "#22C55E" : colors.primary + "88", opacity: faceInFrame === null ? 0.5 : 1 }]}
-                      onPress={startCameraCountdown}
-                      disabled={faceInFrame === null}
-                    >
-                      <View style={[styles.captureInner, { backgroundColor: captureReady ? "#22C55E" : colors.primary + "88" }]} />
+                <>
+                  <View style={styles.captureRow}>
+                    <View style={styles.captureRowSide} />
+                    <View style={styles.captureCenter}>
+                      <Animated.View style={btnStyle}>
+                        <Pressable
+                          style={[styles.captureOuter, { borderColor: captureReady ? "#22C55E" : colors.primary + "88", opacity: faceInFrame === null ? 0.5 : 1 }]}
+                          onPress={startCameraCountdown}
+                          disabled={faceInFrame === null}
+                        >
+                          <View style={[styles.captureInner, { backgroundColor: captureReady ? "#22C55E" : colors.primary + "88" }]} />
+                        </Pressable>
+                      </Animated.View>
+                    </View>
+                    <Pressable style={styles.captureRowSide} onPress={handleFlipCamera}>
+                      <Animated.View style={[styles.flipCamBtn, flipBtnStyle]}>
+                        <Feather name="refresh-cw" size={26} color="#fff" />
+                      </Animated.View>
+                      <Text style={styles.flipCamLabel}>
+                        {camFacing === "front" ? "Front" : "Back"}
+                      </Text>
                     </Pressable>
-                  </Animated.View>
+                  </View>
                   <Text style={[styles.captureHint, { color: captureReady ? "#22C55E" : "rgba(255,255,255,0.55)" }]}>
                     {faceInFrame === null
                       ? "Searching for face..."
                       : captureReady
-                      ? scanStep === "front" ? "Ready — tap to capture front" : "Ready — tap to capture side"
+                      ? "Ready — tap to capture"
                       : "Position face in frame"}
                   </Text>
-                </View>
+                </>
               )}
             </View>
           </View>
@@ -826,10 +881,14 @@ const styles = StyleSheet.create({
   stepLabelRow: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingHorizontal: 24, paddingVertical: 10, backgroundColor: "rgba(0,0,0,0.5)", marginHorizontal: 40, borderRadius: 12 },
   stepLabelTxt: { color: "rgba(255,255,255,0.85)", fontSize: 13, fontWeight: "600" },
   bottomArea: { alignItems: "center", gap: 20, paddingTop: 20 },
-  captureRow: { alignItems: "center", gap: 12 },
+  captureRow: { flexDirection: "row", alignItems: "center", width: "100%" },
+  captureCenter: { alignItems: "center", gap: 12 },
+  captureRowSide: { flex: 1, alignItems: "center", gap: 6 },
   captureOuter: { width: 80, height: 80, borderRadius: 40, borderWidth: 3, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(0,0,0,0.3)" },
   captureInner: { width: 62, height: 62, borderRadius: 31 },
   captureHint: { fontSize: 13, fontWeight: "600" },
+  flipCamBtn: { width: 50, height: 50, borderRadius: 25, backgroundColor: "rgba(255,255,255,0.15)", alignItems: "center", justifyContent: "center", borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" },
+  flipCamLabel: { color: "rgba(255,255,255,0.6)", fontSize: 11, fontWeight: "600" },
   analyzeContainer: { alignItems: "center", gap: 12, paddingHorizontal: 32, width: "100%" },
   analyzeLabel: { color: "#fff", fontSize: 17, fontWeight: "800" },
   progressTrack: { width: "100%", height: 6, backgroundColor: "rgba(255,255,255,0.2)", borderRadius: 3, overflow: "hidden" },
