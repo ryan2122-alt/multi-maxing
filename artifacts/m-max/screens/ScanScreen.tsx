@@ -417,7 +417,7 @@ export function ScanScreen() {
   const cornerColor = faceInFrame === true ? "#22C55E" : colors.primary;
   const captureReady = faceInFrame === true && !analyzing && !capturing;
 
-  if (Platform.OS === "web") {
+  if (Platform.OS === "web" || Platform.OS === "ios") {
     return (
       <>
         {analyzing ? (
