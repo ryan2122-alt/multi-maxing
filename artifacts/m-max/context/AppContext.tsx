@@ -356,8 +356,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [save]);
 
   const canScan = useCallback(() => {
-    return state.isPro || state.freeScansUsed < 1;
-  }, [state.isPro, state.freeScansUsed]);
+    return state.isPro;
+  }, [state.isPro]);
 
   if (!loaded) return null;
 
