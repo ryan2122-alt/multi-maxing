@@ -127,7 +127,7 @@ export function PlanScreen() {
             </View>
             <View style={[styles.lockedBadge, { backgroundColor: "#A855F722", borderColor: "#A855F755" }]}>
               <Text style={styles.lockedBadgeEmoji}>⚡</Text>
-              <Text style={[styles.lockedBadgeText, { color: "#A855F7" }]}>MULTI-MAX PRO</Text>
+              <Text style={[styles.lockedBadgeText, { color: "#A855F7" }]}>COACH + PLAN BUNDLE</Text>
             </View>
             <Text style={[styles.lockedTitle, { color: colors.foreground }]}>Glow-Up Plan is Locked</Text>
             <Text style={[styles.lockedSub, { color: colors.mutedForeground }]}>
@@ -146,11 +146,11 @@ export function PlanScreen() {
               ))}
             </View>
             <SlideToUnlock
-              label="Slide to unlock · $3.99/wk"
+              label="Slide to unlock · $4.99/mo"
               accentColor="#A855F7"
               onSlideComplete={() => setShowPaywall(true)}
             />
-            <Text style={[styles.lockedFine, { color: colors.mutedForeground }]}>Cancel anytime · Billed weekly</Text>
+            <Text style={[styles.lockedFine, { color: colors.mutedForeground }]}>Coach + Plan bundle · Cancel anytime</Text>
           </Animated.View>
         </View>
         <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />

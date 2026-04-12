@@ -201,11 +201,11 @@ export function CoachScreen() {
             </View>
             <View style={[styles.lockedBadge, { backgroundColor: "#A855F722", borderColor: "#A855F755" }]}>
               <Text style={styles.lockedBadgeEmoji}>⚡</Text>
-              <Text style={[styles.lockedBadgeText, { color: "#A855F7" }]}>MULTI-MAX PRO</Text>
+              <Text style={[styles.lockedBadgeText, { color: "#A855F7" }]}>COACH + PLAN BUNDLE</Text>
             </View>
             <Text style={[styles.lockedTitle, { color: colors.foreground }]}>AI Coach is Locked</Text>
             <Text style={[styles.lockedSub, { color: colors.mutedForeground }]}>
-              Unlock personalized coaching plans for all 5 goals — muscle, fat loss, skin, jawline, and more.
+              Unlock personalized coaching plans for all 5 goals, plus the full glow-up plan and habit tracker.
             </Text>
             <View style={styles.lockedGoalList}>
               {GOALS.map((g) => (
@@ -217,11 +217,11 @@ export function CoachScreen() {
               ))}
             </View>
             <SlideToUnlock
-              label="Slide to unlock · $3.99/wk"
+              label="Slide to unlock · $4.99/mo"
               accentColor="#A855F7"
               onSlideComplete={() => setShowPaywall(true)}
             />
-            <Text style={[styles.lockedFine, { color: colors.mutedForeground }]}>Cancel anytime · Billed weekly</Text>
+            <Text style={[styles.lockedFine, { color: colors.mutedForeground }]}>Coach + Plan bundle · Cancel anytime</Text>
           </Animated.View>
         </View>
         <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
@@ -245,7 +245,7 @@ export function CoachScreen() {
         </View>
         <View style={[styles.coachBadge, { backgroundColor: "#A855F722", borderColor: "#A855F755" }]}>
           <Text style={styles.coachBadgeEmoji}>⚡</Text>
-          <Text style={[styles.coachBadgeText, { color: "#A855F7" }]}>Multi-Max Pro</Text>
+          <Text style={[styles.coachBadgeText, { color: "#A855F7" }]}>Coach + Plan</Text>
         </View>
       </View>
 

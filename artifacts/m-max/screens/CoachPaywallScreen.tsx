@@ -27,11 +27,11 @@ const { height: SCREEN_H } = Dimensions.get("window");
 
 const FEATURES = [
   { icon: "🧠", text: "AI Coach for all 5 goals" },
-  { icon: "📋", text: "Step-by-step personalized plans" },
+  { icon: "📅", text: "Daily habit tracker with streaks & XP" },
+  { icon: "📋", text: "7-day personalized glow-up schedule" },
   { icon: "💪", text: "Muscle gain & fat loss blueprints" },
-  { icon: "✨", text: "Clear skin protocol" },
-  { icon: "💎", text: "Sharp jawline program" },
-  { icon: "⚡", text: "New plans added weekly" },
+  { icon: "✨", text: "Clear skin & jawline protocols" },
+  { icon: "⚡", text: "New plans & coach sessions weekly" },
 ];
 
 function GlowOrb() {
@@ -117,8 +117,8 @@ export function CoachPaywallScreen({ visible, onClose }: Props) {
           {success ? (
             <View style={styles.successContainer}>
               <RNAnimated.Text style={[styles.successEmoji, { transform: [{ scale: successScale }] }]}>🎉</RNAnimated.Text>
-              <Text style={[styles.successTitle, { color: "#fff" }]}>Multi-Max Pro Unlocked!</Text>
-              <Text style={[styles.successSub, { color: "#aaa" }]}>Your AI Coach is ready. Let's get to work.</Text>
+              <Text style={[styles.successTitle, { color: "#fff" }]}>Coach + Plan Unlocked!</Text>
+              <Text style={[styles.successSub, { color: "#aaa" }]}>Your AI Coach and glow-up plan are ready. Let's get to work.</Text>
             </View>
           ) : (
             <ScrollView
@@ -133,11 +133,11 @@ export function CoachPaywallScreen({ visible, onClose }: Props) {
               <View style={styles.heroText}>
                 <View style={[styles.badge, { backgroundColor: ACCENT + "22", borderColor: ACCENT + "55" }]}>
                   <Text style={styles.badgeEmoji}>⚡</Text>
-                  <Text style={[styles.badgeLabel, { color: ACCENT }]}>MULTI-MAX PRO</Text>
+                  <Text style={[styles.badgeLabel, { color: ACCENT }]}>COACH + PLAN BUNDLE</Text>
                 </View>
-                <Text style={[styles.heroTitle, { color: "#fff" }]}>Unlock Your AI Coach</Text>
+                <Text style={[styles.heroTitle, { color: "#fff" }]}>Coach & Plan — Together</Text>
                 <Text style={[styles.heroSub, { color: "#999" }]}>
-                  Get a personalized plan for every goal — muscle, fat loss, skin, jawline, and more.
+                  Your AI Coach plus the full 7-day glow-up plan, habit tracking, and personalized blueprints — all in one.
                 </Text>
               </View>
 
@@ -153,11 +153,11 @@ export function CoachPaywallScreen({ visible, onClose }: Props) {
 
               <View style={[styles.priceCard, { backgroundColor: ACCENT + "18", borderColor: ACCENT + "66" }]}>
                 <View style={styles.priceLeft}>
-                  <Text style={[styles.priceAmount, { color: "#fff" }]}>$3.99</Text>
-                  <Text style={[styles.pricePer, { color: "#999" }]}> / week</Text>
+                  <Text style={[styles.priceAmount, { color: "#fff" }]}>$4.99</Text>
+                  <Text style={[styles.pricePer, { color: "#999" }]}> / month</Text>
                 </View>
                 <View style={[styles.bestValueTag, { backgroundColor: GOLD + "22", borderColor: GOLD + "55" }]}>
-                  <Text style={[styles.bestValueText, { color: GOLD }]}>COACH ONLY</Text>
+                  <Text style={[styles.bestValueText, { color: GOLD }]}>BEST VALUE</Text>
                 </View>
               </View>
 
@@ -173,14 +173,14 @@ export function CoachPaywallScreen({ visible, onClose }: Props) {
                   <Text style={styles.ctaText}>Processing...</Text>
                 ) : (
                   <>
-                    <Text style={styles.ctaEmoji}>🧠</Text>
-                    <Text style={styles.ctaText}>Get Multi-Max Pro · $3.99/wk</Text>
+                    <Text style={styles.ctaEmoji}>⚡</Text>
+                    <Text style={styles.ctaText}>Get Coach + Plan · $4.99/mo</Text>
                   </>
                 )}
               </Pressable>
 
               <Text style={[styles.fine, { color: "#666" }]}>
-                Cancel anytime · Billed weekly · Secure payment
+                Cancel anytime · Billed monthly · Secure payment
               </Text>
             </ScrollView>
           )}
