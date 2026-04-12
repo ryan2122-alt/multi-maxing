@@ -217,6 +217,10 @@ export function ResultsScreen() {
             { src: require("../assets/images/gigachad_1.png"), label: "Symmetry 9.8", sub: "Perfect bone structure" },
             { src: require("../assets/images/gigachad_2.png"), label: "Jawline 9.6", sub: "Chiseled definition" },
             { src: require("../assets/images/gigachad_3.png"), label: "Overall 9.7", sub: "Elite facial harmony" },
+            { src: require("../assets/images/inspo_1.png"), label: "Skin 9.5", sub: "Flawless complexion" },
+            { src: require("../assets/images/inspo_2.png"), label: "Structure 9.4", sub: "Hunter eyes & jaw" },
+            { src: require("../assets/images/inspo_3.png"), label: "Harmony 9.6", sub: "Elite cheekbones" },
+            { src: require("../assets/images/inspo_4.png"), label: "Fitness 9.3", sub: "Peak aesthetics" },
           ].map((item, i) => (
             <View key={i} style={[styles.chadCard, { backgroundColor: colors.card, borderColor: colors.primary + "44" }]}>
               <Image source={item.src} style={styles.chadImg} />

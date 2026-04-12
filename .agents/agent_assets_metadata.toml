@@ -66,3 +66,27 @@ id = "stmNbZznq7Eqa-0L63VdQ"
 uri = "file://artifacts/m-max/assets/images/coach_avatar.png"
 type = "image"
 title = "AI coach avatar"
+
+[[generated]]
+id = "ajMULxuYip9je95JFo_ev"
+uri = "file://artifacts/m-max/assets/images/inspo_1.png"
+type = "image"
+title = "attractive male model 1"
+
+[[generated]]
+id = "o96Fr0N0JRSTUBY3of3Fl"
+uri = "file://artifacts/m-max/assets/images/inspo_2.png"
+type = "image"
+title = "attractive male model 2"
+
+[[generated]]
+id = "JLPkCivklovp2agtC8PIt"
+uri = "file://artifacts/m-max/assets/images/inspo_3.png"
+type = "image"
+title = "attractive male model 3"
+
+[[generated]]
+id = "poRjyVSCIYcRcRnDV_3id"
+uri = "file://artifacts/m-max/assets/images/inspo_4.png"
+type = "image"
+title = "attractive athletic male 4"

@@ -90,7 +90,7 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
     ? "Processing..."
     : isAll
     ? "Unlock Everything — $59.99/yr"
-    : "Unlock Scan Pro — $4.99";
+    : "Unlock Scan Pro — $5.99/wk";
 
   return (
     <Modal visible={visible} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
@@ -140,11 +140,11 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
                   </View>
                   <View style={styles.cardMeta}>
                     <Text style={styles.cardName}>Scan Pro</Text>
-                    <Text style={styles.cardDesc}>Unlimited face scans & analysis</Text>
+                    <Text style={styles.cardDesc}>Unlimited scans, cancel anytime</Text>
                   </View>
                   <View style={styles.cardPriceCol}>
-                    <Text style={[styles.cardPrice, { color: selected === "scan" ? "#7C3AED" : "#fff" }]}>$4.99</Text>
-                    <Text style={styles.cardPricePer}>one-time</Text>
+                    <Text style={[styles.cardPrice, { color: selected === "scan" ? "#7C3AED" : "#fff" }]}>$5.99</Text>
+                    <Text style={styles.cardPricePer}>/ week</Text>
                   </View>
                 </View>
 
@@ -206,7 +206,7 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
                 </View>
 
                 <View style={[styles.savingsPill, { backgroundColor: "#F59E0B22", borderColor: "#F59E0B44" }]}>
-                  <Text style={[styles.savingsText, { color: "#F59E0B" }]}>Save 90% vs monthly · Cancel anytime</Text>
+                  <Text style={[styles.savingsText, { color: "#F59E0B" }]}>Just $1.15/wk vs $5.99 weekly · Best value</Text>
                 </View>
 
                 {selected === "all" && (

@@ -241,6 +241,25 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
             <StepPills />
           </View>
           <View style={[simStyles.lockedOverlay]}>
+            <ScrollView
+              horizontal
+              showsHorizontalScrollIndicator={false}
+              contentContainerStyle={{ gap: 8, paddingBottom: 4 }}
+              style={{ marginBottom: 6, maxHeight: 110 }}
+            >
+              {[
+                require("../assets/images/inspo_1.png"),
+                require("../assets/images/inspo_2.png"),
+                require("../assets/images/inspo_3.png"),
+                require("../assets/images/inspo_4.png"),
+                require("../assets/images/gigachad_1.png"),
+                require("../assets/images/gigachad_2.png"),
+              ].map((src, i) => (
+                <View key={i} style={{ borderRadius: 10, overflow: "hidden", opacity: 0.7 }}>
+                  <Image source={src} style={{ width: 74, height: 100, resizeMode: "cover" }} />
+                </View>
+              ))}
+            </ScrollView>
             <View style={[simStyles.lockedOrbSm, { backgroundColor: "#7C3AED20", borderColor: "#7C3AED44" }]}>
               <Feather name="lock" size={36} color="#7C3AED" />
             </View>
