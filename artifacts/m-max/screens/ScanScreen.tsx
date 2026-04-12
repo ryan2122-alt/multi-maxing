@@ -119,17 +119,43 @@ interface SimProps {
   onBothCaptured: () => void;
 }
 
+function SimViewfinder({ step, faceGreen }: { step: ScanStep; faceGreen: boolean }) {
+  const borderColor = faceGreen ? "#22C55E" : "#7C3AED";
+  const size = 220;
+  return (
+    <View style={[simStyles.viewfinder, { width: size, height: size * 1.35 }]} pointerEvents="none">
+      <View style={[simStyles.vfCorner, simStyles.vfTL, { borderColor }]} />
+      <View style={[simStyles.vfCorner, simStyles.vfTR, { borderColor }]} />
+      <View style={[simStyles.vfCorner, simStyles.vfBL, { borderColor }]} />
+      <View style={[simStyles.vfCorner, simStyles.vfBR, { borderColor }]} />
+      <Text style={[simStyles.vfFaceEmoji, { opacity: faceGreen ? 0.55 : 0.35 }]}>
+        {step === "front" ? "👤" : "🫱"}
+      </Text>
+      {faceGreen && <ScanLine color={borderColor} />}
+      {faceGreen && <PulseRing color={borderColor} />}
+    </View>
+  );
+}
+
 function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
-  const colors = useColors();
-  const insets = useSafeAreaInsets();
   const [step, setStep] = useState<ScanStep>("front");
   const [frontDone, setFrontDone] = useState(false);
   const [phase, setPhase] = useState<SimPhase>("idle");
   const [countdownVal, setCountdownVal] = useState(3);
+  const [faceDetected, setFaceDetected] = useState(false);
   const countdownRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const faceRef = useRef(true);
 
-  const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
-  const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
+  const topPad = 84;
+  const botPad = 100;
+
+  useEffect(() => {
+    if (!isPro) return;
+    faceRef.current = true;
+    setFaceDetected(false);
+    const t = setTimeout(() => { if (faceRef.current) setFaceDetected(true); }, 1200);
+    return () => { faceRef.current = false; clearTimeout(t); };
+  }, [step, isPro]);
 
   const startCountdown = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
@@ -152,10 +178,7 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
 
   useEffect(() => () => { if (countdownRef.current) clearTimeout(countdownRef.current); }, []);
 
-  const handleRetake = () => {
-    setPhase("idle");
-    setCountdownVal(3);
-  };
+  const handleRetake = () => { setPhase("idle"); setCountdownVal(3); };
 
   const handleAccept = () => {
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
@@ -163,6 +186,7 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
       setFrontDone(true);
       setPhase("idle");
       setCountdownVal(3);
+      setFaceDetected(false);
       setTimeout(() => setStep("side"), 300);
     } else {
       onBothCaptured();
@@ -172,20 +196,18 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
   const meta = STEP_META[step];
   const stepNum = step === "front" ? 1 : 2;
 
-  const StepIndicator = () => (
-    <View style={styles.stepRow}>
+  const StepPills = () => (
+    <View style={simStyles.stepPills}>
       {(["front", "side"] as ScanStep[]).map((s, i) => {
         const done = s === "front" ? frontDone : false;
         const active = s === step;
         return (
-          <View key={s} style={styles.stepItem}>
-            <View style={[styles.stepDot, { backgroundColor: done ? "#22C55E" : active ? colors.primary : colors.border }]}>
-              {done ? <Feather name="check" size={14} color="#fff" /> : <Text style={styles.stepNum}>{i + 1}</Text>}
-            </View>
-            <Text style={[styles.stepLabel, { color: done ? "#22C55E" : active ? colors.foreground : colors.mutedForeground, fontWeight: active ? "700" : "500" }]}>
-              {STEP_META[s].label}
+          <View key={s} style={[simStyles.stepPill, {
+            backgroundColor: done ? "#22C55E" : active ? "#fff" : "rgba(255,255,255,0.2)",
+          }]}>
+            <Text style={[simStyles.stepPillText, { color: done || active ? (active ? "#000" : "#fff") : "rgba(255,255,255,0.7)" }]}>
+              {done ? "✓" : `${i + 1}`}
             </Text>
-            {i < 1 && <View style={[styles.stepLine, { backgroundColor: frontDone ? "#22C55E" : colors.border }]} />}
           </View>
         );
       })}
@@ -194,149 +216,231 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
 
   if (!isPro) {
     return (
-      <ScrollView
-        style={[styles.simContainer, { backgroundColor: colors.background }]}
-        contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, alignItems: "center", gap: 24, paddingHorizontal: 24 }}
-        showsVerticalScrollIndicator={false}
-      >
-        <Text style={[styles.simTitle, { color: colors.foreground }]}>M-MAX SCAN</Text>
-        <StepIndicator />
-        <View style={[styles.lockedCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <View style={[styles.lockedOrbSm, { backgroundColor: colors.primary + "20" }]}>
-            <Feather name="lock" size={32} color={colors.primary} />
-          </View>
-          <Text style={[styles.lockedCardTitle, { color: colors.foreground }]}>Pro Required to Scan</Text>
-          <Text style={[styles.lockedCardSub, { color: colors.mutedForeground }]}>
-            Unlock unlimited two-photo face scans, full category analysis, progress tracking, and more.
-          </Text>
-          <Pressable
-            style={({ pressed }) => [styles.unlockBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
-            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); onShowPaywall(); }}
-          >
-            <Feather name="star" size={18} color="#fff" />
-            <Text style={styles.unlockBtnText}>Unlock M-Max Pro</Text>
-          </Pressable>
+      <View style={simStyles.fullScreen}>
+        <View style={simStyles.camBg}>
+          <SimViewfinder step="front" faceGreen={false} />
         </View>
-      </ScrollView>
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(10,10,15,0.82)" }]} pointerEvents="none" />
+        <View style={[StyleSheet.absoluteFill, { justifyContent: "space-between", paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 24 }]}>
+          <View style={simStyles.topBar}>
+            <Text style={simStyles.topTitle}>M-MAX SCAN</Text>
+            <StepPills />
+          </View>
+          <View style={[simStyles.lockedOverlay]}>
+            <View style={[simStyles.lockedOrbSm, { backgroundColor: "#7C3AED20", borderColor: "#7C3AED44" }]}>
+              <Feather name="lock" size={36} color="#7C3AED" />
+            </View>
+            <Text style={simStyles.lockedTitle}>Pro Required to Scan</Text>
+            <Text style={simStyles.lockedSub}>
+              Unlock unlimited two-photo face scans, full category analysis, and progress tracking.
+            </Text>
+            <Pressable
+              style={({ pressed }) => [simStyles.captureBtn, { backgroundColor: "#7C3AED", opacity: pressed ? 0.85 : 1 }]}
+              onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); onShowPaywall(); }}
+            >
+              <Feather name="star" size={20} color="#fff" />
+              <Text style={simStyles.captureBtnText}>Unlock M-Max Pro</Text>
+            </Pressable>
+          </View>
+          <View style={simStyles.privacyBar}>
+            <Feather name="shield" size={13} color="#22C55E" />
+            <Text style={simStyles.privacyBarText}>On-device · No cloud upload · 100% private</Text>
+          </View>
+        </View>
+      </View>
     );
   }
 
   if (phase === "countdown") {
     return (
-      <View style={[styles.countdownScreen, { backgroundColor: colors.background }]}>
-        <Text style={[styles.simTitle, { color: colors.foreground, marginBottom: 8 }]}>M-MAX SCAN</Text>
-        <Text style={[styles.countdownLabel, { color: colors.mutedForeground }]}>
-          Step {stepNum} of 2 — {meta.label}
-        </Text>
-        <View style={[styles.countdownOrb, { backgroundColor: colors.primary + "15", borderColor: colors.primary + "55" }]}>
-          <Text style={styles.countdownOrbEmoji}>{meta.emoji}</Text>
-          <View style={styles.countdownNumWrap}>
-            <CountdownNum key={countdownVal} n={countdownVal} color={colors.primary} />
-          </View>
+      <View style={simStyles.fullScreen}>
+        <View style={simStyles.camBg}>
+          <SimViewfinder step={step} faceGreen={true} />
         </View>
-        <Text style={[styles.countdownHint, { color: colors.mutedForeground }]}>{meta.hint}</Text>
-        <Pressable onPress={handleRetake} style={[styles.countdownCancel, { borderColor: colors.border }]}>
-          <Text style={[styles.countdownCancelText, { color: colors.mutedForeground }]}>Cancel</Text>
-        </Pressable>
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.52)" }]} pointerEvents="none" />
+        <View style={[StyleSheet.absoluteFill, { alignItems: "center", justifyContent: "center", gap: 20 }]}>
+          <Text style={simStyles.cdStepLabel}>{step === "front" ? "FRONT FACE" : "SIDE PROFILE"}</Text>
+          <View style={[simStyles.cdOrb, { borderColor: "#7C3AED" }]}>
+            <Text style={simStyles.cdEmoji}>{meta.emoji}</Text>
+            <View style={simStyles.cdNumWrap}>
+              <CountdownNum key={countdownVal} n={countdownVal} color="#7C3AED" />
+            </View>
+          </View>
+          <Text style={simStyles.cdHoldStill}>Hold still…</Text>
+          <Pressable
+            style={({ pressed }) => [simStyles.cancelBtn, { opacity: pressed ? 0.7 : 1 }]}
+            onPress={handleRetake}
+          >
+            <Text style={simStyles.cancelBtnText}>Cancel</Text>
+          </Pressable>
+        </View>
       </View>
     );
   }
 
   if (phase === "review") {
     return (
-      <View style={[styles.countdownScreen, { backgroundColor: colors.background }]}>
-        <Text style={[styles.simTitle, { color: colors.foreground, marginBottom: 8 }]}>M-MAX SCAN</Text>
-        <Text style={[styles.countdownLabel, { color: "#22C55E" }]}>
-          ✓ {meta.label} captured!
-        </Text>
-
-        <View style={[styles.reviewPhotoBox, { backgroundColor: colors.card, borderColor: "#22C55E55" }]}>
-          <View style={[styles.reviewPhotoInner, { backgroundColor: colors.primary + "10" }]}>
-            <Text style={styles.reviewPhotoEmoji}>{meta.emoji}</Text>
-            <Text style={[styles.reviewPhotoLabel, { color: colors.mutedForeground }]}>
+      <View style={simStyles.fullScreen}>
+        <View style={simStyles.camBg}>
+          <View style={simStyles.reviewPhotoSim}>
+            <Text style={simStyles.reviewPhotoSimEmoji}>{meta.emoji}</Text>
+            <Text style={simStyles.reviewPhotoSimLabel}>
               {step === "front" ? "Front face photo" : "Side profile photo"}
             </Text>
           </View>
-          <View style={[styles.reviewFlash, { backgroundColor: "#22C55E" }]}>
-            <Feather name="check" size={16} color="#fff" />
-            <Text style={styles.reviewFlashText}>Photo taken</Text>
+        </View>
+        <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.45)" }]} pointerEvents="none" />
+        <View style={[StyleSheet.absoluteFill, { justifyContent: "space-between", paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 20 }]}>
+          <View style={simStyles.topBar}>
+            <Text style={simStyles.topTitle}>M-MAX SCAN</Text>
+            <StepPills />
+          </View>
+          <View style={simStyles.reviewCapturedBadge}>
+            <Feather name="check-circle" size={16} color="#22C55E" />
+            <Text style={simStyles.reviewCapturedText}>✓ {meta.label} captured!</Text>
+          </View>
+          <View style={simStyles.reviewBottomSim}>
+            <Text style={simStyles.reviewHintSim}>
+              Not happy with it? Tap Retake to try again.
+            </Text>
+            <View style={simStyles.reviewBtnsSim}>
+              <Pressable
+                style={({ pressed }) => [simStyles.retakeBtnSim, { opacity: pressed ? 0.8 : 1 }]}
+                onPress={handleRetake}
+              >
+                <Feather name="refresh-cw" size={16} color="#fff" />
+                <Text style={simStyles.retakeBtnSimText}>Retake</Text>
+              </Pressable>
+              <Pressable
+                style={({ pressed }) => [simStyles.acceptBtnSim, { backgroundColor: "#22C55E", opacity: pressed ? 0.85 : 1 }]}
+                onPress={handleAccept}
+              >
+                <Feather name="check" size={18} color="#fff" />
+                <Text style={simStyles.acceptBtnSimText}>
+                  {step === "front" ? "Use This · Next →" : "Use This · Analyze →"}
+                </Text>
+              </Pressable>
+            </View>
           </View>
         </View>
-
-        <View style={styles.reviewBtns}>
-          <Pressable
-            style={({ pressed }) => [styles.retakeBtn, { backgroundColor: colors.card, borderColor: colors.border, opacity: pressed ? 0.8 : 1 }]}
-            onPress={handleRetake}
-          >
-            <Feather name="refresh-cw" size={16} color={colors.foreground} />
-            <Text style={[styles.retakeBtnText, { color: colors.foreground }]}>Retake</Text>
-          </Pressable>
-          <Pressable
-            style={({ pressed }) => [styles.acceptBtn, { backgroundColor: "#22C55E", opacity: pressed ? 0.85 : 1 }]}
-            onPress={handleAccept}
-          >
-            <Feather name="check" size={18} color="#fff" />
-            <Text style={styles.acceptBtnText}>
-              {step === "front" ? "Use This · Next →" : "Use This · Analyze"}
-            </Text>
-          </Pressable>
-        </View>
-
-        <Text style={[styles.reviewHint, { color: colors.mutedForeground }]}>
-          Not happy with it? Tap Retake to try again.
-        </Text>
       </View>
     );
   }
 
   return (
-    <ScrollView
-      style={[styles.simContainer, { backgroundColor: colors.background }]}
-      contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, alignItems: "center", gap: 24, paddingHorizontal: 24 }}
-      showsVerticalScrollIndicator={false}
-    >
-      <Text style={[styles.simTitle, { color: colors.foreground }]}>M-MAX SCAN</Text>
-      <StepIndicator />
-
-      <View style={[styles.captureCard, { backgroundColor: colors.card, borderColor: colors.primary + "55" }]}>
-        <View style={[styles.captureCardOrb, { backgroundColor: colors.primary + "18", borderColor: colors.primary + "44" }]}>
-          <Text style={styles.captureCardEmoji}>{meta.emoji}</Text>
+    <View style={simStyles.fullScreen}>
+      <View style={simStyles.camBg}>
+        <SimViewfinder step={step} faceGreen={faceDetected} />
+      </View>
+      <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.38)" }]} pointerEvents="none" />
+      <View style={[StyleSheet.absoluteFill, { justifyContent: "space-between", paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 20 }]}>
+        <View style={simStyles.topBar}>
+          <Text style={simStyles.topTitle}>M-MAX SCAN</Text>
+          <StepPills />
         </View>
-        <Text style={[styles.captureCardLabel, { color: colors.foreground }]}>
-          Step {stepNum} of 2 — {meta.label}
-        </Text>
-        <Text style={[styles.captureCardHint, { color: colors.mutedForeground }]}>{meta.hint}</Text>
 
-        {frontDone && step === "side" && (
-          <View style={[styles.donePill, { backgroundColor: "#22C55E22", borderColor: "#22C55E55" }]}>
-            <Feather name="check-circle" size={14} color="#22C55E" />
-            <Text style={[styles.donePillText, { color: "#22C55E" }]}>Front face captured ✓</Text>
+        <View style={simStyles.centerHint} pointerEvents="none">
+          {faceDetected ? (
+            <View style={simStyles.faceDetectedBadge}>
+              <View style={simStyles.faceDetectedDot} />
+              <Text style={simStyles.faceDetectedText}>Face detected</Text>
+            </View>
+          ) : (
+            <Text style={simStyles.positionHint}>Position your face in the frame</Text>
+          )}
+        </View>
+
+        <View style={simStyles.bottomSection}>
+          <Text style={simStyles.stepHintText}>Step {stepNum} of 2 — {meta.label}</Text>
+          <Text style={simStyles.hintCaption}>{meta.hint}</Text>
+          {frontDone && step === "side" && (
+            <View style={simStyles.frontDonePill}>
+              <Feather name="check-circle" size={14} color="#22C55E" />
+              <Text style={simStyles.frontDonePillText}>Front face captured ✓</Text>
+            </View>
+          )}
+          <Pressable
+            style={({ pressed }) => [simStyles.shutterBtn, { opacity: pressed ? 0.85 : 1, backgroundColor: faceDetected ? "#7C3AED" : "#ffffff30" }]}
+            onPress={startCountdown}
+            disabled={!faceDetected}
+          >
+            <View style={simStyles.shutterInner}>
+              <Feather name="camera" size={26} color="#fff" />
+            </View>
+          </Pressable>
+          <Text style={simStyles.shutterHint}>3-second countdown before capture</Text>
+          <View style={simStyles.privacyBar}>
+            <Feather name="shield" size={12} color="#22C55E" />
+            <Text style={simStyles.privacyBarText}>On-device · No cloud upload · 100% private</Text>
           </View>
-        )}
-
-        <Pressable
-          style={({ pressed }) => [styles.captureBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
-          onPress={startCountdown}
-        >
-          <Feather name="camera" size={20} color="#fff" />
-          <Text style={styles.captureBtnText}>{meta.btnLabel}</Text>
-        </Pressable>
-
-        <View style={styles.countdownHintRow}>
-          <Feather name="clock" size={12} color={colors.mutedForeground} />
-          <Text style={[styles.countdownHintText, { color: colors.mutedForeground }]}>3-second countdown before capture</Text>
         </View>
       </View>
-
-      <View style={[styles.privacyBar, { backgroundColor: colors.card, borderColor: colors.border }]}>
-        <Feather name="shield" size={13} color="#22C55E" />
-        <Text style={[styles.privacyBarText, { color: colors.mutedForeground }]}>
-          On-device · No cloud upload · 100% private
-        </Text>
-      </View>
-    </ScrollView>
+    </View>
   );
 }
+
+const simStyles = StyleSheet.create({
+  fullScreen: { flex: 1, backgroundColor: "#080810" },
+  camBg: { ...StyleSheet.absoluteFillObject, alignItems: "center", justifyContent: "center", backgroundColor: "#0D0B18" },
+  topBar: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  topTitle: { fontSize: 15, fontWeight: "900", color: "#fff", letterSpacing: 2.5 },
+  stepPills: { flexDirection: "row", gap: 6 },
+  stepPill: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center" },
+  stepPillText: { fontSize: 12, fontWeight: "800" },
+
+  viewfinder: { position: "relative", alignItems: "center", justifyContent: "center" },
+  vfCorner: { position: "absolute", width: 24, height: 24, borderWidth: 3 },
+  vfTL: { top: 0, left: 0, borderRightWidth: 0, borderBottomWidth: 0, borderTopLeftRadius: 4 },
+  vfTR: { top: 0, right: 0, borderLeftWidth: 0, borderBottomWidth: 0, borderTopRightRadius: 4 },
+  vfBL: { bottom: 0, left: 0, borderRightWidth: 0, borderTopWidth: 0, borderBottomLeftRadius: 4 },
+  vfBR: { bottom: 0, right: 0, borderLeftWidth: 0, borderTopWidth: 0, borderBottomRightRadius: 4 },
+  vfFaceEmoji: { fontSize: 80 },
+
+  centerHint: { alignItems: "center" },
+  faceDetectedBadge: { flexDirection: "row", alignItems: "center", gap: 8, backgroundColor: "#22C55E22", borderWidth: 1, borderColor: "#22C55E55", paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
+  faceDetectedDot: { width: 8, height: 8, borderRadius: 4, backgroundColor: "#22C55E" },
+  faceDetectedText: { color: "#22C55E", fontSize: 13, fontWeight: "700" },
+  positionHint: { color: "rgba(255,255,255,0.5)", fontSize: 13, fontWeight: "600" },
+
+  bottomSection: { alignItems: "center", gap: 12 },
+  stepHintText: { color: "#fff", fontSize: 16, fontWeight: "800", letterSpacing: 0.3 },
+  hintCaption: { color: "rgba(255,255,255,0.55)", fontSize: 12, textAlign: "center", lineHeight: 18 },
+  frontDonePill: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#22C55E22", borderWidth: 1, borderColor: "#22C55E55", paddingHorizontal: 14, paddingVertical: 6, borderRadius: 16 },
+  frontDonePillText: { color: "#22C55E", fontSize: 12, fontWeight: "700" },
+  shutterBtn: { width: 76, height: 76, borderRadius: 38, alignItems: "center", justifyContent: "center", borderWidth: 3, borderColor: "rgba(255,255,255,0.5)" },
+  shutterInner: { width: 60, height: 60, borderRadius: 30, alignItems: "center", justifyContent: "center" },
+  shutterHint: { color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: "500" },
+  privacyBar: { flexDirection: "row", alignItems: "center", gap: 6 },
+  privacyBarText: { color: "rgba(255,255,255,0.45)", fontSize: 11 },
+
+  cdStepLabel: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: "800", letterSpacing: 2 },
+  cdOrb: { width: 140, height: 140, borderRadius: 70, borderWidth: 3, alignItems: "center", justifyContent: "center", backgroundColor: "rgba(124,58,237,0.12)" },
+  cdEmoji: { fontSize: 44, marginBottom: 4 },
+  cdNumWrap: { position: "absolute", bottom: 16, alignItems: "center" },
+  cdHoldStill: { color: "rgba(255,255,255,0.55)", fontSize: 14, fontWeight: "600" },
+  cancelBtn: { paddingHorizontal: 24, paddingVertical: 10, borderRadius: 20, borderWidth: 1, borderColor: "rgba(255,255,255,0.25)" },
+  cancelBtnText: { color: "rgba(255,255,255,0.7)", fontSize: 14, fontWeight: "600" },
+
+  reviewPhotoSim: { width: 260, height: 380, borderRadius: 24, backgroundColor: "#1A1530", alignItems: "center", justifyContent: "center", gap: 12, borderWidth: 1.5, borderColor: "#22C55E55" },
+  reviewPhotoSimEmoji: { fontSize: 72 },
+  reviewPhotoSimLabel: { color: "rgba(255,255,255,0.5)", fontSize: 13, fontWeight: "600" },
+  reviewCapturedBadge: { flexDirection: "row", alignItems: "center", gap: 8, alignSelf: "center", backgroundColor: "#22C55E22", borderWidth: 1, borderColor: "#22C55E55", paddingHorizontal: 16, paddingVertical: 8, borderRadius: 20 },
+  reviewCapturedText: { color: "#22C55E", fontSize: 14, fontWeight: "700" },
+  reviewBottomSim: { gap: 14 },
+  reviewHintSim: { color: "rgba(255,255,255,0.45)", fontSize: 12, textAlign: "center" },
+  reviewBtnsSim: { flexDirection: "row", gap: 12 },
+  retakeBtnSim: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "rgba(255,255,255,0.12)", borderRadius: 16, paddingVertical: 15, borderWidth: 1, borderColor: "rgba(255,255,255,0.2)" },
+  retakeBtnSimText: { color: "#fff", fontSize: 15, fontWeight: "700" },
+  acceptBtnSim: { flex: 2, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, borderRadius: 16, paddingVertical: 15 },
+  acceptBtnSimText: { color: "#fff", fontSize: 15, fontWeight: "800" },
+
+  lockedOverlay: { alignItems: "center", gap: 16 },
+  lockedOrbSm: { width: 90, height: 90, borderRadius: 45, alignItems: "center", justifyContent: "center", borderWidth: 1.5 },
+  lockedTitle: { color: "#fff", fontSize: 22, fontWeight: "900", textAlign: "center" },
+  lockedSub: { color: "rgba(255,255,255,0.5)", fontSize: 14, textAlign: "center", lineHeight: 21, maxWidth: 280 },
+  captureBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 28, paddingVertical: 16, borderRadius: 16 },
+  captureBtnText: { color: "#fff", fontSize: 16, fontWeight: "800" },
+});
 
 export function ScanScreen() {
   const colors = useColors();

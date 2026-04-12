@@ -5,20 +5,57 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "m-max",
+    "scheme": "mmax",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
+    "primaryColor": "#7C3AED",
+    "description": "M-Max is the #1 looksmaxxing & self-improvement app powered by AI. Scan your face, get your score across 5 categories, and follow a personalized Glow-Up Plan to reach your full potential.",
     "splash": {
-      "image": "./assets/images/icon.png",
+      "image": "./assets/images/splash_logo.png",
       "resizeMode": "contain",
       "backgroundColor": "#0A0A0F"
     },
     "ios": {
-      "supportsTablet": false
+      "supportsTablet": false,
+      "bundleIdentifier": "com.mmax.looksmaxxing",
+      "buildNumber": "1",
+      "infoPlist": {
+        "NSCameraUsageDescription": "M-Max uses your camera to capture front face and side profile photos for AI-powered face analysis. Photos are processed entirely on-device and never uploaded.",
+        "NSPhotoLibraryUsageDescription": "M-Max may access your photo library to save your scan results and progress photos.",
+        "NSPhotoLibraryAddUsageDescription": "M-Max saves your scan results to your photo library.",
+        "NSMicrophoneUsageDescription": "M-Max does not use your microphone.",
+        "UIRequiresFullScreen": true,
+        "UIStatusBarStyle": "UIStatusBarStyleLightContent"
+      },
+      "privacyManifests": {
+        "NSPrivacyAccessedAPITypes": [
+          {
+            "NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategoryUserDefaults",
+            "NSPrivacyAccessedAPITypeReasons": ["CA92.1"]
+          }
+        ]
+      }
     },
-    "android": {},
+    "android": {
+      "package": "com.mmax.looksmaxxing",
+      "versionCode": 1,
+      "adaptiveIcon": {
+        "foregroundImage": "./assets/images/icon.png",
+        "backgroundColor": "#0A0A0F"
+      },
+      "permissions": [
+        "android.permission.CAMERA",
+        "android.permission.READ_EXTERNAL_STORAGE",
+        "android.permission.WRITE_EXTERNAL_STORAGE"
+      ]
+    },
     "web": {
-      "favicon": "./assets/images/icon.png"
+      "favicon": "./assets/images/icon.png",
+      "name": "M-Max",
+      "shortName": "M-Max",
+      "lang": "en",
+      "themeColor": "#7C3AED",
+      "backgroundColor": "#0A0A0F"
     },
     "plugins": [
       [
@@ -28,7 +65,15 @@
         }
       ],
       "expo-font",
-      "expo-web-browser"
+      "expo-web-browser",
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "M-Max uses your camera to capture front face and side profile photos for AI-powered face analysis. Photos are processed entirely on-device and never uploaded.",
+          "microphonePermission": false,
+          "recordAudioAndroid": false
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
