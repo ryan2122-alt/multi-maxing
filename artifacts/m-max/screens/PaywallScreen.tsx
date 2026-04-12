@@ -12,66 +12,27 @@ import {
   View,
 } from "react-native";
 import Animated, {
-  Easing,
   useAnimatedStyle,
   useSharedValue,
-  withRepeat,
-  withSequence,
   withSpring,
-  withTiming,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useApp } from "@/context/AppContext";
-import { useColors } from "@/hooks/useColors";
 
-const PLANS = [
-  {
-    id: "weekly",
-    label: "Weekly",
-    price: "$6.99",
-    per: "/ week",
-    badge: null,
-    color: "#7C3AED",
-    allAccess: false,
-  },
-  {
-    id: "monthly",
-    label: "Monthly",
-    price: "$14.99",
-    per: "/ month",
-    badge: "POPULAR",
-    color: "#A78BFA",
-    allAccess: false,
-  },
-  {
-    id: "yearly",
-    label: "All Access",
-    price: "$59.99",
-    per: "/ year",
-    badge: "EVERYTHING",
-    color: "#F59E0B",
-    allAccess: true,
-  },
+const SCAN_FEATURES = [
+  { icon: "camera" as const, text: "Unlimited face scans" },
+  { icon: "bar-chart-2" as const, text: "5-category AI analysis" },
+  { icon: "trending-up" as const, text: "Progress tracking over time" },
+  { icon: "award" as const, text: "Badges & achievements" },
 ];
 
-const PRO_FEATURES = [
-  { icon: "camera" as const, label: "Unlimited face scans", sub: "Scan as often as you like" },
-  { icon: "bar-chart-2" as const, label: "Full category analysis", sub: "Symmetry, Jawline, Skin, Eyes, Hair" },
-  { icon: "trending-up" as const, label: "Progress tracking", sub: "View your glow-up over time" },
-  { icon: "star" as const, label: "Personalized glow-up plan", sub: "AI-matched daily tips for your scores" },
-  { icon: "award" as const, label: "All badges & achievements", sub: "Full gamification unlocked" },
-  { icon: "zap" as const, label: "Priority improvements", sub: "Weekly updated tip library" },
+const ALL_ACCESS_EXTRAS = [
+  { icon: "cpu" as const, text: "AI Coach with personalised tips" },
+  { icon: "clipboard" as const, text: "Full Glow-Up Plan roadmap" },
+  { icon: "star" as const, text: "Full Potential unlock" },
+  { icon: "zap" as const, text: "Priority feature updates" },
 ];
-
-function GlowOrb({ color }: { color: string }) {
-  const scale = useSharedValue(1);
-  useEffect(() => {
-    scale.value = withRepeat(withTiming(1.15, { duration: 2000, easing: Easing.inOut(Easing.sin) }), -1, true);
-  }, [scale]);
-  const style = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
-  return <Animated.View style={[styles.glowOrb, { backgroundColor: color + "30" }, style]} pointerEvents="none" />;
-}
 
 interface PaywallScreenProps {
   visible: boolean;
@@ -79,29 +40,30 @@ interface PaywallScreenProps {
 }
 
 export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
-  const colors = useColors();
   const insets = useSafeAreaInsets();
   const { unlockPro, unlockAllAccess } = useApp();
-  const [selected, setSelected] = useState("monthly");
+  const [selected, setSelected] = useState<"scan" | "all">("all");
   const [loading, setLoading] = useState(false);
   const [success, setSuccess] = useState(false);
 
-  const slideY = useSharedValue(800);
+  const slideY = useSharedValue(900);
   const successScale = useSharedValue(0);
 
   useEffect(() => {
     if (visible) {
       slideY.value = withSpring(0, { damping: 22, stiffness: 180 });
-    } else {
-      slideY.value = 800;
+      setSelected("all");
       setSuccess(false);
+      setLoading(false);
+    } else {
+      slideY.value = 900;
     }
-  }, [visible, slideY]);
+  }, [visible]);
 
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: slideY.value }] }));
   const successStyle = useAnimatedStyle(() => ({ transform: [{ scale: successScale.value }], opacity: successScale.value }));
 
-  const handleSubscribe = () => {
+  const handlePurchase = () => {
     if (loading) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     setLoading(true);
@@ -109,7 +71,7 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
       setLoading(false);
       setSuccess(true);
       successScale.value = withSpring(1, { damping: 12 });
-      if (selected === "yearly") {
+      if (selected === "all") {
         unlockAllAccess();
       } else {
         unlockPro();
@@ -122,141 +84,185 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
     }, 1400);
   };
 
-  const selectedPlan = PLANS.find((p) => p.id === selected) ?? PLANS[1];
+  const isAll = selected === "all";
+  const accentColor = isAll ? "#F59E0B" : "#7C3AED";
+  const btnLabel = loading
+    ? "Processing..."
+    : isAll
+    ? "Unlock Everything — $59.99/yr"
+    : "Unlock Scan Pro — $4.99";
 
   return (
     <Modal visible={visible} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
       <View style={styles.backdrop}>
         <Pressable style={StyleSheet.absoluteFill} onPress={onClose} />
+
         <Animated.View
           style={[
             styles.sheet,
-            {
-              backgroundColor: colors.background,
-              paddingBottom: Platform.OS === "web" ? 40 : insets.bottom + 24,
-            },
+            { backgroundColor: "#0D0B18", paddingBottom: Platform.OS === "web" ? 36 : insets.bottom + 20 },
             sheetStyle,
           ]}
         >
-          <View style={[styles.handle, { backgroundColor: colors.border }]} />
+          <View style={[styles.handle, { backgroundColor: "#2A2544" }]} />
 
           <Pressable style={styles.closeBtn} onPress={onClose}>
-            <Feather name="x" size={20} color={colors.mutedForeground} />
+            <Feather name="x" size={20} color="rgba(255,255,255,0.4)" />
           </Pressable>
 
-          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 24 }}>
+          <ScrollView showsVerticalScrollIndicator={false} contentContainerStyle={{ gap: 22, paddingTop: 8 }}>
+
             <View style={styles.hero}>
-              <GlowOrb color={colors.primary} />
-              <View style={[styles.crownWrap, { backgroundColor: colors.primary + "20", borderColor: colors.primary + "40" }]}>
-                <Feather name="star" size={36} color={colors.primary} />
+              <View style={[styles.heroIcon, { backgroundColor: "#7C3AED22", borderColor: "#7C3AED44" }]}>
+                <Feather name="camera" size={34} color="#7C3AED" />
               </View>
-              <Text style={[styles.heroTitle, { color: colors.foreground }]}>Unlock M-Max Pro</Text>
-              <Text style={[styles.heroSub, { color: colors.mutedForeground }]}>
-                You've used your free scan. Upgrade to keep improving.
+              <Text style={styles.heroTitle}>Start Your Glow-Up</Text>
+              <Text style={styles.heroSub}>
+                Choose your plan to unlock AI face scanning and start maximising your looks today.
               </Text>
             </View>
 
-            <View style={styles.features}>
-              {PRO_FEATURES.map((f, i) => (
-                <View key={i} style={styles.featureRow}>
-                  <View style={[styles.featureIcon, { backgroundColor: colors.primary + "20" }]}>
-                    <Feather name={f.icon} size={16} color={colors.primary} />
+            <View style={styles.cards}>
+              <Pressable
+                style={[
+                  styles.card,
+                  {
+                    borderColor: selected === "scan" ? "#7C3AED" : "#231E35",
+                    backgroundColor: selected === "scan" ? "#7C3AED12" : "#12101A",
+                    borderWidth: selected === "scan" ? 2 : 1.5,
+                  },
+                ]}
+                onPress={() => { Haptics.selectionAsync(); setSelected("scan"); }}
+              >
+                <View style={styles.cardTop}>
+                  <View style={[styles.cardIconWrap, { backgroundColor: "#7C3AED20" }]}>
+                    <Feather name="camera" size={20} color="#7C3AED" />
                   </View>
-                  <View style={styles.featureMeta}>
-                    <Text style={[styles.featureLabel, { color: colors.foreground }]}>{f.label}</Text>
-                    <Text style={[styles.featureSub, { color: colors.mutedForeground }]}>{f.sub}</Text>
+                  <View style={styles.cardMeta}>
+                    <Text style={styles.cardName}>Scan Pro</Text>
+                    <Text style={styles.cardDesc}>Unlimited face scans & analysis</Text>
                   </View>
-                  <Feather name="check" size={16} color={colors.success} />
+                  <View style={styles.cardPriceCol}>
+                    <Text style={[styles.cardPrice, { color: selected === "scan" ? "#7C3AED" : "#fff" }]}>$4.99</Text>
+                    <Text style={styles.cardPricePer}>one-time</Text>
+                  </View>
                 </View>
-              ))}
-            </View>
 
-            <View style={styles.plans}>
-              {PLANS.map((plan) => {
-                const isSelected = plan.id === selected;
-                return (
-                  <Pressable
-                    key={plan.id}
-                    style={[
-                      styles.planCard,
-                      {
-                        backgroundColor: isSelected ? plan.color + "18" : colors.card,
-                        borderColor: isSelected ? plan.color : colors.border,
-                        borderWidth: isSelected ? 2 : 1,
-                      },
-                    ]}
-                    onPress={() => {
-                      Haptics.selectionAsync();
-                      setSelected(plan.id);
-                    }}
-                  >
-                    {plan.badge && (
-                      <View style={[styles.planBadge, { backgroundColor: plan.color }]}>
-                        <Text style={styles.planBadgeText}>{plan.badge}</Text>
-                      </View>
-                    )}
-                    <Text style={[styles.planLabel, { color: isSelected ? plan.color : colors.mutedForeground }]}>{plan.label}</Text>
-                    <View style={styles.planPriceRow}>
-                      <Text style={[styles.planPrice, { color: isSelected ? plan.color : colors.foreground }]}>{plan.price}</Text>
-                      <Text style={[styles.planPer, { color: colors.mutedForeground }]}>{plan.per}</Text>
+                <View style={styles.cardFeatures}>
+                  {SCAN_FEATURES.map((f, i) => (
+                    <View key={i} style={styles.featureRow}>
+                      <Feather name="check" size={13} color="#7C3AED" />
+                      <Text style={styles.featureText}>{f.text}</Text>
                     </View>
-                    {isSelected && (
-                      <View style={[styles.planCheck, { backgroundColor: plan.color }]}>
-                        <Feather name="check" size={11} color="#fff" />
-                      </View>
-                    )}
-                  </Pressable>
-                );
-              })}
+                  ))}
+                </View>
+
+                {selected === "scan" && (
+                  <View style={[styles.selectedDot, { backgroundColor: "#7C3AED" }]}>
+                    <Feather name="check" size={12} color="#fff" />
+                  </View>
+                )}
+              </Pressable>
+
+              <Pressable
+                style={[
+                  styles.card,
+                  {
+                    borderColor: selected === "all" ? "#F59E0B" : "#231E35",
+                    backgroundColor: selected === "all" ? "#F59E0B0D" : "#12101A",
+                    borderWidth: selected === "all" ? 2 : 1.5,
+                  },
+                ]}
+                onPress={() => { Haptics.selectionAsync(); setSelected("all"); }}
+              >
+                <View style={[styles.bestValueBadge, { backgroundColor: "#F59E0B" }]}>
+                  <Text style={styles.bestValueText}>⚡ BEST VALUE</Text>
+                </View>
+
+                <View style={[styles.cardTop, { marginTop: 10 }]}>
+                  <View style={[styles.cardIconWrap, { backgroundColor: "#F59E0B20" }]}>
+                    <Feather name="star" size={20} color="#F59E0B" />
+                  </View>
+                  <View style={styles.cardMeta}>
+                    <Text style={styles.cardName}>All Access</Text>
+                    <Text style={styles.cardDesc}>Everything, for a full year</Text>
+                  </View>
+                  <View style={styles.cardPriceCol}>
+                    <Text style={[styles.cardPrice, { color: selected === "all" ? "#F59E0B" : "#fff" }]}>$59.99</Text>
+                    <Text style={styles.cardPricePer}>/ year</Text>
+                  </View>
+                </View>
+
+                <View style={[styles.cardDivider, { backgroundColor: "#F59E0B22" }]} />
+
+                <View style={styles.cardFeatures}>
+                  <Text style={[styles.cardSectionLabel, { color: "#7C3AED" }]}>Everything in Scan Pro, plus:</Text>
+                  {ALL_ACCESS_EXTRAS.map((f, i) => (
+                    <View key={i} style={styles.featureRow}>
+                      <Feather name="check" size={13} color="#F59E0B" />
+                      <Text style={styles.featureText}>{f.text}</Text>
+                    </View>
+                  ))}
+                </View>
+
+                <View style={[styles.savingsPill, { backgroundColor: "#F59E0B22", borderColor: "#F59E0B44" }]}>
+                  <Text style={[styles.savingsText, { color: "#F59E0B" }]}>Save 90% vs monthly · Cancel anytime</Text>
+                </View>
+
+                {selected === "all" && (
+                  <View style={[styles.selectedDot, { backgroundColor: "#F59E0B" }]}>
+                    <Feather name="check" size={12} color="#0D0B18" />
+                  </View>
+                )}
+              </Pressable>
             </View>
 
-            <View style={styles.ctaBlock}>
+            <View style={styles.cta}>
               {success ? (
-                <Animated.View style={[styles.successBanner, { backgroundColor: colors.success + "20", borderColor: colors.success + "40" }, successStyle]}>
-                  <Feather name="check-circle" size={28} color={colors.success} />
-                  <Text style={[styles.successText, { color: colors.success }]}>
-                    {selected === "yearly" ? "All Access Unlocked! 🎉" : "Pro Unlocked!"}
+                <Animated.View style={[styles.successBanner, successStyle]}>
+                  <Feather name="check-circle" size={28} color="#22C55E" />
+                  <Text style={styles.successText}>
+                    {isAll ? "All Access Unlocked! 🎉" : "Scan Pro Unlocked! 🎉"}
                   </Text>
                 </Animated.View>
               ) : (
-                <>
-                  {selected === "yearly" && (
-                    <View style={[styles.allAccessNote, { backgroundColor: "#F59E0B18", borderColor: "#F59E0B44" }]}>
-                      <Text style={[styles.allAccessText, { color: "#F59E0B" }]}>
-                        ✨ Includes Scan Pro + AI Coach + Glow-Up Plan + Full Potential
-                      </Text>
-                    </View>
-                  )}
-                  <Pressable
-                    style={({ pressed }) => [
-                      styles.subscribeBtn,
-                      { backgroundColor: selectedPlan.color, opacity: (pressed || loading) ? 0.85 : 1 },
-                    ]}
-                    onPress={handleSubscribe}
-                    disabled={loading}
-                  >
-                    {loading ? (
-                      <Text style={styles.subscribeBtnText}>Processing...</Text>
-                    ) : (
-                      <>
-                        <Feather name="zap" size={18} color={selected === "yearly" ? "#0D0B18" : "#fff"} />
-                        <Text style={[styles.subscribeBtnText, selected === "yearly" && { color: "#0D0B18" }]}>
-                          {selected === "yearly" ? `Unlock Everything — $59.99/yr` : `Start ${selectedPlan.label} — ${selectedPlan.price}`}
-                        </Text>
-                      </>
-                    )}
-                  </Pressable>
-                </>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.purchaseBtn,
+                    { backgroundColor: accentColor, opacity: (pressed || loading) ? 0.85 : 1 },
+                  ]}
+                  onPress={handlePurchase}
+                  disabled={loading}
+                >
+                  <Feather name="zap" size={18} color={isAll ? "#0D0B18" : "#fff"} />
+                  <Text style={[styles.purchaseBtnText, { color: isAll ? "#0D0B18" : "#fff" }]}>
+                    {btnLabel}
+                  </Text>
+                </Pressable>
               )}
 
-              <Text style={[styles.trialNote, { color: colors.mutedForeground }]}>
-                Cancel anytime · No commitment · Secure payment
-              </Text>
+              <View style={styles.trustRow}>
+                <View style={styles.trustItem}>
+                  <Feather name="shield" size={13} color="rgba(255,255,255,0.35)" />
+                  <Text style={styles.trustText}>Secure</Text>
+                </View>
+                <Text style={styles.trustDot}>·</Text>
+                <View style={styles.trustItem}>
+                  <Feather name="refresh-cw" size={13} color="rgba(255,255,255,0.35)" />
+                  <Text style={styles.trustText}>Cancel anytime</Text>
+                </View>
+                <Text style={styles.trustDot}>·</Text>
+                <View style={styles.trustItem}>
+                  <Feather name="lock" size={13} color="rgba(255,255,255,0.35)" />
+                  <Text style={styles.trustText}>Private</Text>
+                </View>
+              </View>
 
               <Pressable onPress={onClose}>
-                <Text style={[styles.skipText, { color: colors.mutedForeground }]}>Maybe later</Text>
+                <Text style={styles.skipText}>Maybe later</Text>
               </Pressable>
             </View>
+
           </ScrollView>
         </Animated.View>
       </View>
@@ -265,37 +271,45 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.75)", justifyContent: "flex-end" },
-  sheet: { borderTopLeftRadius: 28, borderTopRightRadius: 28, paddingTop: 16, paddingHorizontal: 24, maxHeight: "92%" },
-  handle: { width: 44, height: 4, borderRadius: 2, alignSelf: "center", marginBottom: 16 },
-  closeBtn: { position: "absolute", top: 20, right: 20, padding: 8, zIndex: 10 },
-  hero: { alignItems: "center", gap: 14, paddingTop: 8, position: "relative" },
-  glowOrb: { position: "absolute", width: 180, height: 180, borderRadius: 90, top: -20 },
-  crownWrap: { width: 80, height: 80, borderRadius: 40, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
-  heroTitle: { fontSize: 26, fontWeight: "900", letterSpacing: -0.5, textAlign: "center" },
-  heroSub: { fontSize: 15, textAlign: "center", lineHeight: 22 },
-  features: { gap: 14 },
-  featureRow: { flexDirection: "row", alignItems: "center", gap: 14 },
-  featureIcon: { width: 38, height: 38, borderRadius: 19, alignItems: "center", justifyContent: "center" },
-  featureMeta: { flex: 1 },
-  featureLabel: { fontSize: 15, fontWeight: "700" },
-  featureSub: { fontSize: 12, marginTop: 2 },
-  plans: { flexDirection: "row", gap: 10 },
-  planCard: { flex: 1, borderRadius: 16, padding: 14, gap: 4, alignItems: "center", position: "relative", overflow: "hidden" },
-  planBadge: { position: "absolute", top: 0, left: 0, right: 0, paddingVertical: 4, alignItems: "center" },
-  planBadgeText: { color: "#fff", fontSize: 9, fontWeight: "800", letterSpacing: 0.5 },
-  planLabel: { fontSize: 12, fontWeight: "700", marginTop: 18 },
-  planPriceRow: { flexDirection: "column", alignItems: "center" },
-  planPrice: { fontSize: 20, fontWeight: "900" },
-  planPer: { fontSize: 11, fontWeight: "600" },
-  planCheck: { width: 22, height: 22, borderRadius: 11, alignItems: "center", justifyContent: "center", marginTop: 4 },
-  ctaBlock: { gap: 14, alignItems: "center", paddingBottom: 8 },
-  subscribeBtn: { width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingVertical: 18, borderRadius: 18 },
-  subscribeBtnText: { color: "#fff", fontSize: 17, fontWeight: "800" },
-  successBanner: { width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, paddingVertical: 20, borderRadius: 18, borderWidth: 1 },
-  successText: { fontSize: 20, fontWeight: "800" },
-  trialNote: { fontSize: 12, textAlign: "center" },
-  skipText: { fontSize: 14, fontWeight: "600", textDecorationLine: "underline", textDecorationStyle: "dotted" },
-  allAccessNote: { width: "100%", borderRadius: 12, borderWidth: 1, padding: 12, alignItems: "center" },
-  allAccessText: { fontSize: 13, fontWeight: "700", textAlign: "center" },
+  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.8)", justifyContent: "flex-end" },
+  sheet: { borderTopLeftRadius: 30, borderTopRightRadius: 30, paddingTop: 14, paddingHorizontal: 20, maxHeight: "94%" },
+  handle: { width: 44, height: 4, borderRadius: 2, alignSelf: "center", marginBottom: 14 },
+  closeBtn: { position: "absolute", top: 18, right: 18, padding: 8, zIndex: 10 },
+
+  hero: { alignItems: "center", gap: 12, paddingTop: 4 },
+  heroIcon: { width: 76, height: 76, borderRadius: 38, borderWidth: 1.5, alignItems: "center", justifyContent: "center" },
+  heroTitle: { fontSize: 26, fontWeight: "900", color: "#fff", letterSpacing: -0.5, textAlign: "center" },
+  heroSub: { fontSize: 14, color: "rgba(255,255,255,0.5)", textAlign: "center", lineHeight: 21, maxWidth: 300 },
+
+  cards: { gap: 14 },
+  card: { borderRadius: 20, padding: 16, gap: 12, position: "relative", overflow: "hidden" },
+  bestValueBadge: { position: "absolute", top: 0, left: 0, right: 0, paddingVertical: 5, alignItems: "center" },
+  bestValueText: { color: "#0D0B18", fontSize: 10, fontWeight: "900", letterSpacing: 1 },
+  cardTop: { flexDirection: "row", alignItems: "center", gap: 12 },
+  cardIconWrap: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+  cardMeta: { flex: 1 },
+  cardName: { color: "#fff", fontSize: 16, fontWeight: "800" },
+  cardDesc: { color: "rgba(255,255,255,0.45)", fontSize: 12, marginTop: 2 },
+  cardPriceCol: { alignItems: "flex-end" },
+  cardPrice: { fontSize: 22, fontWeight: "900" },
+  cardPricePer: { color: "rgba(255,255,255,0.4)", fontSize: 11, fontWeight: "600" },
+  cardDivider: { height: 1 },
+  cardSectionLabel: { fontSize: 11, fontWeight: "800", letterSpacing: 0.5, marginBottom: 4 },
+  cardFeatures: { gap: 8 },
+  featureRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  featureText: { color: "rgba(255,255,255,0.7)", fontSize: 13, fontWeight: "500", flex: 1 },
+  savingsPill: { borderRadius: 10, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 6, alignSelf: "flex-start" },
+  savingsText: { fontSize: 11, fontWeight: "700" },
+  selectedDot: { position: "absolute", top: 12, right: 12, width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center" },
+
+  cta: { gap: 14, alignItems: "center", paddingBottom: 4 },
+  purchaseBtn: { width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingVertical: 18, borderRadius: 18 },
+  purchaseBtnText: { fontSize: 17, fontWeight: "900" },
+  successBanner: { width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, paddingVertical: 20, borderRadius: 18, backgroundColor: "#22C55E20", borderWidth: 1, borderColor: "#22C55E44" },
+  successText: { color: "#22C55E", fontSize: 20, fontWeight: "800" },
+  trustRow: { flexDirection: "row", alignItems: "center", gap: 8 },
+  trustItem: { flexDirection: "row", alignItems: "center", gap: 4 },
+  trustText: { color: "rgba(255,255,255,0.35)", fontSize: 11, fontWeight: "600" },
+  trustDot: { color: "rgba(255,255,255,0.2)", fontSize: 12 },
+  skipText: { color: "rgba(255,255,255,0.3)", fontSize: 13, fontWeight: "600", textDecorationLine: "underline" },
 });
