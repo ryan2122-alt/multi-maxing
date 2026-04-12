@@ -2,6 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useState } from "react";
 import {
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -22,6 +23,15 @@ import { useApp } from "@/context/AppContext";
 import { CoachPaywallScreen } from "@/screens/CoachPaywallScreen";
 import { SlideToUnlock } from "@/components/SlideToUnlock";
 import { useColors } from "@/hooks/useColors";
+
+const GOAL_IMAGES: Record<string, number> = {
+  score: require("@/assets/images/goal_score.png"),
+  muscle: require("@/assets/images/goal_muscle.png"),
+  fat: require("@/assets/images/goal_fat.png"),
+  skin: require("@/assets/images/goal_skin.png"),
+  jawline: require("@/assets/images/goal_jawline.png"),
+};
+const COACH_AVATAR = require("@/assets/images/coach_avatar.png");
 
 type Goal = {
   id: string;
@@ -113,6 +123,7 @@ function GoalCard({ goal, isSelected, onPress }: { goal: Goal; isSelected: boole
     onPress();
   };
 
+  const img = GOAL_IMAGES[goal.id];
   return (
     <Animated.View style={cardStyle}>
       <Pressable
@@ -126,7 +137,13 @@ function GoalCard({ goal, isSelected, onPress }: { goal: Goal; isSelected: boole
         ]}
         onPress={handlePress}
       >
-        <Text style={styles.goalEmoji}>{goal.emoji}</Text>
+        <View style={[styles.goalImgWrap, { borderColor: isSelected ? goal.accentColor + "66" : colors.border }]}>
+          {img ? (
+            <Image source={img} style={styles.goalImg} resizeMode="cover" />
+          ) : (
+            <Text style={styles.goalEmoji}>{goal.emoji}</Text>
+          )}
+        </View>
         <View style={styles.goalInfo}>
           <Text style={[styles.goalTitle, { color: isSelected ? goal.accentColor : colors.foreground }]}>
             {goal.title}
@@ -208,13 +225,22 @@ export function CoachScreen() {
               Unlock personalized coaching plans for all 5 goals, plus the full glow-up plan and habit tracker.
             </Text>
             <View style={styles.lockedGoalList}>
-              {GOALS.map((g) => (
-                <View key={g.id} style={[styles.lockedGoalRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                  <Text style={styles.lockedGoalEmoji}>{g.emoji}</Text>
-                  <Text style={[styles.lockedGoalTitle, { color: colors.mutedForeground }]}>{g.title}</Text>
-                  <Feather name="lock" size={14} color={colors.mutedForeground} />
-                </View>
-              ))}
+              {GOALS.map((g) => {
+                const img = GOAL_IMAGES[g.id];
+                return (
+                  <View key={g.id} style={[styles.lockedGoalRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
+                    <View style={[styles.lockedGoalImgWrap, { borderColor: colors.border }]}>
+                      {img ? (
+                        <Image source={img} style={styles.lockedGoalImg} resizeMode="cover" />
+                      ) : (
+                        <Text style={styles.lockedGoalEmoji}>{g.emoji}</Text>
+                      )}
+                    </View>
+                    <Text style={[styles.lockedGoalTitle, { color: colors.mutedForeground }]}>{g.title}</Text>
+                    <Feather name="lock" size={14} color={colors.mutedForeground} />
+                  </View>
+                );
+              })}
             </View>
             <SlideToUnlock
               label="Slide to unlock · $4.99/mo"
@@ -249,8 +275,13 @@ export function CoachScreen() {
         </View>
       </View>
 
-      <View style={[styles.heroBanner, { backgroundColor: colors.card, borderColor: colors.primary + "44" }]}>
-        <Text style={styles.heroEmoji}>⚡</Text>
+      <View style={[styles.heroBanner, { backgroundColor: colors.card, borderColor: "#A855F744" }]}>
+        <View style={styles.heroAvatarWrap}>
+          <Image source={COACH_AVATAR} style={styles.heroAvatar} resizeMode="cover" />
+          <View style={[styles.heroAvatarBadge, { backgroundColor: "#A855F7" }]}>
+            <Text style={{ fontSize: 8, color: "#fff", fontWeight: "800" }}>AI</Text>
+          </View>
+        </View>
         <View style={styles.heroText}>
           <Text style={[styles.heroTitle, { color: colors.foreground }]}>Your Personal Coach</Text>
           <Text style={[styles.heroSub, { color: colors.mutedForeground }]}>
@@ -352,8 +383,15 @@ const styles = StyleSheet.create({
   lockedBadgeText: { fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
   lockedTitle: { fontSize: 26, fontWeight: "900", textAlign: "center", letterSpacing: -0.5 },
   lockedSub: { fontSize: 14, textAlign: "center", lineHeight: 21 },
+  goalImgWrap: { width: 52, height: 52, borderRadius: 14, overflow: "hidden", borderWidth: 1 },
+  goalImg: { width: 52, height: 52 },
+  heroAvatarWrap: { position: "relative", width: 56, height: 56 },
+  heroAvatar: { width: 56, height: 56, borderRadius: 28 },
+  heroAvatarBadge: { position: "absolute", bottom: -2, right: -2, width: 18, height: 18, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   lockedGoalList: { width: "100%", gap: 8 },
-  lockedGoalRow: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: 1, padding: 14 },
+  lockedGoalRow: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: 1, padding: 12 },
+  lockedGoalImgWrap: { width: 40, height: 40, borderRadius: 10, overflow: "hidden", borderWidth: 1 },
+  lockedGoalImg: { width: 40, height: 40 },
   lockedGoalEmoji: { fontSize: 22 },
   lockedGoalTitle: { flex: 1, fontSize: 15, fontWeight: "600" },
   lockedCta: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 32, paddingVertical: 18, borderRadius: 30, width: "100%", justifyContent: "center" },

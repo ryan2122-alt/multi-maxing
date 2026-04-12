@@ -30,3 +30,39 @@ id = "fCGsH917W2aO-ZR9G8Srm"
 uri = "file://artifacts/m-max/assets/images/splash_logo.png"
 type = "image"
 title = "M-Max splash logo"
+
+[[generated]]
+id = "QXgHhu4O8AXPtEOZZcG8d"
+uri = "file://artifacts/m-max/assets/images/goal_score.png"
+type = "image"
+title = "goal score trophy"
+
+[[generated]]
+id = "B5Od4hk_Y7A2wf5kzcmdR"
+uri = "file://artifacts/m-max/assets/images/goal_muscle.png"
+type = "image"
+title = "goal muscle physique"
+
+[[generated]]
+id = "bp17Rwdjy2i-9ddv1b8Vf"
+uri = "file://artifacts/m-max/assets/images/goal_fat.png"
+type = "image"
+title = "goal fat loss flame"
+
+[[generated]]
+id = "2pTABbaS_VjEUlw4NKYkL"
+uri = "file://artifacts/m-max/assets/images/goal_skin.png"
+type = "image"
+title = "goal clear skin"
+
+[[generated]]
+id = "3K5oZ3jKyJ7xDqLoPNCoy"
+uri = "file://artifacts/m-max/assets/images/goal_jawline.png"
+type = "image"
+title = "goal sharp jawline"
+
+[[generated]]
+id = "stmNbZznq7Eqa-0L63VdQ"
+uri = "file://artifacts/m-max/assets/images/coach_avatar.png"
+type = "image"
+title = "AI coach avatar"
