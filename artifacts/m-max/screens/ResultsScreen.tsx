@@ -116,6 +116,27 @@ export function ResultsScreen() {
           </View>
         </View>
         <XPBar xp={state.xp} level={state.level} />
+
+        <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
+
+        <View style={styles.cardBreakdownHeader}>
+          <Feather name="bar-chart-2" size={14} color={colors.mutedForeground} />
+          <Text style={[styles.cardBreakdownTitle, { color: colors.mutedForeground }]}>Category Breakdown</Text>
+        </View>
+        {(Object.keys(CATEGORY_META) as Array<keyof typeof CATEGORY_META>).map((key, i) => {
+          const meta = CATEGORY_META[key];
+          return (
+            <CategoryBar
+              key={key}
+              label={meta.label}
+              score={scan.categories[key]}
+              icon={meta.icon}
+              color={meta.color}
+              tip={categoryTipMap[key]}
+              delay={i * 80}
+            />
+          );
+        })}
       </View>
 
       {!state.isFullPotential ? (
@@ -188,24 +209,6 @@ export function ResultsScreen() {
           <Text style={styles.fpUnlockedNote}>Your true ceiling based on facial structure & lifestyle</Text>
         </View>
       )}
-
-      <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Category Breakdown</Text>
-        {(Object.keys(CATEGORY_META) as Array<keyof typeof CATEGORY_META>).map((key, i) => {
-          const meta = CATEGORY_META[key];
-          return (
-            <CategoryBar
-              key={key}
-              label={meta.label}
-              score={scan.categories[key]}
-              icon={meta.icon}
-              color={meta.color}
-              tip={categoryTipMap[key]}
-              delay={i * 80}
-            />
-          );
-        })}
-      </View>
 
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Your Glow-Up Plan</Text>
@@ -283,7 +286,10 @@ const styles = StyleSheet.create({
   date: { fontSize: 13, marginTop: 3 },
   rescanBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1 },
   rescanText: { fontSize: 13, fontWeight: "700" },
-  overallCard: { borderRadius: 20, borderWidth: 1.5, padding: 20, gap: 18 },
+  overallCard: { borderRadius: 20, borderWidth: 1.5, padding: 20, gap: 16 },
+  cardDivider: { height: 1, marginHorizontal: -4 },
+  cardBreakdownHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
+  cardBreakdownTitle: { fontSize: 12, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase" },
   overallTop: { flexDirection: "row", alignItems: "center", gap: 20 },
   photo: { width: 100, height: 128, borderRadius: 14, borderWidth: 2 },
   photoPlaceholder: { width: 100, height: 128, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },

@@ -1,0 +1,39 @@
+Prompt: Update LooksMax App UI and Onboarding
+Product Goals: Deliver a polished, cohesive UI for paywall, results (“Reveal Potential”), Coach, Plan, and new onboarding. Ensure premium gold/black theme; improve conversion and user data capture. On first launch, show a QA (questionnaire) pop-up to ask user info (gender male/female/other, age, etc.) for personalization. Add email/password login alongside existing flows.
+
+Screens/Components:
+
+Paywall: $3.99 one-time scan unlock; implement StoreKit/Google Play via RevenueCat. UI: gold CTA, restore link, success/fail messages.
+Reveal Potential: Redesign with bigger score, face photo, actionable tips (copy: “Your Strengths: Jawline 8.2”).
+Coach: A dashboard of personalized tips; gold-accent cards with icons and “Mark done” buttons.
+Plan: Weekly tasks UI (e.g. list of steps, checkboxes, progress bar). Show locked state before purchase (CTA “Unlock Plan”).
+Onboarding QA Pop-up: Full-screen modal at app open asking, e.g.: “Tell us about you” with gender selector, age input.
+Email Login: New screen for email/signup; “Forgot password?” flow.
+UI Behavior & Microcopy: Use clear instructions (“Tap to start”, “Completed!”). Buttons (gold on black, 44pt min
+) labelled “Start Scan”, “Continue Plan”, “Submit”, etc. Show confirmations (“+10 XP! Nice work.”). For paywall: “Unlock Full Analysis for $3.99.”
+
+Design Tokens: Colors #000 (background), #111 (panels), #FFD700 (accent/buttons), #FFF (text). Typography SF Pro (iOS) / Roboto (Android). Spacing 16px grid, corner radius 8px.
+
+Animations: Lottie confetti on task completion, subtle shimmer on “Start Scan”, loading spinner (gold) during processing.
+
+Accessibility: 44px tappable targets
+, high contrast text, VoiceOver labels on all elements, and captions for animations.
+
+Data Model: Snippet:
+
+bash
+Copy
+User {id, email, gender, age, isPremium}  
+Purchase {id, product, date}  
+Scan {id, userId, scores, date}  
+PlanItem {id, title, status, xp}  
+Integration & Security: Use Expo SecureStore/Keychain to save tokens. Verify purchases server-side
+. Process images on-device to protect privacy (consent screen in onboarding). Assume age 18+.
+
+QA/Tests: Unit tests for login and purchase flows, integration tests for paywall gating and plan progress, manual tests for pop-up flow. Accessibility audit.
+
+A/B Tests: Vary paywall text (“Unlock Pro” vs “Get Full Analysis”), and “Reveal” layout (score-first vs tip-first). Track conversion and retention.
+
+Milestones (low/med/high): Design wireframes, implement UI flows, test & polish. Roles: Dev, Designer, QA, PM.
+
+Acceptance: Figma screens & specs, React Native components for each screen, working payment logic with sandbox tests, unit/integration test coverage as above.
