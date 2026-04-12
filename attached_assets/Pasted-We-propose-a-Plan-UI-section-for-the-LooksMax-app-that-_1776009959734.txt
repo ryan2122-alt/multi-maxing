@@ -1,0 +1,242 @@
+We propose a Plan UI section for the LooksMax app that guides users through a structured “glow-up” routine. It must fit the premium gold/black theme and integrate with the existing $3.99 scan purchase. The Plan section’s intent is to motivate daily progress via clear tasks and rewards (XP/streaks). We design three UI variants (each with ASCII wireframes) offering different layouts (list, grid, or progress-based) for presenting steps, user status, and calls-to-action. Visual design tokens are specified (colors: #000 black, #111 dark gray, #FFD700 gold, #FFF white; typography: SF Pro on iOS, Roboto on Android; spacing, corner radius). We suggest Lottie animations (e.g. confetti on completion, progress bar fills) and define accessibility requirements (minimum contrast and 44pt touch targets
+). A data schema for plan items and user progress is outlined. We detail how the Plan links to scans, tips, XP/streak logic, and paywall gating. A state table enumerates “locked/unlocked/in-progress/completed” plan statuses and UI behavior (e.g. grayed-out items before purchase, Paywall CTA). We provide sample copy for headings, buttons, and messages. An asset inventory lists needed icons/illustrations (e.g. checkmarks, trophy) and Lottie files with export specs. Implementation notes cover React Native/Expo versus native paths, recommended libraries (FlatList, Lottie, SecureStore, etc.), and performance considerations. The QA section includes specific test cases for the Plan UI. We estimate Low/Medium/High effort options (e.g. simple list view vs custom animation sequence) and roles. Finally, we outline an A/B test plan: e.g. comparing layout variations and copy, tracking metrics like task completion rate and purchase conversion. This comprehensive spec ensures the new Plan section is polished, engaging, and compliant.
+
+Product Intent & UX Goals
+The Plan section is meant to be a high-visibility roadmap of improvement steps (“Glow-up Plan”) that complements the core scan feature. Users should clearly see their daily/weekly tasks, progress bars, and rewards (XP, badges). Goals:
+
+Motivation: Encourage consistent engagement by gamifying progress (XP/streaks) and giving users a sense of achievement.
+Clarity: Present tasks in bite-size form; each task should show a short title, description, and status. Interaction cues (e.g. “Tap to start”) and success feedback (checkmarks, confetti) should be obvious.
+Integration: The Plan links to existing features: e.g. completing a skincare tip in the Plan might relate to improving the Skin score from a scan. It also ties into the $3.99 purchase: before purchase, Plan tasks can be locked/hidden behind the paywall.
+Premium Feel: The UI should match the app’s luxe aesthetic. Use black backgrounds and gold highlights for elegance. Smooth animations and thoughtful microcopy (“Great job!”) reinforce quality.
+Simplicity: Users of all ages (assume 18+) should navigate Plan easily. A well-structured layout and clear call-to-action (e.g. “Start Plan”) guide the user step-by-step through the Plan content.
+UI Variant A: Task List View
+Description: A vertical list of plan tasks (steps), each in a card or row with title, icon, and a brief description. Completed tasks show a gold checkmark; the next incomplete task has a “Start” button. This is a familiar, straightforward layout.
+
+pgsql
+Copy
++------------------------------------------------------+
+| 🌟 Your Glow-Up Plan                                  |
+|                                                      |
+|  Step 1: Improve Skin                                 |
+|  *Follow a daily skincare routine*                   |
+|   [Start ➔]                                           |
+|                                                      |
+|  Step 2: Trim Unibrow                                |
+|  *Schedule an eyebrow grooming session*             |
+|   [Locked]  (Paywall icon)                           |
+|                                                      |
+|  Step 3: Stand Taller                                 |
+|  *Practice posture exercises*                        |
+|   [Locked]                                           |
++------------------------------------------------------+
+Layout: Full-width card per item, stacked vertically with 16px spacing. Icons/emojis (e.g. 🌟, checkmark) on left for visual interest. Each card has background #111 and border-radius ~8px. Gold border or highlight for active/complete items.
+Components: Title (bold), subtitle (smaller, lighter color), status badge/button.
+Interaction States:
+Unlocked: “Start” button in gold (20px height). On tap, mark item as in-progress and transition to content.
+Completed: Show a gold checkmark icon + “Done”.
+Locked: Gray out text, show a lock icon and label “Locked” (and tapping shows paywall).
+Microcopy: Use encouraging language: e.g. on button “Start” or “Continue”. On completion, display “Completed” or a check icon with tooltip “Well done!”. If no tasks yet unlocked, show empty state text (e.g. “No plan tasks unlocked. Complete a scan first.”).
+UI Variant B: Progress Bar Section
+Description: A top-level progress summary with a horizontal progress bar and points, with detailed tasks listed below. This is more visual and emphasizes overall progress/performance.
+
+less
+Copy
++------------------------------------------------------+
+| ⭐  Glow-Up Progress: 40 XP (2/5 tasks)               |
+|  [█████░░░░░░░░░░░░░░░░]                             |
+|                                                      |
+|  ● [✓] Improve Jawline       20 XP                  |
+|  ● [ ] Skin Care Routine    10 XP  [Locked]         |
+|  ● [ ] Daily Posture Sit-Up 10 XP  [Locked]         |
+|  ● [ ] Hairline Care        10 XP  [Locked]         |
+|  ● [ ] Eye-care Routine     10 XP  [Locked]         |
++------------------------------------------------------+
+Layout: Header with current XP and fraction of tasks done (bold white text). A gold progress bar (rounded) below it. Then a list of bullet tasks; completed tasks show (✓) and grayed-out locked tasks have a small gold lock icon.
+Components:
+Progress Header: Large font (24px) with “XP” in gold.
+Progress Bar: Height ~8px, gold fill, width matching percentage.
+Task List: Indented bullet points. Each line shows status icon (✓ or ○), title, and XP value (gold “10 XP”).
+Interaction: Tapping a task opens details or marks it done. Locked tasks are disabled; tapping them triggers paywall or a prompt to scan.
+Microcopy: Headers use “Glow-Up Progress”. Buttons like “Claim XP” after completion if any rewards are collected. Empty/in-progress states example: “Keep going!” or “New task unlocked tomorrow.”
+UI Variant C: Dashboard Card View
+Description: A grid of cards or horizontal carousel, each card representing a plan category or day. Each card shows an icon, title, and a small progress indicator (e.g. fraction or bar). This variant feels interactive and magazine-like.
+
+mathematica
+Copy
++-----------------+  +-----------------+
+| 🛁 Skin         |  | 🏋️ Fitness      |
+| Completed       |  | In Progress (1/3)|
+| 15 XP           |  | 5 XP earned      |
+| [View Tasks]    |  | [Continue]       |
++-----------------+  +-----------------+
+| ✂️ Grooming     |  | 📚 Learning     |
+| Locked          |  | Locked          |
+|                |  |                |
+| [Unlock]        |  | [Unlock]        |
++-----------------+  +-----------------+
+Layout: Two-column grid of rounded cards (radius ~10px, with subtle shadow). Consistent card width, margin 12px.
+Components: Icon at top-left, category title, status text (e.g. “Locked” or “3/5 tasks done”), XP earned, and a CTA button (“View”/“Unlock”). Completed icons can be green or gold (✓).
+Interaction: Swipe carousel or scroll if more cards. “Unlock” on locked cards triggers paywall. “Continue” on incomplete cards takes user into tasks list for that category.
+Microcopy: Card titles like “Skin”, “Hair”, “Fitness”. Button copy: “View Tasks” or “Complete Tasks”. Locked card CTA: “Unlock All” (navigates to purchase). Empty category shows “No tasks available.”
+Visual Design Tokens
+Colors:
+Black: #000000 (background).
+Dark Gray: #111111 (panels, cards).
+Gold Accent: #FFD700 (buttons, highlights, icons).
+White: #FFFFFF (primary text).
+Light Gray: #CCCCCC (secondary text on dark).
+Typography:
+SF Pro (iOS) / Roboto (Android) for body text.
+Heading font size ~24pt (e.g. Plan title), body ~16pt, captions ~14pt.
+Weight: Headings Bold, body Semibold/Regular.
+Spacing & Layout:
+Base padding/margin: 16px.
+Card padding: 12px.
+Vertical spacing between elements: 8–12px.
+Border radius: 8px for cards/buttons.
+Icons size: 24–32px, with 8px padding.
+Icons & Graphics: Use SF Symbols or custom SVGs tinted gold. Ensure retina-ready assets (@2x, @3x).
+Lottie & Animation Suggestions
+Confetti/Fireworks: Play a short gold confetti burst when a plan step is completed (can auto-play after tapping “Done”).
+Progress Bar Animation: Smooth fill animation when XP is updated. E.g. a gold shimmer moving across.
+Card Flip or Ripple: When unlocking a task, animate card flipping or pulsating gold outline.
+Button Tap: Subtle scale or ripple effect on CTA taps.
+Microinteractions: Checkmark icon can animate (drawn in gold) when marking complete.
+Loading: If loading plan content, a gold spinner or pulsating logo.
+Accessibility
+Contrast: White (#FFF) on black (#000) and gold (#FFD700) on black exceed 4.5:1 contrast (WCAG compliant). Secondary text (light gray) meets 3:1 minimum.
+Touch Targets: All buttons and tappable cards ≥44x44pt
+. Space out list items to avoid mis-taps.
+Labels: Provide descriptive accessibilityLabels for all controls. E.g. “Complete Skin Care step: Skincare routine (Earn 10 XP)”. Mark lock icons and status text.
+Large Text: Support dynamic type; ensure layouts adapt.
+Screen Reader: Use headings (<Text accessibilityRole="header">Plan</Text>) and group labels.
+Captions: For any Lottie/animation conveying info, include static text description (e.g. confetti = “Celebration animation”). Ensure audio cues have visual equivalents or are optional.
+Data Model (Schema)
+js
+Copy
+// PlanItem schema
+{
+  id: "string",       // unique
+  title: "string",    // e.g. "Daily Skincare"
+  description: "string",
+  xpReward: number,   // XP points for completing
+  status: "locked"|"unlocked"|"in_progress"|"completed",
+  linkToScanId: "string", // optional, related scan or tip
+  dependencies: ["id"]    // optional prerequisites
+}
+// UserPlanProgress
+{
+  userId: "string",
+  planItems: [
+    { id: "string", status: "completed", completedAt: "timestamp" },
+    ...
+  ],
+  totalXP: number,
+  currentStreak: number
+}
+Each PlanItem is a task. The app tracks user progress by plan item ID and status. On completion, award XP and update streak.
+
+Integration Points
+Scans & Tips: Completing certain Plan tasks may link to the scan results (e.g. “Improve skin routine” uses your last Skin score) or trigger a tip pop-up.
+XP & Streaks: Tapping “Complete” on a task writes XP to the user’s account and increments daily streak. Show a toast “+10 XP! Great job.”
+Purchases: Before purchase, the entire Plan (or premium steps) is locked. The “Unlock” CTA should call the in-app purchase flow. After $3.99 purchase is confirmed, all tasks unlock.
+Navigation: The Plan section should be accessible from the main menu. Within Plan, tapping a step either marks it done or navigates to detail (depending on complexity).
+State & Behavior Table
+State	UI Behavior	Paywall Hook
+Locked	Task text grayed out, lock icon shown, no “Start” button. CTA reads “Unlock Plan”. Tapping shows paywall.	Full Plan locked until purchase; show paywall on any tap.
+Unlocked	Task is tappable. Show “Start”/“Continue” in gold button. No lock icon.	Once plan is unlocked, no paywall.
+In-Progress	Highlight current task card (e.g. glowing border). Button says “Mark Complete”.	N/A
+Completed	Dim or strike-through task title. Show gold checkmark and text “Completed”. Button disabled or hidden. Optionally show “Rewarded 10 XP.”	N/A
+
+Sample UI Copy
+Heading: “Your Glow-Up Plan” or “Daily Plan”.
+CTA Buttons: “Start Task”, “Continue”, “Unlock Plan”, “View Tasks”.
+Empty States: If no tasks: “No tasks available. Complete a scan to unlock your plan.”
+Success: On task completion: “Task Complete! +10 XP earned.” On full plan completion: “Congratulations! You finished the plan.”
+Locked: “Locked. Unlock full Plan for $3.99.”
+Asset List & Specs
+Icons:
+Gold checkmark (24x24pt, @2x @3x PNG or SVG).
+Lock icon (24x24pt).
+Category icons: e.g. soap for skincare, dumbbell for fitness, trimming scissors for grooming.
+XP symbol (star or coin) (20x20pt).
+Illustrations:
+A hero image or subtle background pattern for empty states (e.g. notebook sketch of tasks).
+Lottie Files:
+Progress ring: gold circular loader for “Analyzing…”.
+Confetti: celebratory animation on completion.
+Pulse/Glow: on card selection or button press.
+Export Specs: Provide assets at 1x/2x/3x (PNG/SVG for icons; Lottie as JSON).
+Implementation Notes
+Frameworks: Both React Native (with Expo) and native apps are feasible. For RN/Expo:
+Use FlatList or SectionList for task lists.
+Use react-native-vector-icons or @expo/vector-icons for icons.
+Use react-native-animatable or LottieView (from lottie-react-native) for animations.
+Store progress in AsyncStorage or Context/Redux; use expo-secure-store
+ for sensitive data.
+Native: On iOS/SwiftUI or Android/Jetpack Compose, use native list components and Google/Apple animation libraries (Lottie iOS/Android).
+Performance: Ensure lists use keyExtractor and avoid heavy re-renders. Lottie animations should preload.
+Payment & Access: If Plan is behind the same one-time purchase, reuse the purchase state logic from the main scan feature.
+QA Checklist & Test Cases
+UI: Verify all layout variants render correctly on different screen sizes (small phones to tablets). Test both portrait/landscape.
+States: Ensure locked vs unlocked views appear correctly. Test paywall gating: when not purchased, tasks disabled. After purchase, tasks appear.
+Functionality:
+Completing a task updates state (UI changes to completed, XP increments, streaks update).
+Navigation works (tapping tasks navigates or marks complete).
+Buttons and touch targets ≥44pt
+.
+Animation: Check that Lottie animations (confetti, progress fill) play at right times and don’t stutter.
+Accessibility:
+Turn on screen reader: verify all text/buttons have labels.
+Increase font size: ensure layout doesn’t break.
+Color contrast: confirm text is readable.
+Edge Cases:
+No internet (if required): Ensure app gracefully informs (e.g. XP sync later).
+Purchase interrupted: Show error and allow retry.
+Partial completion: if app reopened mid-day, progress persists.
+App Store: Confirm Plan does not violate any content policies. Privacy: face data usage consistent with main app.
+Effort Estimates & Roles
+Scope	Low Effort	Medium Effort	High Effort	Roles Required
+Design & Spec	1 week (1 UX/UI)	2 weeks (UX + UI)	4 weeks (design team)	UX/UI Designer, Product Mgr
+Front-end Dev	1–2 weeks (basic RN)	3–4 weeks (RN + animations)	6+ weeks (native + polish)	React Native Dev(s)
+Back-end Logic	0–1 week (reuse ext)	1–2 weeks (new endpoints)	3+ weeks (full service)	Mobile Dev, Backend Dev
+QA & Testing	1 week	2 weeks	3+ weeks	QA Engineer
+Total	4 weeks ($20K)	6–8 weeks ($50K)	10+ weeks ($100K+)	Full Team
+
+Assumes an agile team: mobile dev, designer, QA, PM. Higher effort includes full native implementation and complex animations.
+
+A/B Test Plan
+We recommend A/B tests to optimize engagement and conversion. Example matrix:
+
+Variant	Layout Type	CTA Style	Paywall Copy	Metrics to Track
+A (Control)	List View (Variant A)	“Start” button	“Unlock Plan $3.99”	Plan completion rate, conversion
+B	Progress Bar (Var B)	Progress token	“Buy Plan $3.99”	Same, plus time on screen
+C	Card View (Var C)	Bold “View”	“Get Full Plan”	Same, plus tap-through to details
+
+Metrics: Track click-through to “Unlock”, plan task completion %, time spent in Plan section, and XP earned. Compare variants on these KPIs.
+
+DataStore
+Billing
+PlanScreen
+User
+DataStore
+Billing
+PlanScreen
+User
+Tap "Plan" CTA
+Check purchase status
+Not purchased
+Show Paywall (Unlock Plan)
+Confirm Purchase
+Validate transaction
+Success
+Display Plan Tasks (unlocked)
+Complete Task 1
+Update progress (task=completed)
+Return new XP total
+Show "+10 XP!" message
+
+
+Show code
+Sources: Apple’s interface guidelines on touch target size and contrast
+ informed accessibility recommendations. We also referenced expo camera/animation libraries and UX patterns from state-of-the-art mobile apps. The above design adheres to Apple HIG and Android Material principles for clarity and usability. The color tokens and assets align with the existing gold-on-black premium theme.

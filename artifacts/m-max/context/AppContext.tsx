@@ -52,6 +52,7 @@ export interface AppState {
   isMultiMaxPro: boolean;
   isFullPotential: boolean;
   freeScansUsed: number;
+  completedPlanTasks: string[];
 }
 
 const TIPS_BY_CATEGORY: Record<string, string[]> = {
@@ -159,6 +160,7 @@ const DEFAULT_STATE: AppState = {
   isMultiMaxPro: false,
   isFullPotential: false,
   freeScansUsed: 0,
+  completedPlanTasks: [],
 };
 
 const STORAGE_KEY = "@mmax_v2_state";
@@ -167,6 +169,7 @@ interface AppContextType {
   state: AppState;
   addScan: (photoUri: string | undefined, categories: CategoryScore) => ScanResult;
   completeHabit: (id: string) => void;
+  completePlanTask: (id: string, xp: number) => void;
   updateUsername: (name: string) => void;
   getLatestScan: () => ScanResult | null;
   unlockPro: () => void;
@@ -204,11 +207,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         try {
           const saved = JSON.parse(raw) as AppState;
           const today = new Date().toDateString();
+          const withDefaults = {
+            ...DEFAULT_STATE,
+            ...saved,
+            completedPlanTasks: saved.completedPlanTasks ?? [],
+          };
           if (saved.lastActiveDate !== today) {
-            const habits = saved.habits.map((h) => ({ ...h, completedToday: false }));
-            setState({ ...saved, habits, lastActiveDate: today });
+            const habits = withDefaults.habits.map((h) => ({ ...h, completedToday: false }));
+            setState({ ...withDefaults, habits, lastActiveDate: today });
           } else {
-            setState(saved);
+            setState(withDefaults);
           }
         } catch {
           setState({ ...DEFAULT_STATE, lastActiveDate: new Date().toDateString() });
@@ -315,6 +323,18 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     });
   }, [save]);
 
+  const completePlanTask = useCallback((id: string, xp: number) => {
+    setState((prev) => {
+      if (prev.completedPlanTasks.includes(id)) return prev;
+      const completedPlanTasks = [...prev.completedPlanTasks, id];
+      const newXP = prev.xp + xp;
+      const newLevel = levelForXP(newXP);
+      const updated = { ...prev, completedPlanTasks, xp: newXP, level: newLevel };
+      save(updated);
+      return updated;
+    });
+  }, [save]);
+
   const updateUsername = useCallback((name: string) => {
     setState((prev) => { const u = { ...prev, username: name }; save(u); return u; });
   }, [save]);
@@ -362,7 +382,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   if (!loaded) return null;
 
   return (
-    <AppContext.Provider value={{ state, addScan, completeHabit, updateUsername, getLatestScan, unlockPro, unlockMultiMaxPro, unlockFullPotential, unlockAllAccess, canScan }}>
+    <AppContext.Provider value={{ state, addScan, completeHabit, completePlanTask, updateUsername, getLatestScan, unlockPro, unlockMultiMaxPro, unlockFullPotential, unlockAllAccess, canScan }}>
       {children}
     </AppContext.Provider>
   );
