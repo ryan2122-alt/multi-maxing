@@ -182,7 +182,7 @@ function xpForLevel(level: number) { return level * 500; }
 function levelForXP(xp: number) { let l = 1; while (xp >= xpForLevel(l)) { xp -= xpForLevel(l); l++; } return l; }
 
 function generateCategories(photoUri?: string): CategoryScore {
-  const r = () => parseFloat((7.0 + Math.random() * 0.9).toFixed(1));
+  const r = () => parseFloat((Math.random() < 0.15 ? 5.5 + Math.random() * 1.0 : Math.random() < 0.6 ? 6.5 + Math.random() * 1.5 : 8.0 + Math.random() * 1.8).toFixed(1));
   return {
     symmetry: r(),
     jawline: r(),

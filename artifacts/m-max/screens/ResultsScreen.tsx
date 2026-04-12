@@ -207,6 +207,34 @@ export function ResultsScreen() {
         </View>
       )}
 
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Elite Benchmark</Text>
+        <Text style={[styles.sectionSub, { color: colors.mutedForeground }]}>
+          AI-generated reference · Top 1% facial structure
+        </Text>
+        <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingVertical: 4 }}>
+          {[
+            { src: require("../assets/images/gigachad_1.png"), label: "Symmetry 9.8", sub: "Perfect bone structure" },
+            { src: require("../assets/images/gigachad_2.png"), label: "Jawline 9.6", sub: "Chiseled definition" },
+            { src: require("../assets/images/gigachad_3.png"), label: "Overall 9.7", sub: "Elite facial harmony" },
+          ].map((item, i) => (
+            <View key={i} style={[styles.chadCard, { backgroundColor: colors.card, borderColor: colors.primary + "44" }]}>
+              <Image source={item.src} style={styles.chadImg} />
+              <View style={styles.chadInfo}>
+                <Text style={[styles.chadLabel, { color: colors.foreground }]}>{item.label}</Text>
+                <Text style={[styles.chadSub, { color: colors.mutedForeground }]}>{item.sub}</Text>
+              </View>
+            </View>
+          ))}
+        </ScrollView>
+        <View style={[styles.chadDisclaimer, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
+          <Feather name="zap" size={13} color={colors.primary} />
+          <Text style={[styles.chadDisclaimerText, { color: colors.mutedForeground }]}>
+            These are AI-generated references only. Your looksmax journey is unique.
+          </Text>
+        </View>
+      </View>
+
       <View style={[styles.disclaimer, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
         <Feather name="info" size={14} color={colors.mutedForeground} />
         <Text style={[styles.disclaimerText, { color: colors.mutedForeground }]}>
@@ -274,4 +302,11 @@ const styles = StyleSheet.create({
   fpUnlockedScore: { fontSize: 52, fontWeight: "900" },
   fpUnlockedDenom: { fontSize: 20, fontWeight: "700" },
   fpUnlockedNote: { fontSize: 12, textAlign: "center", lineHeight: 17 },
+  chadCard: { width: 150, borderRadius: 16, borderWidth: 1, overflow: "hidden" },
+  chadImg: { width: 150, height: 190, resizeMode: "cover" },
+  chadInfo: { padding: 10, gap: 2 },
+  chadLabel: { fontSize: 13, fontWeight: "800" },
+  chadSub: { fontSize: 11 },
+  chadDisclaimer: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
+  chadDisclaimerText: { flex: 1, fontSize: 11, lineHeight: 15 },
 });
