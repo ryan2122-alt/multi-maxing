@@ -5,6 +5,7 @@ import { router } from "expo-router";
 import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
+  Image,
   Platform,
   Pressable,
   ScrollView,
@@ -350,6 +351,10 @@ export function ScanScreen() {
   const [frontPhotoUri, setFrontPhotoUri] = useState<string | undefined>(undefined);
   const [faceInFrame, setFaceInFrame] = useState<boolean | null>(null);
   const faceCheckActive = useRef(true);
+  const [cameraPhase, setCameraPhase] = useState<"idle" | "countdown" | "review">("idle");
+  const [cdVal, setCdVal] = useState(3);
+  const [reviewPhotoUri, setReviewPhotoUri] = useState<string | undefined>(undefined);
+  const cdTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const progressAnim = useSharedValue(0);
   const captureScale = useSharedValue(1);
@@ -357,7 +362,7 @@ export function ScanScreen() {
   const btnStyle = useAnimatedStyle(() => ({ transform: [{ scale: captureScale.value }] }));
 
   useEffect(() => {
-    if (Platform.OS === "web" || Platform.OS === "ios" || !permission?.granted) return;
+    if (Platform.OS === "web" || !permission?.granted) return;
     faceCheckActive.current = true;
     const t = setTimeout(() => { if (faceCheckActive.current) setFaceInFrame(true); }, 1400);
     return () => { faceCheckActive.current = false; clearTimeout(t); };
@@ -385,31 +390,58 @@ export function ScanScreen() {
     runAnalysis(undefined);
   };
 
-  const handleCapture = async () => {
+  const startCameraCountdown = () => {
     if (capturing || analyzing) return;
     if (!canScan()) { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setShowPaywall(true); return; }
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     captureScale.value = withSequence(withTiming(0.88, { duration: 90 }), withTiming(1, { duration: 120 }));
-    setCapturing(true);
-    setFaceInFrame(null);
+    setCdVal(3);
+    setCameraPhase("countdown");
 
-    try {
-      const photo = await cameraRef.current?.takePictureAsync({ quality: 0.8, base64: false });
-      if (scanStep === "front") {
-        setFrontPhotoUri(photo?.uri);
-        setScanStep("side");
-        setCapturing(false);
-        return;
-      }
-      runAnalysis(frontPhotoUri ?? photo?.uri);
-    } catch {
-      if (scanStep === "front") {
-        setScanStep("side");
-        setCapturing(false);
+    let current = 3;
+    const tick = async () => {
+      current -= 1;
+      if (current > 0) {
+        setCdVal(current);
+        Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+        cdTimerRef.current = setTimeout(tick, 1000);
       } else {
-        runAnalysis(frontPhotoUri);
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        try {
+          const photo = await cameraRef.current?.takePictureAsync({ quality: 0.85, base64: false });
+          setReviewPhotoUri(photo?.uri);
+        } catch {
+          setReviewPhotoUri(undefined);
+        }
+        setCameraPhase("review");
       }
+    };
+    cdTimerRef.current = setTimeout(tick, 1000);
+  };
+
+  const cancelCameraCountdown = () => {
+    if (cdTimerRef.current) clearTimeout(cdTimerRef.current);
+    setCameraPhase("idle");
+    setCdVal(3);
+  };
+
+  const acceptCameraPhoto = () => {
+    if (scanStep === "front") {
+      setFrontPhotoUri(reviewPhotoUri);
+      setScanStep("side");
+      setCameraPhase("idle");
+      setReviewPhotoUri(undefined);
+      setFaceInFrame(null);
+    } else {
+      runAnalysis(frontPhotoUri ?? reviewPhotoUri);
+      setCameraPhase("idle");
+      setReviewPhotoUri(undefined);
     }
+  };
+
+  const retakeCameraPhoto = () => {
+    setCameraPhase("idle");
+    setReviewPhotoUri(undefined);
   };
 
   const topPad = Platform.OS === "web" ? 84 : insets.top;
@@ -417,7 +449,7 @@ export function ScanScreen() {
   const cornerColor = faceInFrame === true ? "#22C55E" : colors.primary;
   const captureReady = faceInFrame === true && !analyzing && !capturing;
 
-  if (Platform.OS === "web" || Platform.OS === "ios") {
+  if (Platform.OS === "web") {
     return (
       <>
         {analyzing ? (
@@ -499,6 +531,70 @@ export function ScanScreen() {
     );
   }
 
+  if (cameraPhase === "review") {
+    return (
+      <>
+        <View style={[styles.container, { backgroundColor: colors.background }]}>
+          <View style={[styles.overlay, { paddingTop: topPad + 16, paddingHorizontal: 20, paddingBottom: botPad + 20, gap: 16 }]}>
+            <View style={[styles.topBar]}>
+              <Text style={[styles.topTitle, { color: colors.foreground }]}>M-MAX SCAN</Text>
+              <View style={styles.stepPills}>
+                {(["front", "side"] as ScanStep[]).map((s, i) => (
+                  <View key={s} style={[styles.stepPill, { backgroundColor: s === scanStep ? "#fff" : scanStep === "side" && s === "front" ? "#22C55E" : "rgba(255,255,255,0.25)" }]}>
+                    <Text style={[styles.stepPillText, { color: s === scanStep ? "#000" : "#fff" }]}>
+                      {scanStep === "side" && s === "front" ? "✓" : `${i + 1}`}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+
+            <View style={[styles.reviewPhotoBox, { borderColor: colors.primary + "60", flex: 1 }]}>
+              {reviewPhotoUri ? (
+                <Image source={{ uri: reviewPhotoUri }} style={{ flex: 1, borderRadius: 22 }} resizeMode="cover" />
+              ) : (
+                <View style={[styles.reviewPhotoInner, { flex: 1 }]}>
+                  <Text style={styles.reviewPhotoEmoji}>{scanStep === "front" ? "🤳" : "👤"}</Text>
+                  <Text style={[styles.reviewPhotoLabel, { color: colors.mutedForeground }]}>Photo captured</Text>
+                </View>
+              )}
+              <View style={[styles.reviewFlash, { backgroundColor: "#22C55E" + "22" }]}>
+                <Feather name="check-circle" size={16} color="#22C55E" />
+                <Text style={[styles.reviewFlashText, { color: "#22C55E" }]}>
+                  {scanStep === "front" ? "Front face captured!" : "Side profile captured!"}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.reviewBtns}>
+              <Pressable
+                style={({ pressed }) => [styles.retakeBtn, { borderColor: colors.border, backgroundColor: colors.card, opacity: pressed ? 0.8 : 1 }]}
+                onPress={retakeCameraPhoto}
+              >
+                <Feather name="refresh-ccw" size={16} color={colors.foreground} />
+                <Text style={[styles.retakeBtnText, { color: colors.foreground }]}>Retake</Text>
+              </Pressable>
+              <Pressable
+                style={({ pressed }) => [styles.acceptBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
+                onPress={acceptCameraPhoto}
+              >
+                <Feather name="check" size={18} color="#fff" />
+                <Text style={styles.acceptBtnText}>
+                  {scanStep === "front" ? "Use This · Next →" : "Use This · Analyze →"}
+                </Text>
+              </Pressable>
+            </View>
+
+            <Text style={[styles.reviewHint, { color: colors.mutedForeground }]}>
+              Make sure your {scanStep === "front" ? "full face is visible and well-lit" : "side profile is clearly visible"}
+            </Text>
+          </View>
+        </View>
+        <PaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
+      </>
+    );
+  }
+
   return (
     <>
       <View style={[styles.container, { backgroundColor: "#000" }]}>
@@ -507,100 +603,90 @@ export function ScanScreen() {
           style={StyleSheet.absoluteFill}
           facing={scanStep === "front" ? "front" : "back"}
         />
-        <View style={[StyleSheet.absoluteFill, styles.overlay]} pointerEvents="box-none">
-          <View style={[styles.topBar, { paddingTop: topPad + 12 }]}>
-            <Text style={styles.topTitle}>M-MAX SCAN</Text>
-            <View style={styles.stepPills}>
-              {(["front", "side"] as ScanStep[]).map((s, i) => (
-                <View
-                  key={s}
-                  style={[
-                    styles.stepPill,
-                    {
-                      backgroundColor:
-                        s === scanStep
-                          ? "#fff"
-                          : scanStep === "side" && s === "front"
-                          ? "#22C55E"
-                          : "rgba(255,255,255,0.25)",
-                    },
-                  ]}
-                >
-                  <Text
-                    style={[
-                      styles.stepPillText,
-                      { color: s === scanStep ? "#000" : "#fff" },
-                    ]}
+
+        {cameraPhase === "countdown" && (
+          <View style={[StyleSheet.absoluteFill, { backgroundColor: "rgba(0,0,0,0.55)", alignItems: "center", justifyContent: "center", gap: 24 }]}>
+            <Text style={{ color: "rgba(255,255,255,0.7)", fontSize: 14, fontWeight: "700", letterSpacing: 2 }}>
+              {scanStep === "front" ? "FRONT FACE" : "SIDE PROFILE"}
+            </Text>
+            <View style={[styles.countdownOrb, { borderColor: colors.primary }]}>
+              <Text style={styles.countdownOrbEmoji}>{scanStep === "front" ? "🤳" : "👤"}</Text>
+              <View style={styles.countdownNumWrap}>
+                <Text style={[styles.countdownNum, { color: colors.primary }]}>{cdVal}</Text>
+              </View>
+            </View>
+            <Text style={{ color: "rgba(255,255,255,0.6)", fontSize: 13, textAlign: "center" }}>Hold still…</Text>
+            <Pressable
+              style={({ pressed }) => [styles.countdownCancel, { borderColor: "rgba(255,255,255,0.3)", opacity: pressed ? 0.7 : 1 }]}
+              onPress={cancelCameraCountdown}
+            >
+              <Text style={[styles.countdownCancelText, { color: "rgba(255,255,255,0.7)" }]}>Cancel</Text>
+            </Pressable>
+          </View>
+        )}
+
+        {cameraPhase === "idle" && (
+          <View style={[StyleSheet.absoluteFill, styles.overlay]} pointerEvents="box-none">
+            <View style={[styles.topBar, { paddingTop: topPad + 12 }]}>
+              <Text style={styles.topTitle}>M-MAX SCAN</Text>
+              <View style={styles.stepPills}>
+                {(["front", "side"] as ScanStep[]).map((s, i) => (
+                  <View
+                    key={s}
+                    style={[styles.stepPill, { backgroundColor: s === scanStep ? "#fff" : scanStep === "side" && s === "front" ? "#22C55E" : "rgba(255,255,255,0.25)" }]}
                   >
-                    {scanStep === "side" && s === "front" ? "✓" : `${i + 1}`}
+                    <Text style={[styles.stepPillText, { color: s === scanStep ? "#000" : "#fff" }]}>
+                      {scanStep === "side" && s === "front" ? "✓" : `${i + 1}`}
+                    </Text>
+                  </View>
+                ))}
+              </View>
+            </View>
+
+            <View style={styles.guideArea} pointerEvents="none">
+              <FaceGuide cornerColor={cornerColor} scanLineColor={cornerColor} />
+              <PulseRing color={faceInFrame === true ? "#22C55E" : colors.primary} />
+            </View>
+
+            <View style={styles.stepLabelRow} pointerEvents="none">
+              <Feather name={scanStep === "front" ? "user" : "rotate-ccw"} size={15} color="#fff" />
+              <Text style={styles.stepLabelTxt}>
+                {scanStep === "front" ? "Step 1 of 2 — Face camera directly" : "Step 2 of 2 — Turn to your side profile"}
+              </Text>
+            </View>
+
+            <View style={[styles.bottomArea, { paddingBottom: botPad + 20 }]}>
+              {analyzing ? (
+                <View style={styles.analyzeContainer} pointerEvents="none">
+                  <Text style={styles.analyzeLabel}>Analyzing...</Text>
+                  <View style={styles.progressTrack}>
+                    <Animated.View style={[styles.progressFill, { backgroundColor: colors.primary }, progressStyle]} />
+                  </View>
+                  <Text style={styles.analyzeSteps}>Symmetry · Jawline · Skin · Eyes · Hair</Text>
+                </View>
+              ) : (
+                <View style={styles.captureRow}>
+                  <Animated.View style={btnStyle}>
+                    <Pressable
+                      style={[styles.captureOuter, { borderColor: captureReady ? "#22C55E" : colors.primary + "88", opacity: faceInFrame === null ? 0.5 : 1 }]}
+                      onPress={startCameraCountdown}
+                      disabled={faceInFrame === null}
+                    >
+                      <View style={[styles.captureInner, { backgroundColor: captureReady ? "#22C55E" : colors.primary + "88" }]} />
+                    </Pressable>
+                  </Animated.View>
+                  <Text style={[styles.captureHint, { color: captureReady ? "#22C55E" : "rgba(255,255,255,0.55)" }]}>
+                    {faceInFrame === null
+                      ? "Searching for face..."
+                      : captureReady
+                      ? scanStep === "front" ? "Ready — tap to capture front" : "Ready — tap to capture side"
+                      : "Position face in frame"}
                   </Text>
                 </View>
-              ))}
+              )}
             </View>
           </View>
-
-          <View style={styles.guideArea} pointerEvents="none">
-            <FaceGuide cornerColor={cornerColor} scanLineColor={cornerColor} />
-            <PulseRing color={faceInFrame === true ? "#22C55E" : colors.primary} />
-          </View>
-
-          <View style={styles.stepLabelRow} pointerEvents="none">
-            <Feather
-              name={scanStep === "front" ? "user" : "rotate-ccw"}
-              size={15}
-              color="#fff"
-            />
-            <Text style={styles.stepLabelTxt}>
-              {scanStep === "front"
-                ? "Step 1 of 2 — Face camera directly"
-                : "Step 2 of 2 — Turn to your side profile"}
-            </Text>
-          </View>
-
-          <View style={[styles.bottomArea, { paddingBottom: botPad + 20 }]}>
-            {analyzing ? (
-              <View style={styles.analyzeContainer} pointerEvents="none">
-                <Text style={styles.analyzeLabel}>Analyzing...</Text>
-                <View style={styles.progressTrack}>
-                  <Animated.View style={[styles.progressFill, { backgroundColor: colors.primary }, progressStyle]} />
-                </View>
-                <Text style={styles.analyzeSteps}>Symmetry · Jawline · Skin · Eyes · Hair</Text>
-              </View>
-            ) : (
-              <View style={styles.captureRow}>
-                <Animated.View style={btnStyle}>
-                  <Pressable
-                    style={[
-                      styles.captureOuter,
-                      {
-                        borderColor: captureReady ? "#22C55E" : colors.primary + "88",
-                        opacity: faceInFrame === null ? 0.5 : 1,
-                      },
-                    ]}
-                    onPress={handleCapture}
-                    disabled={capturing || faceInFrame === null}
-                  >
-                    <View
-                      style={[
-                        styles.captureInner,
-                        { backgroundColor: captureReady ? "#22C55E" : colors.primary + "88" },
-                      ]}
-                    />
-                  </Pressable>
-                </Animated.View>
-                <Text style={[styles.captureHint, { color: captureReady ? "#22C55E" : "rgba(255,255,255,0.55)" }]}>
-                  {faceInFrame === null
-                    ? "Searching for face..."
-                    : captureReady
-                    ? scanStep === "front"
-                      ? "Ready — tap to capture front"
-                      : "Ready — tap to capture side"
-                    : "Position face in frame"}
-                </Text>
-              </View>
-            )}
-          </View>
-        </View>
+        )}
       </View>
       <PaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
     </>
