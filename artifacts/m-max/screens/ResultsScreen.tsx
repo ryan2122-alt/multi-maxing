@@ -118,6 +118,77 @@ export function ResultsScreen() {
         <XPBar xp={state.xp} level={state.level} />
       </View>
 
+      {!state.isFullPotential ? (
+        <Pressable
+          style={({ pressed }) => [styles.fpCard, { opacity: pressed ? 0.92 : 1 }]}
+          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setShowFPPaywall(true); }}
+        >
+          <View style={styles.fpBadgeRow}>
+            <View style={styles.fpBadge}>
+              <Text style={styles.fpBadgeText}>⚡ FULL POTENTIAL</Text>
+            </View>
+            <Text style={styles.fpPrice}>$5.99</Text>
+          </View>
+
+          <Text style={styles.fpHeadline}>How high can you go?</Text>
+          <Text style={styles.fpSub}>Unlock your true ceiling score based on your bone structure & habits</Text>
+
+          <View style={styles.fpScoreCompare}>
+            <View style={styles.fpScoreBox}>
+              <Text style={styles.fpScoreLabel}>Your Score</Text>
+              <Text style={styles.fpScoreVal}>{scan.overall.toFixed(1)}</Text>
+              <Text style={styles.fpScoreDenom}>/10</Text>
+            </View>
+            <View style={styles.fpArrowCol}>
+              <View style={styles.fpArrowLine} />
+              <Feather name="chevrons-right" size={22} color="#F59E0B" />
+              <View style={styles.fpArrowLine} />
+            </View>
+            <View style={styles.fpScoreBox}>
+              <Text style={[styles.fpScoreLabel, { color: "#F59E0B" }]}>Potential</Text>
+              <View style={styles.fpBlurredScore}>
+                <Text style={[styles.fpScoreVal, { color: "#F59E0B" }]}>
+                  {Math.min(9.8, parseFloat((scan.overall + 1.5).toFixed(1)))}
+                </Text>
+                <View style={styles.fpLockOverlay}>
+                  <Feather name="lock" size={16} color="#F59E0B" />
+                </View>
+              </View>
+              <Text style={[styles.fpScoreDenom, { color: "#F59E0B88" }]}>/10</Text>
+            </View>
+          </View>
+
+          <View style={styles.fpFeatureRow}>
+            {["Ceiling score", "Category maxes", "90-day plan"].map((f) => (
+              <View key={f} style={styles.fpFeaturePill}>
+                <Feather name="check" size={11} color="#F59E0B" />
+                <Text style={styles.fpFeatureText}>{f}</Text>
+              </View>
+            ))}
+          </View>
+
+          <View style={styles.fpCtaBtn}>
+            <Feather name="unlock" size={16} color="#0D0B18" />
+            <Text style={styles.fpCtaBtnText}>Reveal My Potential</Text>
+          </View>
+        </Pressable>
+      ) : (
+        <View style={styles.fpUnlockedCard}>
+          <View style={styles.fpUnlockedTop}>
+            <Text style={styles.fpUnlockedEmoji}>🌟</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.fpUnlockedTitle}>Full Potential Unlocked</Text>
+              <Text style={styles.fpUnlockedSub}>Achievable with 90 days of consistent habits</Text>
+            </View>
+          </View>
+          <View style={styles.fpUnlockedScoreRow}>
+            <Text style={styles.fpUnlockedScore}>{Math.min(9.8, parseFloat((scan.overall + 1.5).toFixed(1)))}</Text>
+            <Text style={styles.fpUnlockedDenom}>/10</Text>
+          </View>
+          <Text style={styles.fpUnlockedNote}>Your true ceiling based on facial structure & lifestyle</Text>
+        </View>
+      )}
+
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Category Breakdown</Text>
         {(Object.keys(CATEGORY_META) as Array<keyof typeof CATEGORY_META>).map((key, i) => {
@@ -150,62 +221,6 @@ export function ResultsScreen() {
           </View>
         ))}
       </View>
-
-      {!state.isFullPotential ? (
-        <Pressable
-          style={({ pressed }) => [
-            styles.fpCard,
-            { backgroundColor: "#1A1410", borderColor: "#F59E0B55", opacity: pressed ? 0.88 : 1 },
-          ]}
-          onPress={() => {
-            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-            setShowFPPaywall(true);
-          }}
-        >
-          <View style={styles.fpTop}>
-            <View style={styles.fpOrbSmall}>
-              <Text style={styles.fpOrbEmoji}>🔒</Text>
-            </View>
-            <View style={styles.fpTextBlock}>
-              <Text style={[styles.fpTitle, { color: "#F59E0B" }]}>Unlock Your Full Potential</Text>
-              <Text style={[styles.fpSub, { color: "#999" }]}>See your true potential score & deep analysis</Text>
-            </View>
-            <Text style={[styles.fpPrice, { color: "#F59E0B" }]}>$5.99</Text>
-          </View>
-          <View style={styles.fpPotentialRow}>
-            <View style={styles.fpScoreBox}>
-              <Text style={[styles.fpScoreLabel, { color: "#666" }]}>Current</Text>
-              <Text style={[styles.fpScoreVal, { color: "#fff" }]}>{scan.overall.toFixed(1)}</Text>
-            </View>
-            <Feather name="arrow-right" size={18} color="#F59E0B" />
-            <View style={styles.fpScoreBox}>
-              <Text style={[styles.fpScoreLabel, { color: "#F59E0B" }]}>Potential</Text>
-              <Text style={[styles.fpPotentialVal, { color: "#F59E0B" }]}>
-                {Math.min(9.8, parseFloat((scan.overall + 1.5).toFixed(1)))}+
-              </Text>
-            </View>
-            <View style={[styles.fpCta, { backgroundColor: "#F59E0B" }]}>
-              <Text style={styles.fpCtaText}>Unlock</Text>
-            </View>
-          </View>
-        </Pressable>
-      ) : (
-        <View style={[styles.fpUnlockedCard, { backgroundColor: "#1A1410", borderColor: "#F59E0B55" }]}>
-          <Text style={[styles.fpUnlockedTitle, { color: "#F59E0B" }]}>🌟 Full Potential Unlocked</Text>
-          <Text style={[styles.fpUnlockedSub, { color: "#999" }]}>
-            Your potential score based on your facial structure and with consistent habits applied:
-          </Text>
-          <View style={styles.fpUnlockedScoreRow}>
-            <Text style={[styles.fpUnlockedScore, { color: "#F59E0B" }]}>
-              {Math.min(9.8, parseFloat((scan.overall + 1.5).toFixed(1)))}
-            </Text>
-            <Text style={[styles.fpUnlockedDenom, { color: "#555" }]}> / 10</Text>
-          </View>
-          <Text style={[styles.fpUnlockedNote, { color: "#777" }]}>
-            Achievable with 90 days of consistent habit tracking and the tips above.
-          </Text>
-        </View>
-      )}
 
       <View style={styles.section}>
         <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Elite Benchmark</Text>
@@ -284,28 +299,36 @@ const styles = StyleSheet.create({
   tipText: { flex: 1, fontSize: 14, fontWeight: "500", lineHeight: 21 },
   disclaimer: { flexDirection: "row", alignItems: "flex-start", gap: 10, borderRadius: 12, borderWidth: 1, padding: 14 },
   disclaimerText: { flex: 1, fontSize: 12, lineHeight: 17 },
-  fpCard: { borderRadius: 20, borderWidth: 1.5, padding: 18, gap: 16 },
-  fpTop: { flexDirection: "row", alignItems: "center", gap: 12 },
-  fpOrbSmall: { width: 42, height: 42, borderRadius: 21, backgroundColor: "#F59E0B22", alignItems: "center", justifyContent: "center" },
-  fpOrbEmoji: { fontSize: 20 },
-  fpTextBlock: { flex: 1 },
-  fpTitle: { fontSize: 15, fontWeight: "800" },
-  fpSub: { fontSize: 12, marginTop: 2 },
-  fpPrice: { fontSize: 16, fontWeight: "900" },
-  fpPotentialRow: { flexDirection: "row", alignItems: "center", gap: 12 },
-  fpScoreBox: { flex: 1, alignItems: "center", gap: 3 },
-  fpScoreLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 0.5 },
-  fpScoreVal: { fontSize: 26, fontWeight: "900" },
-  fpPotentialVal: { fontSize: 26, fontWeight: "900" },
-  fpCta: { paddingHorizontal: 18, paddingVertical: 10, borderRadius: 20 },
-  fpCtaText: { color: "#0D0B18", fontSize: 14, fontWeight: "800" },
-  fpUnlockedCard: { borderRadius: 20, borderWidth: 1.5, padding: 20, gap: 10, alignItems: "center" },
-  fpUnlockedTitle: { fontSize: 17, fontWeight: "800" },
-  fpUnlockedSub: { fontSize: 13, textAlign: "center", lineHeight: 19 },
-  fpUnlockedScoreRow: { flexDirection: "row", alignItems: "baseline" },
-  fpUnlockedScore: { fontSize: 52, fontWeight: "900" },
-  fpUnlockedDenom: { fontSize: 20, fontWeight: "700" },
-  fpUnlockedNote: { fontSize: 12, textAlign: "center", lineHeight: 17 },
+  fpCard: { borderRadius: 20, borderWidth: 1.5, borderColor: "#F59E0B44", backgroundColor: "#120E07", padding: 20, gap: 14 },
+  fpBadgeRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  fpBadge: { backgroundColor: "#F59E0B22", borderWidth: 1, borderColor: "#F59E0B55", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
+  fpBadgeText: { color: "#F59E0B", fontSize: 10, fontWeight: "800", letterSpacing: 1 },
+  fpPrice: { color: "#F59E0B", fontSize: 15, fontWeight: "900" },
+  fpHeadline: { color: "#fff", fontSize: 22, fontWeight: "900", letterSpacing: -0.5 },
+  fpSub: { color: "#888", fontSize: 13, lineHeight: 19 },
+  fpScoreCompare: { flexDirection: "row", alignItems: "center", gap: 0, backgroundColor: "#1C1610", borderRadius: 14, padding: 16 },
+  fpScoreBox: { flex: 1, alignItems: "center", gap: 2 },
+  fpScoreLabel: { color: "#666", fontSize: 11, fontWeight: "700", letterSpacing: 0.5, textTransform: "uppercase" },
+  fpScoreVal: { color: "#fff", fontSize: 40, fontWeight: "900", lineHeight: 46 },
+  fpScoreDenom: { color: "#444", fontSize: 14, fontWeight: "700" },
+  fpArrowCol: { alignItems: "center", gap: 4, paddingHorizontal: 8 },
+  fpArrowLine: { flex: 1, width: 1, backgroundColor: "#F59E0B33" },
+  fpBlurredScore: { position: "relative", alignItems: "center", justifyContent: "center" },
+  fpLockOverlay: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, alignItems: "center", justifyContent: "center", backgroundColor: "#120E07CC", borderRadius: 6 },
+  fpFeatureRow: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
+  fpFeaturePill: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#F59E0B14", borderWidth: 1, borderColor: "#F59E0B33", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
+  fpFeatureText: { color: "#F59E0B", fontSize: 11, fontWeight: "700" },
+  fpCtaBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "#F59E0B", borderRadius: 14, paddingVertical: 14 },
+  fpCtaBtnText: { color: "#0D0B18", fontSize: 15, fontWeight: "900" },
+  fpUnlockedCard: { borderRadius: 20, borderWidth: 1.5, borderColor: "#F59E0B55", backgroundColor: "#120E07", padding: 20, gap: 10 },
+  fpUnlockedTop: { flexDirection: "row", alignItems: "center", gap: 12 },
+  fpUnlockedEmoji: { fontSize: 28 },
+  fpUnlockedTitle: { color: "#F59E0B", fontSize: 16, fontWeight: "800" },
+  fpUnlockedSub: { color: "#777", fontSize: 12, marginTop: 2 },
+  fpUnlockedScoreRow: { flexDirection: "row", alignItems: "baseline", gap: 4 },
+  fpUnlockedScore: { color: "#F59E0B", fontSize: 56, fontWeight: "900" },
+  fpUnlockedDenom: { color: "#555", fontSize: 22, fontWeight: "700" },
+  fpUnlockedNote: { color: "#666", fontSize: 12, lineHeight: 17 },
   chadCard: { width: 150, borderRadius: 16, borderWidth: 1, overflow: "hidden" },
   chadImg: { width: 150, height: 190, resizeMode: "cover" },
   chadInfo: { padding: 10, gap: 2 },
