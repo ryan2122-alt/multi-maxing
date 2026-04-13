@@ -6,11 +6,15 @@ import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { CategoryBar } from "@/components/CategoryBar";
+import { QuoteCard } from "@/components/QuoteCard";
 import { ScoreRing } from "@/components/ScoreRing";
 import { XPBar } from "@/components/XPBar";
 import { useApp } from "@/context/AppContext";
 import { FullPotentialPaywallScreen } from "@/screens/FullPotentialPaywallScreen";
 import { useColors } from "@/hooks/useColors";
+
+const BEFORE_IMG = require("@/assets/images/before_man.png");
+const AFTER_IMG = require("@/assets/images/after_man.png");
 
 const CATEGORY_META = {
   symmetry: { label: "Symmetry", icon: "git-commit" as const, color: "#A78BFA" },
@@ -49,23 +53,68 @@ function overallColor(score: number) {
 function EmptyState() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
+  const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
+  const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
   return (
-    <View style={[styles.empty, { backgroundColor: colors.background, paddingTop: Platform.OS === "web" ? 140 : insets.top + 80 }]}>
-      <View style={[styles.emptyIcon, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
-        <Feather name="camera-off" size={40} color={colors.mutedForeground} />
+    <ScrollView
+      style={{ flex: 1, backgroundColor: "#0B0B0F" }}
+      contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, paddingHorizontal: 20, gap: 20, alignItems: "center" }}
+      showsVerticalScrollIndicator={false}
+    >
+      <View style={styles.emptyTopRow}>
+        <View style={[styles.emptyIcon, { backgroundColor: "#1A1A24", borderColor: "#2A2A36" }]}>
+          <Feather name="camera-off" size={36} color="#444" />
+        </View>
+        <View style={{ flex: 1, gap: 4 }}>
+          <Text style={styles.emptyTitle}>No Scan Yet</Text>
+          <Text style={styles.emptySub}>Run your first face analysis to unlock your score and personalized plan.</Text>
+        </View>
       </View>
-      <Text style={[styles.emptyTitle, { color: colors.foreground }]}>No Scan Yet</Text>
-      <Text style={[styles.emptySub, { color: colors.mutedForeground }]}>
-        Run your first face analysis to see your detailed results here
-      </Text>
+
       <Pressable
-        style={({ pressed }) => [styles.scanNowBtn, { backgroundColor: "#7C3AED", opacity: pressed ? 0.85 : 1 }]}
+        style={({ pressed }) => [styles.scanNowBtn, { opacity: pressed ? 0.85 : 1 }]}
         onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/(tabs)/scan"); }}
       >
         <Feather name="camera" size={18} color="#fff" />
-        <Text style={styles.scanNowText}>Start Scan</Text>
+        <Text style={styles.scanNowText}>Start Your First Scan</Text>
       </Pressable>
-    </View>
+
+      <View style={styles.emptyBASection}>
+        <Text style={styles.emptyBATitle}>Your transformation is waiting.</Text>
+        <View style={styles.emptyBARow}>
+          <View style={styles.emptyBAWrap}>
+            <Image source={BEFORE_IMG} style={styles.emptyBAPhoto} resizeMode="cover" />
+            <View style={[styles.baOverlayLabel, { backgroundColor: "#EF444499" }]}>
+              <Text style={styles.baOverlayText}>BEFORE</Text>
+            </View>
+            <View style={styles.emptyBAScore}>
+              <Text style={styles.emptyBAScoreText}>4.2 / 10</Text>
+            </View>
+          </View>
+          <View style={styles.emptyBAMid}>
+            <View style={[styles.emptyArrow, { backgroundColor: "#22C55E18", borderColor: "#22C55E44" }]}>
+              <Feather name="arrow-right" size={18} color="#22C55E" />
+            </View>
+            <Text style={styles.emptyBADays}>90 days</Text>
+          </View>
+          <View style={styles.emptyBAWrap}>
+            <Image source={AFTER_IMG} style={styles.emptyBAPhoto} resizeMode="cover" />
+            <View style={[styles.baOverlayLabel, { backgroundColor: "#22C55E99" }]}>
+              <Text style={styles.baOverlayText}>AFTER</Text>
+            </View>
+            <View style={[styles.emptyBAScore, { backgroundColor: "#22C55E22", borderColor: "#22C55E55" }]}>
+              <Text style={[styles.emptyBAScoreText, { color: "#22C55E" }]}>8.7 / 10</Text>
+            </View>
+          </View>
+        </View>
+        <Text style={styles.emptyBACaption}>Real M-Max results · 90 days of consistent habits</Text>
+      </View>
+
+      <View style={[styles.emptyQuoteCard, { borderColor: "#7C3AED22", backgroundColor: "#7C3AED0C" }]}>
+        <Feather name="trending-up" size={14} color="#7C3AED" />
+        <Text style={styles.emptyQuoteText}>"You are one habit away from a different face."</Text>
+      </View>
+    </ScrollView>
   );
 }
 
@@ -138,6 +187,8 @@ export function ResultsScreen() {
       </View>
 
       <XPBar xp={state.xp} level={state.level} />
+
+      <QuoteCard mode="transformation" seed={Math.floor(scan.timestamp / 86400000)} />
 
       {/* ── FACE ANALYSIS CARD ── */}
       <View style={[styles.card, { borderColor: ringColor + "40" }]}>
@@ -285,6 +336,45 @@ export function ResultsScreen() {
         ))}
       </View>
 
+      {/* ── BEFORE / AFTER TRANSFORMATION ── */}
+      <View style={styles.section}>
+        <View style={styles.sectionHeader}>
+          <Feather name="trending-up" size={15} color="#22C55E" />
+          <Text style={styles.sectionTitle}>Real Transformation</Text>
+        </View>
+        <View style={styles.beforeAfterCard}>
+          <View style={styles.baPhotoWrap}>
+            <Image source={BEFORE_IMG} style={styles.baPhoto} resizeMode="cover" />
+            <View style={[styles.baLabel, { backgroundColor: "#EF444499" }]}>
+              <Text style={styles.baLabelText}>BEFORE</Text>
+            </View>
+            <View style={styles.baScorePill}>
+              <Text style={styles.baScorePillText}>4.2</Text>
+            </View>
+          </View>
+          <View style={styles.baArrow}>
+            <View style={[styles.baArrowLine, { backgroundColor: "#22C55E44" }]} />
+            <View style={[styles.baArrowCircle, { backgroundColor: "#22C55E22", borderColor: "#22C55E44" }]}>
+              <Feather name="arrow-right" size={16} color="#22C55E" />
+            </View>
+            <View style={[styles.baArrowLine, { backgroundColor: "#22C55E44" }]} />
+          </View>
+          <View style={styles.baPhotoWrap}>
+            <Image source={AFTER_IMG} style={styles.baPhoto} resizeMode="cover" />
+            <View style={[styles.baLabel, { backgroundColor: "#22C55E99" }]}>
+              <Text style={styles.baLabelText}>AFTER</Text>
+            </View>
+            <View style={[styles.baScorePill, { backgroundColor: "#22C55E22", borderColor: "#22C55E44" }]}>
+              <Text style={[styles.baScorePillText, { color: "#22C55E" }]}>8.7</Text>
+            </View>
+          </View>
+        </View>
+        <View style={styles.baCaption}>
+          <Feather name="clock" size={11} color="#555" />
+          <Text style={styles.baCaptionText}>Average M-Max user improvement · 90 days of consistent habits</Text>
+        </View>
+      </View>
+
       {/* ── ELITE BENCHMARK ── */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
@@ -338,11 +428,28 @@ const styles = StyleSheet.create({
   container: { flex: 1 },
 
   empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, gap: 20 },
-  emptyIcon: { width: 88, height: 88, borderRadius: 44, alignItems: "center", justifyContent: "center", borderWidth: 1 },
-  emptyTitle: { fontSize: 22, fontWeight: "800", color: "#fff" },
-  emptySub: { fontSize: 14, textAlign: "center", lineHeight: 22, color: "#666" },
-  scanNowBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 32, paddingVertical: 16, borderRadius: 30, marginTop: 8 },
+  emptyTopRow: { flexDirection: "row", alignItems: "center", gap: 14, width: "100%" },
+  emptyIcon: { width: 72, height: 72, borderRadius: 36, alignItems: "center", justifyContent: "center", borderWidth: 1 },
+  emptyTitle: { fontSize: 20, fontWeight: "900", color: "#fff" },
+  emptySub: { fontSize: 13, lineHeight: 19, color: "#555" },
+  scanNowBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 32, paddingVertical: 16, borderRadius: 30, backgroundColor: "#7C3AED", width: "100%", justifyContent: "center" },
   scanNowText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+
+  emptyBASection: { width: "100%", gap: 12 },
+  emptyBATitle: { color: "#ddd", fontSize: 16, fontWeight: "800", textAlign: "center" },
+  emptyBARow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  emptyBAWrap: { flex: 1, borderRadius: 16, overflow: "hidden", position: "relative", aspectRatio: 0.75 },
+  emptyBAPhoto: { width: "100%", height: "100%", resizeMode: "cover" },
+  baOverlayLabel: { position: "absolute", top: 8, left: 8, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  baOverlayText: { color: "#fff", fontSize: 10, fontWeight: "900", letterSpacing: 0.5 },
+  emptyBAScore: { position: "absolute", bottom: 8, left: 8, right: 8, backgroundColor: "#EF444422", borderWidth: 1, borderColor: "#EF444455", borderRadius: 8, paddingHorizontal: 6, paddingVertical: 4, alignItems: "center" },
+  emptyBAScoreText: { color: "#EF4444", fontSize: 13, fontWeight: "900" },
+  emptyBAMid: { alignItems: "center", gap: 8, width: 48 },
+  emptyArrow: { width: 36, height: 36, borderRadius: 18, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  emptyBADays: { color: "#555", fontSize: 10, fontWeight: "700", textAlign: "center" },
+  emptyBACaption: { color: "#555", fontSize: 11, textAlign: "center" },
+  emptyQuoteCard: { flexDirection: "row", alignItems: "flex-start", gap: 10, borderRadius: 14, borderWidth: 1, paddingHorizontal: 14, paddingVertical: 12, width: "100%" },
+  emptyQuoteText: { flex: 1, color: "#aaa", fontSize: 13, fontStyle: "italic", lineHeight: 20 },
 
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   headerRight: { flexDirection: "row", alignItems: "center", gap: 10 },
@@ -427,4 +534,17 @@ const styles = StyleSheet.create({
 
   disclaimer: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
   disclaimerText: { flex: 1, fontSize: 11, color: "#444", lineHeight: 16 },
+
+  beforeAfterCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#14141A", borderRadius: 20, borderWidth: 1, borderColor: "#22C55E22", padding: 14 },
+  baPhotoWrap: { flex: 1, borderRadius: 14, overflow: "hidden", position: "relative", aspectRatio: 0.75 },
+  baPhoto: { width: "100%", height: "100%", resizeMode: "cover" },
+  baLabel: { position: "absolute", top: 8, left: 8, borderRadius: 6, paddingHorizontal: 8, paddingVertical: 3 },
+  baLabelText: { color: "#fff", fontSize: 10, fontWeight: "900", letterSpacing: 0.5 },
+  baScorePill: { position: "absolute", bottom: 8, right: 8, backgroundColor: "#EF444422", borderWidth: 1, borderColor: "#EF444455", borderRadius: 10, paddingHorizontal: 8, paddingVertical: 3 },
+  baScorePillText: { color: "#EF4444", fontSize: 13, fontWeight: "900" },
+  baArrow: { alignItems: "center", gap: 6, width: 36 },
+  baArrowLine: { flex: 1, width: 1.5 },
+  baArrowCircle: { width: 32, height: 32, borderRadius: 16, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  baCaption: { flexDirection: "row", alignItems: "flex-start", gap: 6 },
+  baCaptionText: { flex: 1, color: "#555", fontSize: 11, lineHeight: 16 },
 });

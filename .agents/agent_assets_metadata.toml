@@ -90,3 +90,15 @@ id = "poRjyVSCIYcRcRnDV_3id"
 uri = "file://artifacts/m-max/assets/images/inspo_4.png"
 type = "image"
 title = "attractive athletic male 4"
+
+[[generated]]
+id = "HgxdENNcmlQ4pweT891id"
+uri = "file://artifacts/m-max/assets/images/before_man.png"
+type = "image"
+title = "before transformation unattractive man"
+
+[[generated]]
+id = "1H6WH-GpNhyy2xmTWOuQj"
+uri = "file://artifacts/m-max/assets/images/after_man.png"
+type = "image"
+title = "after transformation attractive man"

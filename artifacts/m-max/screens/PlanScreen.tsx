@@ -1,7 +1,7 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useRef, useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Image, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import Animated, {
   Easing,
   useAnimatedStyle,
@@ -15,8 +15,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/context/AppContext";
 import { CoachPaywallScreen } from "@/screens/CoachPaywallScreen";
 import { PaySheet } from "@/components/PaySheet";
+import { QuoteCard } from "@/components/QuoteCard";
 import { SlideToUnlock } from "@/components/SlideToUnlock";
 import { useColors } from "@/hooks/useColors";
+
+const BEFORE_IMG = require("@/assets/images/before_man.png");
+const AFTER_IMG = require("@/assets/images/after_man.png");
 
 const HABIT_META: Record<string, { icon: keyof typeof Feather.glyphMap; color: string; category: string; why: string; time: string }> = {
   skin: { icon: "droplet", color: "#60A5FA", category: "Skin", why: "Increases skin clarity and facial sharpness", time: "5 min" },
@@ -448,6 +452,8 @@ export function PlanScreen() {
           </View>
         )}
 
+        <QuoteCard mode="discipline" seed={dayIndex} />
+
         {/* ── TODAY'S FOCUS ── */}
         <View style={[styles.todayCard, { borderColor: todayTip.color + "40" }]}>
           <View style={[styles.todayIcon, { backgroundColor: todayTip.color + "20" }]}>
@@ -549,6 +555,36 @@ export function PlanScreen() {
               );
             })}
           </View>
+        </View>
+
+        {/* ── BEFORE / AFTER ── */}
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Feather name="trending-up" size={15} color="#22C55E" />
+            <Text style={styles.sectionTitle}>This Is What's Possible</Text>
+          </View>
+          <View style={styles.baCard}>
+            <View style={styles.baPhotoWrap}>
+              <Image source={BEFORE_IMG} style={styles.baPhoto} resizeMode="cover" />
+              <View style={[styles.baLabel, { backgroundColor: "#EF444499" }]}>
+                <Text style={styles.baLabelText}>BEFORE</Text>
+              </View>
+            </View>
+            <View style={styles.baMiddle}>
+              <View style={[styles.baArrowCircle, { backgroundColor: "#22C55E18", borderColor: "#22C55E44" }]}>
+                <Feather name="arrow-right" size={14} color="#22C55E" />
+              </View>
+              <Text style={styles.baDays}>90</Text>
+              <Text style={styles.baDaysLabel}>days</Text>
+            </View>
+            <View style={styles.baPhotoWrap}>
+              <Image source={AFTER_IMG} style={styles.baPhoto} resizeMode="cover" />
+              <View style={[styles.baLabel, { backgroundColor: "#22C55E99" }]}>
+                <Text style={styles.baLabelText}>AFTER</Text>
+              </View>
+            </View>
+          </View>
+          <QuoteCard mode="progress" seed={dayIndex + 3} />
         </View>
 
         {/* ── KNOW YOUR FACE ── */}
@@ -696,4 +732,14 @@ const styles = StyleSheet.create({
   lockedPreviewTitle: { color: "#888", fontSize: 14, fontWeight: "700" },
   lockedPreviewSub: { color: "#444", fontSize: 11, marginTop: 1 },
   lockedFine: { fontSize: 12, color: "#444", textAlign: "center" },
+
+  baCard: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#14141A", borderRadius: 18, borderWidth: 1, borderColor: "#22C55E22", padding: 12 },
+  baPhotoWrap: { flex: 1, borderRadius: 12, overflow: "hidden", position: "relative", aspectRatio: 0.78 },
+  baPhoto: { width: "100%", height: "100%", resizeMode: "cover" },
+  baLabel: { position: "absolute", top: 6, left: 6, borderRadius: 5, paddingHorizontal: 6, paddingVertical: 2 },
+  baLabelText: { color: "#fff", fontSize: 9, fontWeight: "900", letterSpacing: 0.5 },
+  baMiddle: { alignItems: "center", gap: 4, width: 44 },
+  baArrowCircle: { width: 28, height: 28, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
+  baDays: { color: "#22C55E", fontSize: 20, fontWeight: "900" },
+  baDaysLabel: { color: "#555", fontSize: 10, fontWeight: "700" },
 });

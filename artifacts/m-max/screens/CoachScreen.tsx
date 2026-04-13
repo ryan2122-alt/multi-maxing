@@ -25,6 +25,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/context/AppContext";
 import { CoachPaywallScreen } from "@/screens/CoachPaywallScreen";
 import { PaySheet } from "@/components/PaySheet";
+import { QuoteCard } from "@/components/QuoteCard";
 import { SlideToUnlock } from "@/components/SlideToUnlock";
 import { useColors } from "@/hooks/useColors";
 
@@ -420,10 +421,13 @@ export function CoachScreen() {
         )}
 
         {!selected && (
-          <View style={styles.emptyState}>
-            <Text style={styles.emptyEmoji}>👆</Text>
-            <Text style={styles.emptyText}>Tap a goal above to get your personalized action plan</Text>
-          </View>
+          <>
+            <View style={styles.emptyState}>
+              <Text style={styles.emptyEmoji}>👆</Text>
+              <Text style={styles.emptyText}>Tap a goal above to get your personalized action plan</Text>
+            </View>
+            <QuoteCard mode="coach" seed={new Date().getDay()} />
+          </>
         )}
 
         {/* ── ASK COACH ── */}
