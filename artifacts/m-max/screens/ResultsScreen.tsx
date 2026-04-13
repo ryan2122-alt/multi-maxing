@@ -20,11 +20,30 @@ const CATEGORY_META = {
   hair: { label: "Hair", icon: "wind" as const, color: "#F59E0B" },
 };
 
-function overallColor(score: number, colors: ReturnType<typeof useColors>) {
-  if (score >= 8) return colors.success;
-  if (score >= 6.5) return colors.primary;
-  if (score >= 5) return "#F59E0B";
-  return colors.destructive;
+const WEAK_POINT_META: Record<string, { desc: string; fix: string }> = {
+  symmetry: { desc: "Minor facial asymmetry detected", fix: "Fix forward head posture + daily jaw exercises" },
+  jawline: { desc: "Low jaw definition detected", fix: "Mew daily + cut sodium to reduce face puffiness" },
+  skin: { desc: "Uneven texture or dryness detected", fix: "Double cleanse + SPF 30+ every morning" },
+  eyes: { desc: "Dark circles or low eye pop", fix: "8+ hours sleep + cold compress in the AM" },
+  hair: { desc: "Flat hair, lacks shape and volume", fix: "Texture spray + book a modern haircut ASAP" },
+};
+
+function scoreTier(score: number): { label: string; color: string } {
+  if (score >= 9.0) return { label: "Top 1%", color: "#22C55E" };
+  if (score >= 8.0) return { label: "Top 5%", color: "#22C55E" };
+  if (score >= 7.5) return { label: "Top 10%", color: "#A78BFA" };
+  if (score >= 7.0) return { label: "Top 18%", color: "#7C3AED" };
+  if (score >= 6.5) return { label: "Top 30%", color: "#F59E0B" };
+  if (score >= 6.0) return { label: "Top 45%", color: "#F59E0B" };
+  if (score >= 5.0) return { label: "Top 60%", color: "#EF4444" };
+  return { label: "Bottom 40%", color: "#EF4444" };
+}
+
+function overallColor(score: number) {
+  if (score >= 8) return "#22C55E";
+  if (score >= 6.5) return "#7C3AED";
+  if (score >= 5) return "#EAB308";
+  return "#EF4444";
 }
 
 function EmptyState() {
@@ -40,14 +59,11 @@ function EmptyState() {
         Run your first face analysis to see your detailed results here
       </Text>
       <Pressable
-        style={({ pressed }) => [styles.scanNowBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
-        onPress={() => {
-          Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-          router.push("/(tabs)/scan");
-        }}
+        style={({ pressed }) => [styles.scanNowBtn, { backgroundColor: "#7C3AED", opacity: pressed ? 0.85 : 1 }]}
+        onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/(tabs)/scan"); }}
       >
         <Feather name="camera" size={18} color="#fff" />
-        <Text style={styles.scanNowText}>Scan Now</Text>
+        <Text style={styles.scanNowText}>Start Scan</Text>
       </Pressable>
     </View>
   );
@@ -65,7 +81,12 @@ export function ResultsScreen() {
 
   if (!scan) return <EmptyState />;
 
-  const ringColor = overallColor(scan.overall, colors);
+  const ringColor = overallColor(scan.overall);
+  const tier = scoreTier(scan.overall);
+
+  const weakPoints = (Object.keys(CATEGORY_META) as Array<keyof typeof CATEGORY_META>)
+    .filter((k) => scan.categories[k] < 6.5)
+    .map((k) => ({ key: k, label: CATEGORY_META[k].label, score: scan.categories[k], ...WEAK_POINT_META[k] }));
 
   const categoryTipMap: Record<string, string> = {};
   scan.tips.forEach((tip) => {
@@ -79,66 +100,104 @@ export function ResultsScreen() {
 
   return (
     <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, gap: 24, paddingHorizontal: 20 }}
+      style={[styles.container, { backgroundColor: "#0B0B0F" }]}
+      contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, gap: 20, paddingHorizontal: 20 }}
       showsVerticalScrollIndicator={false}
     >
+      {/* ── HEADER ── */}
       <View style={styles.header}>
         <View>
-          <Text style={[styles.title, { color: colors.foreground }]}>Face Analysis</Text>
-          <Text style={[styles.date, { color: colors.mutedForeground }]}>
+          <Text style={styles.title}>Multi-Max Results</Text>
+          <Text style={styles.date}>
             {new Date(scan.timestamp).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
           </Text>
         </View>
-        <Pressable
-          style={({ pressed }) => [styles.rescanBtn, { backgroundColor: colors.secondary, borderColor: colors.border, opacity: pressed ? 0.8 : 1 }]}
-          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/(tabs)/scan"); }}
-        >
-          <Feather name="refresh-cw" size={14} color={colors.primary} />
-          <Text style={[styles.rescanText, { color: colors.primary }]}>Rescan</Text>
-        </Pressable>
+        <View style={styles.headerRight}>
+          <View style={[styles.tierBadge, { backgroundColor: tier.color + "22", borderColor: tier.color + "55" }]}>
+            <Text style={[styles.tierText, { color: tier.color }]}>{tier.label}</Text>
+          </View>
+          <Pressable
+            style={({ pressed }) => [styles.rescanBtn, { opacity: pressed ? 0.7 : 1 }]}
+            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/(tabs)/scan"); }}
+          >
+            <Feather name="refresh-cw" size={14} color="#7C3AED" />
+          </Pressable>
+        </View>
       </View>
 
-      <View style={[styles.overallCard, { backgroundColor: colors.card, borderColor: ringColor + "50" }]}>
-        <View style={styles.overallTop}>
+      {/* ── HERO SCORE RING ── */}
+      <View style={styles.heroSection}>
+        <View style={[styles.heroGlow, { backgroundColor: ringColor + "18" }]} />
+        <ScoreRing score={scan.overall} size={160} color={ringColor} label />
+        <Text style={styles.heroSubLabel}>
+          {scan.overall >= 8 ? "Elite Tier · Exceptional" : scan.overall >= 7 ? "Above Average Potential" : scan.overall >= 6 ? "Room to Grow" : "Major Gains Available"}
+        </Text>
+        <View style={[styles.xpPill, { backgroundColor: "#7C3AED22" }]}>
+          <Text style={styles.xpText}>+{scan.xpEarned} XP earned</Text>
+        </View>
+      </View>
+
+      <XPBar xp={state.xp} level={state.level} />
+
+      {/* ── FACE ANALYSIS CARD ── */}
+      <View style={[styles.card, { borderColor: ringColor + "40" }]}>
+        <Text style={styles.cardTitle}>Face Analysis</Text>
+        <View style={styles.analysisRow}>
           {scan.photoUri ? (
             <Image source={{ uri: scan.photoUri }} style={[styles.photo, { borderColor: ringColor }]} />
           ) : (
-            <View style={[styles.photoPlaceholder, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
-              <Feather name="user" size={32} color={colors.mutedForeground} />
+            <View style={styles.photoPlaceholder}>
+              <Feather name="user" size={30} color="#444" />
             </View>
           )}
-          <View style={styles.overallRight}>
-            <ScoreRing score={scan.overall} size={120} color={ringColor} label />
-            <View style={[styles.xpPill, { backgroundColor: colors.primary + "20" }]}>
-              <Text style={[styles.xpText, { color: colors.primary }]}>+{scan.xpEarned} XP earned</Text>
-            </View>
+          <View style={styles.barsCol}>
+            {(Object.keys(CATEGORY_META) as Array<keyof typeof CATEGORY_META>).map((key, i) => {
+              const meta = CATEGORY_META[key];
+              return (
+                <CategoryBar
+                  key={key}
+                  label={meta.label}
+                  score={scan.categories[key]}
+                  icon={meta.icon}
+                  color={meta.color}
+                  tip={categoryTipMap[key]}
+                  delay={i * 80}
+                  compact
+                />
+              );
+            })}
           </View>
         </View>
-        <XPBar xp={state.xp} level={state.level} />
-
-        <View style={[styles.cardDivider, { backgroundColor: colors.border }]} />
-
-        <View style={styles.cardBreakdownHeader}>
-          <Feather name="bar-chart-2" size={14} color={colors.mutedForeground} />
-          <Text style={[styles.cardBreakdownTitle, { color: colors.mutedForeground }]}>Category Breakdown</Text>
-        </View>
-        {(Object.keys(CATEGORY_META) as Array<keyof typeof CATEGORY_META>).map((key, i) => {
-          const meta = CATEGORY_META[key];
-          return (
-            <CategoryBar
-              key={key}
-              label={meta.label}
-              score={scan.categories[key]}
-              icon={meta.icon}
-              color={meta.color}
-              tip={categoryTipMap[key]}
-              delay={i * 80}
-            />
-          );
-        })}
       </View>
 
+      {/* ── WEAK POINTS ── */}
+      {weakPoints.length > 0 && (
+        <View style={styles.section}>
+          <View style={styles.sectionHeader}>
+            <Feather name="alert-triangle" size={15} color="#EF4444" />
+            <Text style={styles.sectionTitle}>Weak Points</Text>
+          </View>
+          {weakPoints.map((w) => (
+            <View key={w.key} style={styles.weakCard}>
+              <View style={styles.weakTop}>
+                <View style={styles.weakScoreBadge}>
+                  <Text style={styles.weakScoreText}>{w.score.toFixed(1)}</Text>
+                </View>
+                <View style={{ flex: 1 }}>
+                  <Text style={styles.weakTitle}>{w.label}</Text>
+                  <Text style={styles.weakDesc}>{w.desc}</Text>
+                </View>
+              </View>
+              <View style={styles.weakFix}>
+                <Feather name="zap" size={12} color="#F59E0B" />
+                <Text style={styles.weakFixText}>Fix: {w.fix}</Text>
+              </View>
+            </View>
+          ))}
+        </View>
+      )}
+
+      {/* ── FULL POTENTIAL ── */}
       {!state.isFullPotential ? (
         <Pressable
           style={({ pressed }) => [styles.fpCard, { opacity: pressed ? 0.92 : 1 }]}
@@ -150,13 +209,11 @@ export function ResultsScreen() {
             </View>
             <Text style={styles.fpPrice}>$5.99</Text>
           </View>
-
           <Text style={styles.fpHeadline}>How high can you go?</Text>
-          <Text style={styles.fpSub}>Unlock your true ceiling score based on your bone structure & habits</Text>
-
+          <Text style={styles.fpSub}>Unlock your true ceiling score based on bone structure & habits</Text>
           <View style={styles.fpScoreCompare}>
             <View style={styles.fpScoreBox}>
-              <Text style={styles.fpScoreLabel}>Your Score</Text>
+              <Text style={styles.fpScoreLabel}>YOUR SCORE</Text>
               <Text style={styles.fpScoreVal}>{scan.overall.toFixed(1)}</Text>
               <Text style={styles.fpScoreDenom}>/10</Text>
             </View>
@@ -166,7 +223,7 @@ export function ResultsScreen() {
               <View style={styles.fpArrowLine} />
             </View>
             <View style={styles.fpScoreBox}>
-              <Text style={[styles.fpScoreLabel, { color: "#F59E0B" }]}>Potential</Text>
+              <Text style={[styles.fpScoreLabel, { color: "#F59E0B" }]}>POTENTIAL</Text>
               <View style={styles.fpBlurredScore}>
                 <Text style={[styles.fpScoreVal, { color: "#F59E0B" }]}>
                   {Math.min(9.8, parseFloat((scan.overall + 1.5).toFixed(1)))}
@@ -178,7 +235,6 @@ export function ResultsScreen() {
               <Text style={[styles.fpScoreDenom, { color: "#F59E0B88" }]}>/10</Text>
             </View>
           </View>
-
           <View style={styles.fpFeatureRow}>
             {["Ceiling score", "Category maxes", "90-day plan"].map((f) => (
               <View key={f} style={styles.fpFeaturePill}>
@@ -187,7 +243,6 @@ export function ResultsScreen() {
               </View>
             ))}
           </View>
-
           <View style={styles.fpCtaBtn}>
             <Feather name="unlock" size={16} color="#0D0B18" />
             <Text style={styles.fpCtaBtnText}>Reveal My Potential</Text>
@@ -210,26 +265,33 @@ export function ResultsScreen() {
         </View>
       )}
 
-      <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Your Glow-Up Plan</Text>
-        <Text style={[styles.sectionSub, { color: colors.mutedForeground }]}>
-          Personalized based on your scores
-        </Text>
+      {/* ── DAILY GLOW-UP PLAN ── */}
+      <View style={[styles.card, { borderColor: "#7C3AED33" }]}>
+        <View style={styles.sectionHeader}>
+          <Feather name="sun" size={15} color="#7C3AED" />
+          <Text style={styles.cardTitle}>Daily Glow-Up Plan</Text>
+        </View>
+        <Text style={styles.planSub}>Personalized based on your scores</Text>
         {scan.tips.map((tip, i) => (
-          <View key={i} style={[styles.tipCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-            <View style={[styles.tipNum, { backgroundColor: colors.primary }]}>
-              <Text style={[styles.tipNumText, { color: colors.primaryForeground }]}>{i + 1}</Text>
+          <View key={i} style={styles.planItem}>
+            <View style={styles.planCheck}>
+              <Feather name="circle" size={18} color="#7C3AED55" />
             </View>
-            <Text style={[styles.tipText, { color: colors.foreground }]}>{tip}</Text>
+            <View style={{ flex: 1 }}>
+              <Text style={styles.planNum}>Step {i + 1}</Text>
+              <Text style={styles.planText}>{tip}</Text>
+            </View>
           </View>
         ))}
       </View>
 
+      {/* ── ELITE BENCHMARK ── */}
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Elite Benchmark</Text>
-        <Text style={[styles.sectionSub, { color: colors.mutedForeground }]}>
-          AI-generated reference · Top 1% facial structure
-        </Text>
+        <View style={styles.sectionHeader}>
+          <Feather name="award" size={15} color="#7C3AED" />
+          <Text style={styles.sectionTitle}>Elite Benchmark</Text>
+        </View>
+        <Text style={styles.sectionSub}>AI-generated reference · Top 1% facial structure</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingVertical: 4 }}>
           {[
             { src: require("../assets/images/gigachad_1.png"), label: "Symmetry 9.8", sub: "Perfect bone structure" },
@@ -240,26 +302,25 @@ export function ResultsScreen() {
             { src: require("../assets/images/inspo_3.png"), label: "Harmony 9.6", sub: "Elite cheekbones" },
             { src: require("../assets/images/inspo_4.png"), label: "Fitness 9.3", sub: "Peak aesthetics" },
           ].map((item, i) => (
-            <View key={i} style={[styles.chadCard, { backgroundColor: colors.card, borderColor: colors.primary + "44" }]}>
+            <View key={i} style={styles.chadCard}>
               <Image source={item.src} style={styles.chadImg} />
               <View style={styles.chadInfo}>
-                <Text style={[styles.chadLabel, { color: colors.foreground }]}>{item.label}</Text>
-                <Text style={[styles.chadSub, { color: colors.mutedForeground }]}>{item.sub}</Text>
+                <Text style={styles.chadLabel}>{item.label}</Text>
+                <Text style={styles.chadSub}>{item.sub}</Text>
               </View>
             </View>
           ))}
         </ScrollView>
-        <View style={[styles.chadDisclaimer, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
-          <Feather name="zap" size={13} color={colors.primary} />
-          <Text style={[styles.chadDisclaimerText, { color: colors.mutedForeground }]}>
-            These are AI-generated references only. Your looksmax journey is unique.
-          </Text>
+        <View style={styles.benchmarkDisclaimer}>
+          <Feather name="zap" size={12} color="#7C3AED" />
+          <Text style={styles.benchmarkDisclaimerText}>AI-generated references only. Your journey is unique.</Text>
         </View>
       </View>
 
-      <View style={[styles.disclaimer, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
-        <Feather name="info" size={14} color={colors.mutedForeground} />
-        <Text style={[styles.disclaimerText, { color: colors.mutedForeground }]}>
+      {/* ── DISCLAIMER ── */}
+      <View style={styles.disclaimer}>
+        <Feather name="info" size={13} color="#444" />
+        <Text style={styles.disclaimerText}>
           Results are for personal guidance only, not medical advice. Lighting and angles affect accuracy.
         </Text>
       </View>
@@ -275,36 +336,56 @@ export function ResultsScreen() {
 
 const styles = StyleSheet.create({
   container: { flex: 1 },
+
   empty: { flex: 1, alignItems: "center", justifyContent: "center", paddingHorizontal: 32, gap: 20 },
   emptyIcon: { width: 88, height: 88, borderRadius: 44, alignItems: "center", justifyContent: "center", borderWidth: 1 },
-  emptyTitle: { fontSize: 22, fontWeight: "800" },
-  emptySub: { fontSize: 14, textAlign: "center", lineHeight: 22 },
+  emptyTitle: { fontSize: 22, fontWeight: "800", color: "#fff" },
+  emptySub: { fontSize: 14, textAlign: "center", lineHeight: 22, color: "#666" },
   scanNowBtn: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 32, paddingVertical: 16, borderRadius: 30, marginTop: 8 },
   scanNowText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  title: { fontSize: 24, fontWeight: "900", letterSpacing: -0.5 },
-  date: { fontSize: 13, marginTop: 3 },
-  rescanBtn: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 8, borderRadius: 20, borderWidth: 1 },
-  rescanText: { fontSize: 13, fontWeight: "700" },
-  overallCard: { borderRadius: 20, borderWidth: 1.5, padding: 20, gap: 16 },
-  cardDivider: { height: 1, marginHorizontal: -4 },
-  cardBreakdownHeader: { flexDirection: "row", alignItems: "center", gap: 6 },
-  cardBreakdownTitle: { fontSize: 12, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase" },
-  overallTop: { flexDirection: "row", alignItems: "center", gap: 20 },
-  photo: { width: 100, height: 128, borderRadius: 14, borderWidth: 2 },
-  photoPlaceholder: { width: 100, height: 128, borderRadius: 14, borderWidth: 1, alignItems: "center", justifyContent: "center" },
-  overallRight: { flex: 1, alignItems: "center", gap: 12 },
-  xpPill: { paddingHorizontal: 14, paddingVertical: 5, borderRadius: 20 },
-  xpText: { fontSize: 13, fontWeight: "700" },
+  headerRight: { flexDirection: "row", alignItems: "center", gap: 10 },
+  title: { fontSize: 22, fontWeight: "900", letterSpacing: -0.5, color: "#fff" },
+  date: { fontSize: 12, marginTop: 2, color: "#555" },
+  tierBadge: { borderRadius: 20, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4 },
+  tierText: { fontSize: 12, fontWeight: "800" },
+  rescanBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#7C3AED22", alignItems: "center", justifyContent: "center" },
+
+  heroSection: { alignItems: "center", gap: 10, paddingVertical: 8, position: "relative" },
+  heroGlow: { position: "absolute", width: 200, height: 200, borderRadius: 100, top: "50%", left: "50%", marginLeft: -100, marginTop: -100 },
+  heroSubLabel: { fontSize: 14, color: "#888", fontWeight: "600" },
+  xpPill: { borderRadius: 20, paddingHorizontal: 14, paddingVertical: 5 },
+  xpText: { color: "#7C3AED", fontSize: 13, fontWeight: "700" },
+
+  card: { backgroundColor: "#14141A", borderRadius: 20, borderWidth: 1.5, padding: 18, gap: 14 },
+  cardTitle: { fontSize: 17, fontWeight: "800", color: "#fff" },
+
+  analysisRow: { flexDirection: "row", gap: 14 },
+  photo: { width: 90, height: 120, borderRadius: 12, borderWidth: 2 },
+  photoPlaceholder: { width: 90, height: 120, borderRadius: 12, borderWidth: 1, borderColor: "#333", backgroundColor: "#1A1A1A", alignItems: "center", justifyContent: "center" },
+  barsCol: { flex: 1, gap: 4, justifyContent: "center" },
+
   section: { gap: 12 },
-  sectionTitle: { fontSize: 20, fontWeight: "800", letterSpacing: -0.3 },
-  sectionSub: { fontSize: 13, marginTop: -4 },
-  tipCard: { flexDirection: "row", alignItems: "flex-start", gap: 14, borderRadius: 14, borderWidth: 1, padding: 16 },
-  tipNum: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", marginTop: 1 },
-  tipNumText: { fontSize: 13, fontWeight: "800" },
-  tipText: { flex: 1, fontSize: 14, fontWeight: "500", lineHeight: 21 },
-  disclaimer: { flexDirection: "row", alignItems: "flex-start", gap: 10, borderRadius: 12, borderWidth: 1, padding: 14 },
-  disclaimerText: { flex: 1, fontSize: 12, lineHeight: 17 },
+  sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
+  sectionTitle: { fontSize: 17, fontWeight: "800", color: "#fff" },
+  sectionSub: { fontSize: 12, color: "#555", marginTop: -4 },
+
+  weakCard: { backgroundColor: "#14141A", borderRadius: 16, borderWidth: 1, borderColor: "#EF444430", padding: 14, gap: 10 },
+  weakTop: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
+  weakScoreBadge: { backgroundColor: "#EF444420", borderWidth: 1, borderColor: "#EF444440", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
+  weakScoreText: { color: "#EF4444", fontSize: 15, fontWeight: "900" },
+  weakTitle: { color: "#EF4444", fontSize: 14, fontWeight: "800" },
+  weakDesc: { color: "#888", fontSize: 12, marginTop: 2 },
+  weakFix: { flexDirection: "row", alignItems: "flex-start", gap: 6, backgroundColor: "#F59E0B10", borderRadius: 10, padding: 10 },
+  weakFixText: { color: "#F59E0B", fontSize: 12, fontWeight: "600", flex: 1, lineHeight: 17 },
+
+  planSub: { color: "#555", fontSize: 12, marginTop: -6 },
+  planItem: { flexDirection: "row", alignItems: "flex-start", gap: 12, paddingVertical: 2 },
+  planCheck: { paddingTop: 2 },
+  planNum: { color: "#7C3AED", fontSize: 10, fontWeight: "800", letterSpacing: 0.5, textTransform: "uppercase" },
+  planText: { color: "#ccc", fontSize: 13, fontWeight: "500", lineHeight: 19, marginTop: 1 },
+
   fpCard: { borderRadius: 20, borderWidth: 1.5, borderColor: "#F59E0B44", backgroundColor: "#120E07", padding: 20, gap: 14 },
   fpBadgeRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
   fpBadge: { backgroundColor: "#F59E0B22", borderWidth: 1, borderColor: "#F59E0B55", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 4 },
@@ -312,9 +393,9 @@ const styles = StyleSheet.create({
   fpPrice: { color: "#F59E0B", fontSize: 15, fontWeight: "900" },
   fpHeadline: { color: "#fff", fontSize: 22, fontWeight: "900", letterSpacing: -0.5 },
   fpSub: { color: "#888", fontSize: 13, lineHeight: 19 },
-  fpScoreCompare: { flexDirection: "row", alignItems: "center", gap: 0, backgroundColor: "#1C1610", borderRadius: 14, padding: 16 },
+  fpScoreCompare: { flexDirection: "row", alignItems: "center", backgroundColor: "#1C1610", borderRadius: 14, padding: 16 },
   fpScoreBox: { flex: 1, alignItems: "center", gap: 2 },
-  fpScoreLabel: { color: "#666", fontSize: 11, fontWeight: "700", letterSpacing: 0.5, textTransform: "uppercase" },
+  fpScoreLabel: { color: "#666", fontSize: 11, fontWeight: "700", letterSpacing: 0.5 },
   fpScoreVal: { color: "#fff", fontSize: 40, fontWeight: "900", lineHeight: 46 },
   fpScoreDenom: { color: "#444", fontSize: 14, fontWeight: "700" },
   fpArrowCol: { alignItems: "center", gap: 4, paddingHorizontal: 8 },
@@ -335,11 +416,15 @@ const styles = StyleSheet.create({
   fpUnlockedScore: { color: "#F59E0B", fontSize: 56, fontWeight: "900" },
   fpUnlockedDenom: { color: "#555", fontSize: 22, fontWeight: "700" },
   fpUnlockedNote: { color: "#666", fontSize: 12, lineHeight: 17 },
-  chadCard: { width: 150, borderRadius: 16, borderWidth: 1, overflow: "hidden" },
-  chadImg: { width: 150, height: 190, resizeMode: "cover" },
+
+  chadCard: { width: 140, borderRadius: 14, borderWidth: 1, borderColor: "#7C3AED44", overflow: "hidden", backgroundColor: "#14141A" },
+  chadImg: { width: 140, height: 175, resizeMode: "cover" },
   chadInfo: { padding: 10, gap: 2 },
-  chadLabel: { fontSize: 13, fontWeight: "800" },
-  chadSub: { fontSize: 11 },
-  chadDisclaimer: { flexDirection: "row", alignItems: "center", gap: 8, paddingHorizontal: 14, paddingVertical: 10, borderRadius: 12, borderWidth: 1 },
-  chadDisclaimerText: { flex: 1, fontSize: 11, lineHeight: 15 },
+  chadLabel: { fontSize: 12, fontWeight: "800", color: "#fff" },
+  chadSub: { fontSize: 11, color: "#555" },
+  benchmarkDisclaimer: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "#14141A", borderRadius: 10 },
+  benchmarkDisclaimerText: { flex: 1, fontSize: 11, color: "#555", lineHeight: 15 },
+
+  disclaimer: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingHorizontal: 12, paddingVertical: 10 },
+  disclaimerText: { flex: 1, fontSize: 11, color: "#444", lineHeight: 16 },
 });

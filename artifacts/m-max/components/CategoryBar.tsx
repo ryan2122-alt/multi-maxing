@@ -11,6 +11,7 @@ interface CategoryBarProps {
   color: string;
   tip?: string;
   delay?: number;
+  compact?: boolean;
 }
 
 function scoreLabel(s: number) {
@@ -20,7 +21,7 @@ function scoreLabel(s: number) {
   return "Needs Work";
 }
 
-export function CategoryBar({ label, score, icon, color, tip, delay = 0 }: CategoryBarProps) {
+export function CategoryBar({ label, score, icon, color, tip, delay = 0, compact = false }: CategoryBarProps) {
   const colors = useColors();
   const width = useSharedValue(0);
 
@@ -29,6 +30,20 @@ export function CategoryBar({ label, score, icon, color, tip, delay = 0 }: Categ
   }, [score, delay, width]);
 
   const barStyle = useAnimatedStyle(() => ({ width: `${width.value * 100}%` }));
+
+  if (compact) {
+    return (
+      <View style={styles.compactContainer}>
+        <View style={styles.compactRow}>
+          <Text style={[styles.compactLabel, { color: "#aaa" }]}>{label}</Text>
+          <Text style={[styles.compactScore, { color }]}>{score.toFixed(1)}</Text>
+        </View>
+        <View style={[styles.compactTrack, { backgroundColor: "#1E1E26" }]}>
+          <Animated.View style={[styles.fill, { backgroundColor: color }, barStyle]} />
+        </View>
+      </View>
+    );
+  }
 
   return (
     <View style={[styles.container, { backgroundColor: colors.card, borderColor: colors.border }]}>
@@ -67,4 +82,10 @@ const styles = StyleSheet.create({
   track: { height: 6, borderRadius: 3, overflow: "hidden" },
   fill: { height: "100%", borderRadius: 3 },
   tip: { fontSize: 12, lineHeight: 17 },
+
+  compactContainer: { gap: 4 },
+  compactRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  compactLabel: { fontSize: 12, fontWeight: "600" },
+  compactScore: { fontSize: 12, fontWeight: "800" },
+  compactTrack: { height: 4, borderRadius: 2, overflow: "hidden" },
 });
