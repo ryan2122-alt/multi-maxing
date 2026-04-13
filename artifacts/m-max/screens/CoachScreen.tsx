@@ -8,14 +8,17 @@ import {
   ScrollView,
   StyleSheet,
   Text,
+  TextInput,
   View,
 } from "react-native";
 import Animated, {
+  Easing,
   useAnimatedStyle,
   useSharedValue,
+  withRepeat,
+  withSequence,
   withSpring,
   withTiming,
-  Easing,
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -31,7 +34,6 @@ const GOAL_IMAGES: Record<string, number> = {
   skin: require("@/assets/images/goal_skin.png"),
   jawline: require("@/assets/images/goal_jawline.png"),
 };
-const COACH_AVATAR = require("@/assets/images/coach_avatar.png");
 
 type Goal = {
   id: string;
@@ -39,7 +41,7 @@ type Goal = {
   title: string;
   tagline: string;
   accentColor: string;
-  tips: { icon: keyof typeof Feather.glyphMap; title: string; body: string }[];
+  tips: { icon: keyof typeof Feather.glyphMap; title: string; body: string; time: string }[];
 };
 
 const GOALS: Goal[] = [
@@ -47,39 +49,39 @@ const GOALS: Goal[] = [
     id: "score",
     emoji: "🏆",
     title: "Overall Score",
-    tagline: "Maximize your attractiveness rating across all 5 categories",
+    tagline: "Maximize attractiveness across all 5 categories",
     accentColor: "#F59E0B",
     tips: [
-      { icon: "camera", title: "Scan Weekly", body: "Track your score every 7 days. Consistency reveals trends that motivate real change." },
-      { icon: "sun", title: "Improve Lighting & Skin", body: "Great skin adds 1–2 points instantly. Start a simple 3-step routine: cleanser, SPF, moisturiser." },
-      { icon: "target", title: "Attack Your Lowest Category", body: "Bring your weakest score up — symmetry gains are permanent, others compound fast." },
-      { icon: "moon", title: "Prioritize Sleep", body: "8 hours reduces puffiness, dark circles, and cortisol — the single biggest free upgrade." },
+      { icon: "camera", title: "Scan Weekly", body: "Track your score every 7 days. Consistency reveals trends that motivate real change.", time: "5 min" },
+      { icon: "sun", title: "Improve Lighting & Skin", body: "Great skin adds 1–2 points instantly. Start a simple 3-step routine: cleanser, SPF, moisturiser.", time: "10 min" },
+      { icon: "target", title: "Attack Your Lowest Category", body: "Bring your weakest score up — symmetry gains are permanent, others compound fast.", time: "15 min" },
+      { icon: "moon", title: "Prioritize Sleep", body: "8 hours reduces puffiness, dark circles, and cortisol — the single biggest free upgrade.", time: "Ongoing" },
     ],
   },
   {
     id: "muscle",
     emoji: "💪",
     title: "Gain Muscle",
-    tagline: "Build a physique that enhances your facial structure and presence",
+    tagline: "Build a physique that enhances your facial structure",
     accentColor: "#7C3AED",
     tips: [
-      { icon: "activity", title: "Train 4× Per Week", body: "Upper/lower split. Focus on chest, shoulders, and back — the muscles that widen your frame and sharpen your face." },
-      { icon: "coffee", title: "Hit 0.8g Protein Per Pound", body: "Track macros for at least 4 weeks. Protein is the non-negotiable for muscle synthesis." },
-      { icon: "zap", title: "Progressive Overload", body: "Add weight or reps every week. The muscle doesn't grow from comfort — push the last rep." },
-      { icon: "moon", title: "Sleep Is When You Grow", body: "Growth hormone peaks during deep sleep. 7–9 hours is mandatory, not optional." },
+      { icon: "activity", title: "Train 4× Per Week", body: "Upper/lower split. Focus on chest, shoulders, and back — muscles that widen your frame.", time: "60 min" },
+      { icon: "coffee", title: "Hit 0.8g Protein Per Pound", body: "Track macros for at least 4 weeks. Protein is non-negotiable for muscle synthesis.", time: "Ongoing" },
+      { icon: "zap", title: "Progressive Overload", body: "Add weight or reps every week. The muscle doesn't grow from comfort — push the last rep.", time: "Each session" },
+      { icon: "moon", title: "Sleep Is When You Grow", body: "Growth hormone peaks during deep sleep. 7–9 hours is mandatory, not optional.", time: "Ongoing" },
     ],
   },
   {
     id: "fat",
     emoji: "🔥",
     title: "Lose Body Fat",
-    tagline: "Reveal your bone structure and sharpen every facial feature",
+    tagline: "Reveal your bone structure and sharpen every feature",
     accentColor: "#EF4444",
     tips: [
-      { icon: "trending-down", title: "250–500 Cal Deficit Daily", body: "Slow cuts preserve muscle. Aim for 0.5–1 lb per week. Use a calorie tracking app for 30 days." },
-      { icon: "droplet", title: "Drink 3L of Water Daily", body: "Water suppresses appetite, reduces face puffiness, and improves skin clarity simultaneously." },
-      { icon: "activity", title: "Add 7,000 Steps/Day", body: "Walking is underrated fat loss. It doesn't spike cortisol like intense cardio and preserves muscle." },
-      { icon: "coffee", title: "Cut Liquid Calories First", body: "Juice, soda, alcohol — eliminate these first. They add hundreds of empty calories with zero satiety." },
+      { icon: "trending-down", title: "250–500 Cal Deficit Daily", body: "Slow cuts preserve muscle. Aim for 0.5–1 lb per week. Use a calorie tracking app for 30 days.", time: "Ongoing" },
+      { icon: "droplet", title: "Drink 3L of Water Daily", body: "Water suppresses appetite, reduces face puffiness, and improves skin clarity simultaneously.", time: "All day" },
+      { icon: "activity", title: "Add 7,000 Steps/Day", body: "Walking is underrated fat loss. It doesn't spike cortisol like intense cardio.", time: "60 min" },
+      { icon: "coffee", title: "Cut Liquid Calories First", body: "Juice, soda, alcohol — eliminate these first. They add hundreds of empty calories.", time: "Ongoing" },
     ],
   },
   {
@@ -89,10 +91,10 @@ const GOALS: Goal[] = [
     tagline: "Perfect your complexion for a polished, healthy look",
     accentColor: "#60A5FA",
     tips: [
-      { icon: "droplet", title: "Double Cleanse Every Night", body: "Oil cleanser first, then water-based cleanser. This removes SPF, sebum, and pollutants without stripping." },
-      { icon: "sun", title: "SPF 50 Every Morning", body: "UV damage is the #1 cause of uneven skin tone and aging. Apply even on cloudy days." },
-      { icon: "star", title: "Add Retinol (3× Per Week)", body: "Start low (0.025%). Retinol accelerates cell turnover, clears acne, and reduces fine lines over 12 weeks." },
-      { icon: "moon", title: "Silk Pillowcase + Clean Phone Screen", body: "Friction and bacteria cause breakouts overnight. Two simple changes with outsized results." },
+      { icon: "droplet", title: "Double Cleanse Every Night", body: "Oil cleanser first, then water-based cleanser. Removes SPF, sebum, and pollutants.", time: "5 min" },
+      { icon: "sun", title: "SPF 50 Every Morning", body: "UV damage is the #1 cause of uneven skin tone and aging. Apply even on cloudy days.", time: "2 min" },
+      { icon: "star", title: "Add Retinol (3× Per Week)", body: "Start low (0.025%). Retinol accelerates cell turnover, clears acne, reduces fine lines.", time: "PM only" },
+      { icon: "moon", title: "Silk Pillowcase + Clean Phone", body: "Friction and bacteria cause breakouts overnight. Two simple changes with outsized results.", time: "One-time" },
     ],
   },
   {
@@ -102,95 +104,158 @@ const GOALS: Goal[] = [
     tagline: "Define your jaw and facial structure for a chiselled look",
     accentColor: "#22C55E",
     tips: [
-      { icon: "triangle", title: "Mew Daily", body: "Rest your tongue flat on the roof of your mouth at all times. This is the foundation of long-term jaw development." },
-      { icon: "trending-down", title: "Lose Face Fat First", body: "You cannot spot-reduce, but a 500 cal deficit reveals the jaw you already have. Start there." },
-      { icon: "activity", title: "Chew Hard Foods", body: "Carrots, hard bread, mastic gum — daily chewing exercises the masseter and widens the jaw over months." },
-      { icon: "moon", title: "Fix Your Head Posture", body: "Forward head posture weakens the jaw appearance. Pull your chin back and hold it — do this all day." },
+      { icon: "triangle", title: "Mew Daily", body: "Rest your tongue flat on the roof of your mouth at all times. Foundation of long-term jaw development.", time: "All day" },
+      { icon: "trending-down", title: "Lose Face Fat First", body: "You cannot spot-reduce, but a 500 cal deficit reveals the jaw you already have.", time: "Ongoing" },
+      { icon: "activity", title: "Chew Hard Foods", body: "Carrots, hard bread, mastic gum — daily chewing exercises the masseter and widens the jaw.", time: "Meals" },
+      { icon: "moon", title: "Fix Your Head Posture", body: "Forward head posture weakens jaw appearance. Pull your chin back — hold all day.", time: "All day" },
     ],
   },
 ];
 
-function GoalCard({ goal, isSelected, onPress }: { goal: Goal; isSelected: boolean; onPress: () => void }) {
-  const colors = useColors();
-  const scale = useSharedValue(1);
-  const cardStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+const PLAN_PREVIEW = [
+  { emoji: "📅", title: "Daily Habit Tracker", sub: "6 daily habits with streaks & XP" },
+  { emoji: "📋", title: "Weekly Schedule", sub: "7-day glow-up task calendar" },
+  { emoji: "🧠", title: "Know Your Face", sub: "Science-backed improvement tips" },
+  { emoji: "⚡", title: "Focus Tip of the Day", sub: "Daily action based on your goals" },
+];
 
-  const handlePress = () => {
-    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
-    scale.value = withSpring(0.96, { duration: 80 }, () => {
-      scale.value = withSpring(1);
-    });
-    onPress();
-  };
+const ELITE_FEATURES = [
+  { icon: "layers" as const, title: "Elite Coach Mode", sub: "Celebrity-level personalized plan" },
+  { icon: "user-check" as const, title: "Face-Match Analysis", sub: "Compare to elite facial structures" },
+  { icon: "scissors" as const, title: "AI Hairstyle Simulator", sub: "See your best looks instantly" },
+  { icon: "trending-up" as const, title: "30-Day Glow-Up System", sub: "Full transformation blueprint" },
+];
 
-  const img = GOAL_IMAGES[goal.id];
+function PulsingOrb() {
+  const scale1 = useSharedValue(1);
+  const scale2 = useSharedValue(1);
+  const opacity1 = useSharedValue(0.6);
+  const opacity2 = useSharedValue(0.4);
+
+  useEffect(() => {
+    scale1.value = withRepeat(withTiming(1.3, { duration: 1800, easing: Easing.inOut(Easing.sin) }), -1, true);
+    opacity1.value = withRepeat(withTiming(0.15, { duration: 1800 }), -1, true);
+    scale2.value = withRepeat(withSequence(withTiming(1, { duration: 0 }), withTiming(1.6, { duration: 2400, easing: Easing.out(Easing.ease) })), -1, false);
+    opacity2.value = withRepeat(withSequence(withTiming(0.35, { duration: 0 }), withTiming(0, { duration: 2400 })), -1, false);
+  }, []);
+
+  const ring1Style = useAnimatedStyle(() => ({ transform: [{ scale: scale1.value }], opacity: opacity1.value }));
+  const ring2Style = useAnimatedStyle(() => ({ transform: [{ scale: scale2.value }], opacity: opacity2.value }));
+
   return (
-    <Animated.View style={cardStyle}>
-      <Pressable
-        style={[
-          styles.goalCard,
-          {
-            backgroundColor: isSelected ? goal.accentColor + "18" : colors.card,
-            borderColor: isSelected ? goal.accentColor + "88" : colors.border,
-            borderWidth: isSelected ? 1.5 : 1,
-          },
-        ]}
-        onPress={handlePress}
-      >
-        <View style={[styles.goalImgWrap, { borderColor: isSelected ? goal.accentColor + "66" : colors.border }]}>
-          {img ? (
-            <Image source={img} style={styles.goalImg} resizeMode="cover" />
-          ) : (
-            <Text style={styles.goalEmoji}>{goal.emoji}</Text>
-          )}
-        </View>
-        <View style={styles.goalInfo}>
-          <Text style={[styles.goalTitle, { color: isSelected ? goal.accentColor : colors.foreground }]}>
-            {goal.title}
-          </Text>
-          <Text style={[styles.goalTagline, { color: colors.mutedForeground }]} numberOfLines={1}>
-            {goal.tagline}
-          </Text>
-        </View>
-        <Feather
-          name={isSelected ? "chevron-up" : "chevron-right"}
-          size={18}
-          color={isSelected ? goal.accentColor : colors.mutedForeground}
-        />
-      </Pressable>
-    </Animated.View>
+    <View style={styles.orbWrap}>
+      <Animated.View style={[styles.orbRing, ring1Style]} />
+      <Animated.View style={[styles.orbRing2, ring2Style]} />
+      <View style={styles.orbCore}>
+        <Text style={styles.orbEmoji}>🧠</Text>
+      </View>
+    </View>
   );
 }
 
-function TipCard({ tip, accent }: { tip: Goal["tips"][0]; accent: string }) {
-  const colors = useColors();
+function TipCard({ tip, accent, index }: { tip: Goal["tips"][0]; accent: string; index: number }) {
+  const [done, setDone] = useState(false);
+  const scale = useSharedValue(1);
+
+  const handleMark = () => {
+    Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+    scale.value = withSequence(withTiming(0.95, { duration: 80 }), withSpring(1));
+    setDone(true);
+  };
+
+  const animStyle = useAnimatedStyle(() => ({ transform: [{ scale: scale.value }] }));
+
   return (
-    <View style={[styles.tipCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-      <View style={[styles.tipIcon, { backgroundColor: accent + "20" }]}>
-        <Feather name={tip.icon} size={16} color={accent} />
+    <Animated.View style={[animStyle, styles.tipCard, { borderColor: done ? accent + "55" : "#1E1E26", backgroundColor: done ? accent + "0A" : "#14141A" }]}>
+      <View style={styles.tipCardTop}>
+        <View style={[styles.tipIndex, { backgroundColor: accent + "20" }]}>
+          <Text style={[styles.tipIndexText, { color: accent }]}>{index + 1}</Text>
+        </View>
+        <View style={styles.tipMeta}>
+          <Text style={[styles.tipTitle, { color: done ? accent : "#fff" }]}>{tip.title}</Text>
+          <View style={styles.tipTimeRow}>
+            <Feather name="clock" size={10} color="#555" />
+            <Text style={styles.tipTime}>{tip.time}</Text>
+          </View>
+        </View>
+        {done ? (
+          <View style={[styles.doneTag, { backgroundColor: accent + "22" }]}>
+            <Feather name="check" size={12} color={accent} />
+            <Text style={[styles.doneTagText, { color: accent }]}>Done</Text>
+          </View>
+        ) : (
+          <Pressable onPress={handleMark} style={({ pressed }) => [styles.markBtn, { backgroundColor: accent, opacity: pressed ? 0.8 : 1 }]}>
+            <Text style={styles.markBtnText}>Mark done</Text>
+          </Pressable>
+        )}
       </View>
-      <View style={styles.tipContent}>
-        <Text style={[styles.tipTitle, { color: colors.foreground }]}>{tip.title}</Text>
-        <Text style={[styles.tipBody, { color: colors.mutedForeground }]}>{tip.body}</Text>
-      </View>
-    </View>
+      <Text style={styles.tipBody}>{tip.body}</Text>
+    </Animated.View>
   );
 }
 
 export function CoachScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { state } = useApp();
+  const { state, getLatestScan } = useApp();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showPaywall, setShowPaywall] = useState(false);
+  const [chatInput, setChatInput] = useState("");
+  const [chatHistory, setChatHistory] = useState<{ from: "user" | "coach"; text: string }[]>([]);
 
   const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
   const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
 
+  const scan = getLatestScan();
   const selected = GOALS.find((g) => g.id === selectedId) ?? null;
 
-  const handleSelect = (id: string) => {
-    setSelectedId((prev) => (prev === id ? null : id));
+  const streak = state.streak ?? 0;
+  const totalHabits = state.habits?.length ?? 0;
+  const completedToday = state.habits?.filter((h) => h.completedToday).length ?? 0;
+
+  const coachStatus =
+    !scan ? "Waiting for your first scan…"
+    : streak >= 7 ? `You are ahead of ${Math.min(85, 55 + streak * 2)}% of users`
+    : streak >= 3 ? "You are improving faster than average"
+    : "Your Coach is analyzing your progress…";
+
+  const weakCategory = scan
+    ? (Object.entries(scan.categories) as [string, number][])
+        .sort((a, b) => a[1] - b[1])[0]
+    : null;
+
+  const coachInsight = scan
+    ? weakCategory
+      ? `Based on your last scan, your biggest weakness is ${weakCategory[0].charAt(0).toUpperCase() + weakCategory[0].slice(1)} (${weakCategory[1].toFixed(1)}/10). Focus on this first.`
+      : `Your overall score is ${scan.overall.toFixed(1)}. Keep up the daily habits for compounding gains.`
+    : "Complete your first face scan to receive personalized coaching insights.";
+
+  const coachTone =
+    completedToday === 0 && streak === 0 ? "strict"
+    : completedToday >= totalHabits ? "supportive"
+    : "motivational";
+
+  const coachToneMessage =
+    coachTone === "strict" ? "You skipped yesterday. Fix this today. Every day you delay costs you."
+    : coachTone === "supportive" ? "Good work. All habits done. This is building real discipline."
+    : "You are 3 weeks away from visible change. Stay consistent.";
+
+  const handleSendChat = () => {
+    if (!chatInput.trim()) return;
+    const userMsg = chatInput.trim();
+    setChatInput("");
+    setChatHistory(prev => [...prev, { from: "user", text: userMsg }]);
+    setTimeout(() => {
+      const responses = [
+        "Focus on your weakest category first. Small consistent improvements compound fast.",
+        "Track your habits daily. Consistency over 21 days creates visible change.",
+        "Sleep is your biggest free upgrade. Prioritize 8 hours tonight.",
+        "Your potential is higher than your current score. Keep executing.",
+        "Stop looking for shortcuts. The compound habits are the shortcut.",
+      ];
+      const reply = responses[Math.floor(Math.random() * responses.length)];
+      setChatHistory(prev => [...prev, { from: "coach", text: reply }]);
+    }, 800);
   };
 
   const enterOpacity = useSharedValue(0);
@@ -211,43 +276,35 @@ export function CoachScreen() {
   if (!state.isMultiMaxPro) {
     return (
       <>
-        <View style={[styles.lockedContainer, { backgroundColor: colors.background, paddingTop: topPad, paddingBottom: botPad }]}>
+        <View style={[styles.lockedContainer, { backgroundColor: "#0B0B0F", paddingTop: topPad, paddingBottom: botPad }]}>
           <Animated.View style={[styles.lockedContent, enterStyle]}>
-            <View style={[styles.lockedOrb, { backgroundColor: "#A855F720", borderColor: "#A855F755" }]}>
-              <Text style={styles.lockedOrbEmoji}>🧠</Text>
-            </View>
-            <View style={[styles.lockedBadge, { backgroundColor: "#A855F722", borderColor: "#A855F755" }]}>
+            <PulsingOrb />
+            <View style={styles.lockedBadge}>
               <Text style={styles.lockedBadgeEmoji}>⚡</Text>
-              <Text style={[styles.lockedBadgeText, { color: "#A855F7" }]}>COACH + PLAN BUNDLE</Text>
+              <Text style={styles.lockedBadgeText}>COACH + PLAN BUNDLE</Text>
             </View>
-            <Text style={[styles.lockedTitle, { color: colors.foreground }]}>AI Coach is Locked</Text>
-            <Text style={[styles.lockedSub, { color: colors.mutedForeground }]}>
-              Unlock personalized coaching plans for all 5 goals, plus the full glow-up plan and habit tracker.
+            <Text style={styles.lockedTitle}>AI Coach is Locked</Text>
+            <Text style={styles.lockedSub}>
+              Unlock personalized coaching for all 5 goals, the full glow-up roadmap, and habit tracker.
             </Text>
-            <View style={styles.lockedGoalList}>
-              {GOALS.map((g) => {
-                const img = GOAL_IMAGES[g.id];
-                return (
-                  <View key={g.id} style={[styles.lockedGoalRow, { backgroundColor: colors.card, borderColor: colors.border }]}>
-                    <View style={[styles.lockedGoalImgWrap, { borderColor: colors.border }]}>
-                      {img ? (
-                        <Image source={img} style={styles.lockedGoalImg} resizeMode="cover" />
-                      ) : (
-                        <Text style={styles.lockedGoalEmoji}>{g.emoji}</Text>
-                      )}
-                    </View>
-                    <Text style={[styles.lockedGoalTitle, { color: colors.mutedForeground }]}>{g.title}</Text>
-                    <Feather name="lock" size={14} color={colors.mutedForeground} />
+            <View style={styles.lockedPreviewList}>
+              {PLAN_PREVIEW.map((p, i) => (
+                <View key={i} style={styles.lockedPreviewRow}>
+                  <Text style={styles.lockedPreviewEmoji}>{p.emoji}</Text>
+                  <View style={{ flex: 1 }}>
+                    <Text style={styles.lockedPreviewTitle}>{p.title}</Text>
+                    <Text style={styles.lockedPreviewSub}>{p.sub}</Text>
                   </View>
-                );
-              })}
+                  <Feather name="lock" size={13} color="#333" />
+                </View>
+              ))}
             </View>
             <SlideToUnlock
               label="Slide to unlock · $4.99/mo"
               accentColor="#A855F7"
               onSlideComplete={() => setShowPaywall(true)}
             />
-            <Text style={[styles.lockedFine, { color: colors.mutedForeground }]}>Coach + Plan bundle · Cancel anytime</Text>
+            <Text style={styles.lockedFine}>Coach + Plan bundle · Cancel anytime</Text>
           </Animated.View>
         </View>
         <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
@@ -257,145 +314,270 @@ export function CoachScreen() {
 
   return (
     <>
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, gap: 24, paddingHorizontal: 20 }}
-      showsVerticalScrollIndicator={false}
-    >
-      <View style={styles.header}>
-        <View>
-          <Text style={[styles.title, { color: colors.foreground }]}>Coach</Text>
-          <Text style={[styles.subtitle, { color: colors.mutedForeground }]}>
-            Pick a goal. Get your plan.
-          </Text>
-        </View>
-        <View style={[styles.coachBadge, { backgroundColor: "#A855F722", borderColor: "#A855F755" }]}>
-          <Text style={styles.coachBadgeEmoji}>⚡</Text>
-          <Text style={[styles.coachBadgeText, { color: "#A855F7" }]}>Coach + Plan</Text>
-        </View>
-      </View>
-
-      <View style={[styles.heroBanner, { backgroundColor: colors.card, borderColor: "#A855F744" }]}>
-        <View style={styles.heroAvatarWrap}>
-          <Image source={COACH_AVATAR} style={styles.heroAvatar} resizeMode="cover" />
-          <View style={[styles.heroAvatarBadge, { backgroundColor: "#A855F7" }]}>
-            <Text style={{ fontSize: 8, color: "#fff", fontWeight: "800" }}>AI</Text>
+      <ScrollView
+        style={styles.container}
+        contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, gap: 20, paddingHorizontal: 20 }}
+        showsVerticalScrollIndicator={false}
+        keyboardShouldPersistTaps="handled"
+      >
+        {/* ── HEADER ── */}
+        <View style={styles.header}>
+          <View>
+            <Text style={styles.title}>AI Coach</Text>
+            <Text style={styles.subtitle}>Your personal transformation guide</Text>
+          </View>
+          <View style={styles.coachBadge}>
+            <View style={styles.coachBadgeDot} />
+            <Text style={styles.coachBadgeText}>LIVE</Text>
           </View>
         </View>
-        <View style={styles.heroText}>
-          <Text style={[styles.heroTitle, { color: colors.foreground }]}>Your Personal Coach</Text>
-          <Text style={[styles.heroSub, { color: colors.mutedForeground }]}>
-            Select a goal below to get targeted tips and a step-by-step action plan.
-          </Text>
-        </View>
-      </View>
 
-      <View style={styles.section}>
-        <Text style={[styles.sectionLabel, { color: colors.mutedForeground }]}>I WANT TO</Text>
-        <View style={styles.goalList}>
-          {GOALS.map((goal) => (
-            <GoalCard
-              key={goal.id}
-              goal={goal}
-              isSelected={selectedId === goal.id}
-              onPress={() => handleSelect(goal.id)}
-            />
-          ))}
-        </View>
-      </View>
-
-      {selected && (
-        <View style={styles.tipsSection}>
-          <View style={styles.tipHeader}>
-            <Text style={styles.tipHeaderEmoji}>{selected.emoji}</Text>
-            <View>
-              <Text style={[styles.tipHeaderTitle, { color: colors.foreground }]}>
-                {selected.title} Plan
-              </Text>
-              <Text style={[styles.tipHeaderSub, { color: colors.mutedForeground }]}>
-                4 actionable steps to get started
-              </Text>
+        {/* ── COACH HERO ── */}
+        <View style={styles.coachHero}>
+          <PulsingOrb />
+          <View style={styles.coachHeroText}>
+            <View style={styles.statusRow}>
+              <View style={styles.statusDot} />
+              <Text style={styles.statusText}>{coachStatus}</Text>
+            </View>
+            <View style={styles.insightCard}>
+              <Text style={styles.insightText}>{coachInsight}</Text>
+            </View>
+            <View style={[styles.toneCard, {
+              backgroundColor: coachTone === "strict" ? "#EF444415" : coachTone === "supportive" ? "#22C55E15" : "#7C3AED15",
+              borderColor: coachTone === "strict" ? "#EF444430" : coachTone === "supportive" ? "#22C55E30" : "#7C3AED30",
+            }]}>
+              <Feather
+                name={coachTone === "strict" ? "alert-circle" : coachTone === "supportive" ? "check-circle" : "zap"}
+                size={13}
+                color={coachTone === "strict" ? "#EF4444" : coachTone === "supportive" ? "#22C55E" : "#A855F7"}
+              />
+              <Text style={[styles.toneText, {
+                color: coachTone === "strict" ? "#EF4444" : coachTone === "supportive" ? "#22C55E" : "#A855F7"
+              }]}>{coachToneMessage}</Text>
             </View>
           </View>
-          <View style={styles.tipList}>
-            {selected.tips.map((tip, i) => (
-              <TipCard key={i} tip={tip} accent={selected.accentColor} />
-            ))}
+        </View>
+
+        {/* ── GOAL SELECTOR ── */}
+        <View style={styles.section}>
+          <Text style={styles.sectionLabel}>I WANT TO</Text>
+          <View style={styles.goalList}>
+            {GOALS.map((goal) => {
+              const isSelected = selectedId === goal.id;
+              const img = GOAL_IMAGES[goal.id];
+              return (
+                <Pressable
+                  key={goal.id}
+                  onPress={() => {
+                    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                    setSelectedId(prev => prev === goal.id ? null : goal.id);
+                  }}
+                  style={[styles.goalCard, {
+                    backgroundColor: isSelected ? goal.accentColor + "15" : "#14141A",
+                    borderColor: isSelected ? goal.accentColor + "80" : "#1E1E26",
+                    borderWidth: isSelected ? 1.5 : 1,
+                  }]}
+                >
+                  <View style={[styles.goalImgWrap, { borderColor: isSelected ? goal.accentColor + "55" : "#222" }]}>
+                    {img ? <Image source={img} style={styles.goalImg} resizeMode="cover" /> : <Text style={styles.goalEmoji}>{goal.emoji}</Text>}
+                  </View>
+                  <View style={styles.goalInfo}>
+                    <Text style={[styles.goalTitle, { color: isSelected ? goal.accentColor : "#fff" }]}>{goal.title}</Text>
+                    <Text style={styles.goalTagline} numberOfLines={1}>{goal.tagline}</Text>
+                  </View>
+                  <Feather name={isSelected ? "chevron-up" : "chevron-right"} size={16} color={isSelected ? goal.accentColor : "#444"} />
+                </Pressable>
+              );
+            })}
           </View>
         </View>
-      )}
 
-      {!selected && (
-        <View style={[styles.emptyState, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <Text style={styles.emptyEmoji}>👆</Text>
-          <Text style={[styles.emptyText, { color: colors.mutedForeground }]}>
-            Tap a goal above to see your personalized action plan
-          </Text>
+        {/* ── TIPS ── */}
+        {selected && (
+          <View style={styles.section}>
+            <View style={styles.sectionHeader}>
+              <Text style={styles.tipHeaderEmoji}>{selected.emoji}</Text>
+              <View>
+                <Text style={styles.tipHeaderTitle}>{selected.title} Plan</Text>
+                <Text style={styles.tipHeaderSub}>4 evidence-based actions</Text>
+              </View>
+            </View>
+            {selected.tips.map((tip, i) => (
+              <TipCard key={i} tip={tip} accent={selected.accentColor} index={i} />
+            ))}
+          </View>
+        )}
+
+        {!selected && (
+          <View style={styles.emptyState}>
+            <Text style={styles.emptyEmoji}>👆</Text>
+            <Text style={styles.emptyText}>Tap a goal above to get your personalized action plan</Text>
+          </View>
+        )}
+
+        {/* ── ASK COACH ── */}
+        <View style={styles.chatSection}>
+          <View style={styles.sectionHeader}>
+            <Feather name="message-circle" size={15} color="#A855F7" />
+            <Text style={styles.sectionTitle}>Ask Your Coach</Text>
+          </View>
+          {chatHistory.length > 0 && (
+            <View style={styles.chatHistory}>
+              {chatHistory.slice(-4).map((msg, i) => (
+                <View key={i} style={[styles.chatBubble, msg.from === "user" ? styles.chatBubbleUser : styles.chatBubbleCoach]}>
+                  {msg.from === "coach" && <Text style={styles.chatCoachLabel}>Coach</Text>}
+                  <Text style={[styles.chatText, { color: msg.from === "coach" ? "#ddd" : "#fff" }]}>{msg.text}</Text>
+                </View>
+              ))}
+            </View>
+          )}
+          <View style={styles.chatInputRow}>
+            <TextInput
+              style={styles.chatInput}
+              placeholder="Ask anything… e.g. 'How do I fix my jawline?'"
+              placeholderTextColor="#444"
+              value={chatInput}
+              onChangeText={setChatInput}
+              onSubmitEditing={handleSendChat}
+              returnKeyType="send"
+            />
+            <Pressable
+              onPress={handleSendChat}
+              style={({ pressed }) => [styles.chatSendBtn, { opacity: pressed ? 0.75 : 1, backgroundColor: chatInput.trim() ? "#A855F7" : "#1E1E26" }]}
+            >
+              <Feather name="send" size={16} color={chatInput.trim() ? "#fff" : "#444"} />
+            </Pressable>
+          </View>
         </View>
-      )}
-    </ScrollView>
-    <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
+
+        {/* ── ELITE LOCK ── */}
+        <View style={styles.eliteSection}>
+          <View style={styles.sectionHeader}>
+            <Feather name="lock" size={14} color="#F59E0B" />
+            <Text style={[styles.sectionTitle, { color: "#F59E0B" }]}>Elite Coach Features</Text>
+          </View>
+          <View style={styles.eliteGrid}>
+            {ELITE_FEATURES.map((f, i) => (
+              <View key={i} style={styles.eliteCard}>
+                <View style={styles.eliteBlur} />
+                <View style={[styles.eliteIcon, { backgroundColor: "#F59E0B20" }]}>
+                  <Feather name={f.icon} size={20} color="#F59E0B" />
+                </View>
+                <Text style={styles.eliteTitle}>{f.title}</Text>
+                <Text style={styles.eliteSub}>{f.sub}</Text>
+                <Feather name="lock" size={12} color="#F59E0B55" style={{ marginTop: 4 }} />
+              </View>
+            ))}
+          </View>
+          <Pressable
+            style={({ pressed }) => [styles.eliteCta, { opacity: pressed ? 0.85 : 1 }]}
+            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setShowPaywall(true); }}
+          >
+            <Feather name="unlock" size={16} color="#0D0B18" />
+            <Text style={styles.eliteCtaText}>Unlock Elite Coach — $3.99/mo</Text>
+          </Pressable>
+        </View>
+      </ScrollView>
+      <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
     </>
   );
 }
 
 const styles = StyleSheet.create({
-  container: { flex: 1 },
+  container: { flex: 1, backgroundColor: "#0B0B0F" },
+
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  title: { fontSize: 28, fontWeight: "900", letterSpacing: -0.5 },
-  subtitle: { fontSize: 14, marginTop: 3, fontWeight: "500" },
-  coachBadge: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 6, borderRadius: 12, borderWidth: 1 },
-  coachBadgeEmoji: { fontSize: 14 },
-  coachBadgeText: { fontSize: 12, fontWeight: "700" },
-  heroBanner: { flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 18, borderWidth: 1.5, padding: 18 },
-  heroEmoji: { fontSize: 36 },
-  heroText: { flex: 1, gap: 4 },
-  heroTitle: { fontSize: 17, fontWeight: "800" },
-  heroSub: { fontSize: 13, lineHeight: 19 },
+  title: { fontSize: 26, fontWeight: "900", letterSpacing: -0.5, color: "#fff" },
+  subtitle: { fontSize: 13, marginTop: 2, color: "#555" },
+  coachBadge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#22C55E18", borderRadius: 20, borderWidth: 1, borderColor: "#22C55E33", paddingHorizontal: 10, paddingVertical: 5 },
+  coachBadgeDot: { width: 6, height: 6, borderRadius: 3, backgroundColor: "#22C55E" },
+  coachBadgeText: { fontSize: 11, fontWeight: "800", color: "#22C55E", letterSpacing: 1 },
+
+  orbWrap: { width: 100, height: 100, alignItems: "center", justifyContent: "center" },
+  orbRing: { position: "absolute", width: 100, height: 100, borderRadius: 50, backgroundColor: "#A855F7" },
+  orbRing2: { position: "absolute", width: 100, height: 100, borderRadius: 50, backgroundColor: "#A855F7" },
+  orbCore: { width: 70, height: 70, borderRadius: 35, backgroundColor: "#1A1025", borderWidth: 2, borderColor: "#A855F755", alignItems: "center", justifyContent: "center" },
+  orbEmoji: { fontSize: 30 },
+
+  coachHero: { flexDirection: "row", alignItems: "flex-start", gap: 16 },
+  coachHeroText: { flex: 1, gap: 10, paddingTop: 4 },
+  statusRow: { flexDirection: "row", alignItems: "center", gap: 7 },
+  statusDot: { width: 7, height: 7, borderRadius: 4, backgroundColor: "#22C55E" },
+  statusText: { color: "#aaa", fontSize: 12, fontWeight: "600" },
+  insightCard: { backgroundColor: "#14141A", borderRadius: 12, borderWidth: 1, borderColor: "#A855F730", padding: 12 },
+  insightText: { color: "#ddd", fontSize: 13, lineHeight: 19 },
+  toneCard: { flexDirection: "row", alignItems: "flex-start", gap: 8, borderRadius: 10, borderWidth: 1, padding: 10 },
+  toneText: { flex: 1, fontSize: 12, fontWeight: "600", lineHeight: 17 },
+
   section: { gap: 12 },
-  sectionLabel: { fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
-  goalList: { gap: 10 },
-  goalCard: { flexDirection: "row", alignItems: "center", gap: 14, borderRadius: 16, padding: 16 },
-  goalEmoji: { fontSize: 28 },
+  sectionLabel: { fontSize: 11, fontWeight: "800", letterSpacing: 1.2, color: "#555" },
+  sectionHeader: { flexDirection: "row", alignItems: "center", gap: 8 },
+  sectionTitle: { fontSize: 16, fontWeight: "800", color: "#fff" },
+
+  goalList: { gap: 8 },
+  goalCard: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, padding: 14 },
+  goalImgWrap: { width: 46, height: 46, borderRadius: 12, overflow: "hidden", borderWidth: 1 },
+  goalImg: { width: 46, height: 46 },
+  goalEmoji: { fontSize: 24, textAlign: "center", lineHeight: 46 },
   goalInfo: { flex: 1 },
-  goalTitle: { fontSize: 16, fontWeight: "700" },
-  goalTagline: { fontSize: 12, marginTop: 2 },
-  tipsSection: { gap: 16 },
-  tipHeader: { flexDirection: "row", alignItems: "center", gap: 12 },
-  tipHeaderEmoji: { fontSize: 32 },
-  tipHeaderTitle: { fontSize: 18, fontWeight: "800" },
-  tipHeaderSub: { fontSize: 13, marginTop: 2 },
-  tipList: { gap: 10 },
-  tipCard: { flexDirection: "row", alignItems: "flex-start", gap: 14, borderRadius: 14, borderWidth: 1, padding: 16 },
-  tipIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", flexShrink: 0 },
-  tipContent: { flex: 1, gap: 4 },
-  tipTitle: { fontSize: 15, fontWeight: "700" },
-  tipBody: { fontSize: 13, lineHeight: 20 },
-  emptyState: { borderRadius: 16, borderWidth: 1, borderStyle: "dashed", padding: 32, alignItems: "center", gap: 12 },
-  emptyEmoji: { fontSize: 32 },
-  emptyText: { fontSize: 14, textAlign: "center", lineHeight: 21 },
+  goalTitle: { fontSize: 15, fontWeight: "700" },
+  goalTagline: { fontSize: 12, color: "#555", marginTop: 1 },
+
+  tipCard: { borderRadius: 14, borderWidth: 1, padding: 14, gap: 8 },
+  tipCardTop: { flexDirection: "row", alignItems: "center", gap: 10 },
+  tipIndex: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  tipIndexText: { fontSize: 12, fontWeight: "900" },
+  tipMeta: { flex: 1 },
+  tipTitle: { fontSize: 14, fontWeight: "700" },
+  tipTimeRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
+  tipTime: { fontSize: 11, color: "#555" },
+  tipBody: { fontSize: 13, color: "#888", lineHeight: 18 },
+  doneTag: { flexDirection: "row", alignItems: "center", gap: 4, borderRadius: 20, paddingHorizontal: 8, paddingVertical: 5 },
+  doneTagText: { fontSize: 11, fontWeight: "700" },
+  markBtn: { borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
+  markBtnText: { color: "#fff", fontSize: 11, fontWeight: "700" },
+
+  tipHeaderEmoji: { fontSize: 28 },
+  tipHeaderTitle: { fontSize: 17, fontWeight: "800", color: "#fff" },
+  tipHeaderSub: { fontSize: 12, color: "#555", marginTop: 2 },
+
+  emptyState: { backgroundColor: "#14141A", borderRadius: 16, borderWidth: 1, borderColor: "#1E1E26", padding: 32, alignItems: "center", gap: 10 },
+  emptyEmoji: { fontSize: 28 },
+  emptyText: { fontSize: 14, color: "#555", textAlign: "center", lineHeight: 20 },
+
+  chatSection: { gap: 12 },
+  chatHistory: { gap: 8 },
+  chatBubble: { borderRadius: 12, padding: 12, maxWidth: "90%" },
+  chatBubbleCoach: { backgroundColor: "#1A1025", borderWidth: 1, borderColor: "#A855F730", alignSelf: "flex-start" },
+  chatBubbleUser: { backgroundColor: "#7C3AED22", borderWidth: 1, borderColor: "#7C3AED44", alignSelf: "flex-end" },
+  chatCoachLabel: { color: "#A855F7", fontSize: 10, fontWeight: "800", marginBottom: 4, letterSpacing: 0.5 },
+  chatText: { fontSize: 13, lineHeight: 19 },
+  chatInputRow: { flexDirection: "row", gap: 10, alignItems: "center" },
+  chatInput: { flex: 1, backgroundColor: "#14141A", borderRadius: 14, borderWidth: 1, borderColor: "#1E1E26", color: "#fff", fontSize: 14, paddingHorizontal: 14, paddingVertical: 12 },
+  chatSendBtn: { width: 44, height: 44, borderRadius: 22, alignItems: "center", justifyContent: "center" },
+
+  eliteSection: { gap: 12 },
+  eliteGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
+  eliteCard: { width: "47%", backgroundColor: "#14141A", borderRadius: 14, borderWidth: 1, borderColor: "#F59E0B22", padding: 14, gap: 6, overflow: "hidden", alignItems: "flex-start" },
+  eliteBlur: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, backgroundColor: "#0B0B0F55" },
+  eliteIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  eliteTitle: { color: "#ddd", fontSize: 13, fontWeight: "700" },
+  eliteSub: { color: "#555", fontSize: 11, lineHeight: 15 },
+  eliteCta: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "#F59E0B", borderRadius: 14, paddingVertical: 14 },
+  eliteCtaText: { color: "#0D0B18", fontSize: 14, fontWeight: "900" },
+
   lockedContainer: { flex: 1, justifyContent: "center" },
   lockedContent: { alignItems: "center", gap: 18, paddingHorizontal: 28 },
-  lockedOrb: { width: 100, height: 100, borderRadius: 50, alignItems: "center", justifyContent: "center", borderWidth: 1.5 },
-  lockedOrbEmoji: { fontSize: 44 },
-  lockedBadge: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 14, paddingVertical: 6, borderRadius: 20, borderWidth: 1 },
+  lockedBadge: { flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: "#A855F722", borderWidth: 1, borderColor: "#A855F755", borderRadius: 20, paddingHorizontal: 14, paddingVertical: 6 },
   lockedBadgeEmoji: { fontSize: 13 },
-  lockedBadgeText: { fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
-  lockedTitle: { fontSize: 26, fontWeight: "900", textAlign: "center", letterSpacing: -0.5 },
-  lockedSub: { fontSize: 14, textAlign: "center", lineHeight: 21 },
-  goalImgWrap: { width: 52, height: 52, borderRadius: 14, overflow: "hidden", borderWidth: 1 },
-  goalImg: { width: 52, height: 52 },
-  heroAvatarWrap: { position: "relative", width: 56, height: 56 },
-  heroAvatar: { width: 56, height: 56, borderRadius: 28 },
-  heroAvatarBadge: { position: "absolute", bottom: -2, right: -2, width: 18, height: 18, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-  lockedGoalList: { width: "100%", gap: 8 },
-  lockedGoalRow: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: 1, padding: 12 },
-  lockedGoalImgWrap: { width: 40, height: 40, borderRadius: 10, overflow: "hidden", borderWidth: 1 },
-  lockedGoalImg: { width: 40, height: 40 },
-  lockedGoalEmoji: { fontSize: 22 },
-  lockedGoalTitle: { flex: 1, fontSize: 15, fontWeight: "600" },
-  lockedCta: { flexDirection: "row", alignItems: "center", gap: 10, paddingHorizontal: 32, paddingVertical: 18, borderRadius: 30, width: "100%", justifyContent: "center" },
-  lockedCtaEmoji: { fontSize: 18 },
-  lockedCtaText: { color: "#fff", fontSize: 16, fontWeight: "800" },
-  lockedFine: { fontSize: 12, textAlign: "center" },
+  lockedBadgeText: { color: "#A855F7", fontSize: 11, fontWeight: "800", letterSpacing: 1.2 },
+  lockedTitle: { fontSize: 26, fontWeight: "900", textAlign: "center", letterSpacing: -0.5, color: "#fff" },
+  lockedSub: { fontSize: 14, textAlign: "center", lineHeight: 21, color: "#555" },
+  lockedPreviewList: { width: "100%", gap: 8 },
+  lockedPreviewRow: { flexDirection: "row", alignItems: "center", gap: 12, backgroundColor: "#14141A", borderRadius: 12, borderWidth: 1, borderColor: "#1E1E26", padding: 12 },
+  lockedPreviewEmoji: { fontSize: 20 },
+  lockedPreviewTitle: { color: "#888", fontSize: 14, fontWeight: "700" },
+  lockedPreviewSub: { color: "#444", fontSize: 11, marginTop: 1 },
+  lockedFine: { fontSize: 12, color: "#444", textAlign: "center" },
 });
