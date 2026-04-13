@@ -14,6 +14,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useApp } from "@/context/AppContext";
 import { CoachPaywallScreen } from "@/screens/CoachPaywallScreen";
+import { PaySheet } from "@/components/PaySheet";
 import { SlideToUnlock } from "@/components/SlideToUnlock";
 import { useColors } from "@/hooks/useColors";
 
@@ -279,9 +280,10 @@ function HabitCard({ habit, onComplete }: {
 export function PlanScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { state, completeHabit, completePlanTask } = useApp();
+  const { state, completeHabit, completePlanTask, unlockMultiMaxPro } = useApp();
   const [activeDay] = useState(new Date().getDay());
   const [showPaywall, setShowPaywall] = useState(false);
+  const [showConfirm, setShowConfirm] = useState(false);
   const [toastXP, setToastXP] = useState(0);
   const [toastVisible, setToastVisible] = useState(false);
   const [coachMsg, setCoachMsg] = useState<string | null>(null);
@@ -333,10 +335,18 @@ export function PlanScreen() {
                 </View>
               ))}
             </View>
-            <SlideToUnlock label="Slide to unlock · $4.99/mo" accentColor="#A855F7" onSlideComplete={() => setShowPaywall(true)} />
+            <SlideToUnlock label="Slide to unlock · $4.99/mo" accentColor="#A855F7" onSlideComplete={() => setShowConfirm(true)} />
             <Text style={styles.lockedFine}>Coach + Plan bundle · Cancel anytime</Text>
           </Animated.View>
         </View>
+        <PaySheet
+          visible={showConfirm}
+          price="$4.99"
+          label="Coach + Plan Bundle"
+          accentColor="#A855F7"
+          onConfirm={() => { setShowConfirm(false); unlockMultiMaxPro(); }}
+          onCancel={() => setShowConfirm(false)}
+        />
         <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
       </>
     );
