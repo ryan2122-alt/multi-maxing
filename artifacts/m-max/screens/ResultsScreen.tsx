@@ -78,7 +78,6 @@ function EmptyState() {
         <Feather name="camera" size={18} color="#fff" />
         <Text style={styles.scanNowText}>Start Your First Scan</Text>
       </Pressable>
-
       <View style={styles.emptyBASection}>
         <Text style={styles.emptyBATitle}>Your transformation is waiting.</Text>
         <View style={styles.emptyBARow}>
@@ -294,25 +293,48 @@ export function ResultsScreen() {
               </View>
             ))}
           </View>
+          {/* pay CTA */}
           <View style={styles.fpCtaBtn}>
-            <Feather name="unlock" size={16} color="#0D0B18" />
-            <Text style={styles.fpCtaBtnText}>Reveal My Potential</Text>
+            <Feather name="unlock" size={15} color="#0D0B18" />
+            <View style={{ flex: 1 }}>
+              <Text style={styles.fpCtaBtnText}>Reveal My Potential</Text>
+              <Text style={styles.fpCtaBtnSub}>90-day roadmap · ceiling score · $5.99</Text>
+            </View>
+            <View style={styles.fpCtaPriceBadge}>
+              <Text style={styles.fpCtaPrice}>$5.99</Text>
+            </View>
           </View>
         </Pressable>
       ) : (
+        /* ── UNLOCKED 90-DAY PLAN ── */
         <View style={styles.fpUnlockedCard}>
           <View style={styles.fpUnlockedTop}>
-            <Text style={styles.fpUnlockedEmoji}>🌟</Text>
+            <Text style={styles.fpUnlockedEmoji}>🏆</Text>
             <View style={{ flex: 1 }}>
-              <Text style={styles.fpUnlockedTitle}>Full Potential Unlocked</Text>
-              <Text style={styles.fpUnlockedSub}>Achievable with 90 days of consistent habits</Text>
+              <Text style={styles.fpUnlockedTitle}>90-Day Plan Unlocked</Text>
+              <Text style={styles.fpUnlockedSub}>Your ceiling: {Math.min(9.8, parseFloat((scan.overall + 1.5).toFixed(1)))} / 10 — achievable in 90 days</Text>
             </View>
           </View>
-          <View style={styles.fpUnlockedScoreRow}>
-            <Text style={styles.fpUnlockedScore}>{Math.min(9.8, parseFloat((scan.overall + 1.5).toFixed(1)))}</Text>
-            <Text style={styles.fpUnlockedDenom}>/10</Text>
-          </View>
-          <Text style={styles.fpUnlockedNote}>Your true ceiling based on facial structure & lifestyle</Text>
+          {[
+            { weeks: "Wk 1–4", title: "Foundation", color: "#7C3AED", icon: "🧱", task: "Mewing + SPF + 8h sleep" },
+            { weeks: "Wk 5–8", title: "Acceleration", color: "#F59E0B", icon: "⚡", task: "Retinol + hair upgrade + posture" },
+            { weeks: "Wk 9–12", title: "Peak Form", color: "#22C55E", icon: "🏆", task: "Skin treatment + style + re-scan" },
+          ].map((phase, i) => (
+            <View key={i} style={[styles.fpPhaseRow, { borderColor: phase.color + "44" }]}>
+              <View style={[styles.fpPhaseIcon, { backgroundColor: phase.color + "22" }]}>
+                <Text style={{ fontSize: 14 }}>{phase.icon}</Text>
+              </View>
+              <View style={{ flex: 1 }}>
+                <View style={{ flexDirection: "row", alignItems: "center", gap: 6 }}>
+                  <Text style={[styles.fpPhaseWeeks, { color: phase.color }]}>{phase.weeks}</Text>
+                  <Text style={styles.fpPhaseTitle}>{phase.title}</Text>
+                </View>
+                <Text style={styles.fpPhaseTask}>{phase.task}</Text>
+              </View>
+              <Feather name="check-circle" size={14} color={phase.color} />
+            </View>
+          ))}
+          <Text style={styles.fpUnlockedNote}>Follow your plan daily — track progress in the Plan tab</Text>
         </View>
       )}
 
@@ -512,17 +534,24 @@ const styles = StyleSheet.create({
   fpFeatureRow: { flexDirection: "row", gap: 6, flexWrap: "wrap" },
   fpFeaturePill: { flexDirection: "row", alignItems: "center", gap: 4, backgroundColor: "#F59E0B14", borderWidth: 1, borderColor: "#F59E0B33", borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
   fpFeatureText: { color: "#F59E0B", fontSize: 11, fontWeight: "700" },
-  fpCtaBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, backgroundColor: "#F59E0B", borderRadius: 14, paddingVertical: 14 },
+  fpCtaBtn: { flexDirection: "row", alignItems: "center", gap: 10, backgroundColor: "#F59E0B", borderRadius: 14, paddingVertical: 14, paddingHorizontal: 16 },
   fpCtaBtnText: { color: "#0D0B18", fontSize: 15, fontWeight: "900" },
-  fpUnlockedCard: { borderRadius: 20, borderWidth: 1.5, borderColor: "#F59E0B55", backgroundColor: "#120E07", padding: 20, gap: 10 },
+  fpCtaBtnSub: { color: "#0D0B1899", fontSize: 11, fontWeight: "600", marginTop: 1 },
+  fpCtaPriceBadge: { backgroundColor: "#0D0B1820", borderRadius: 10, paddingHorizontal: 10, paddingVertical: 4 },
+  fpCtaPrice: { color: "#0D0B18", fontSize: 15, fontWeight: "900" },
+
+  fpUnlockedCard: { borderRadius: 20, borderWidth: 1.5, borderColor: "#F59E0B55", backgroundColor: "#120E07", padding: 18, gap: 12 },
   fpUnlockedTop: { flexDirection: "row", alignItems: "center", gap: 12 },
   fpUnlockedEmoji: { fontSize: 28 },
-  fpUnlockedTitle: { color: "#F59E0B", fontSize: 16, fontWeight: "800" },
-  fpUnlockedSub: { color: "#777", fontSize: 12, marginTop: 2 },
-  fpUnlockedScoreRow: { flexDirection: "row", alignItems: "baseline", gap: 4 },
-  fpUnlockedScore: { color: "#F59E0B", fontSize: 56, fontWeight: "900" },
-  fpUnlockedDenom: { color: "#555", fontSize: 22, fontWeight: "700" },
-  fpUnlockedNote: { color: "#666", fontSize: 12, lineHeight: 17 },
+  fpUnlockedTitle: { color: "#F59E0B", fontSize: 16, fontWeight: "900" },
+  fpUnlockedSub: { color: "#777", fontSize: 12, marginTop: 2, lineHeight: 17 },
+  fpUnlockedNote: { color: "#555", fontSize: 11, lineHeight: 16 },
+
+  fpPhaseRow: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 12, borderWidth: 1, backgroundColor: "#0D0B18", padding: 12 },
+  fpPhaseIcon: { width: 36, height: 36, borderRadius: 18, alignItems: "center", justifyContent: "center" },
+  fpPhaseWeeks: { fontSize: 11, fontWeight: "800" },
+  fpPhaseTitle: { color: "#ccc", fontSize: 13, fontWeight: "700" },
+  fpPhaseTask: { color: "#666", fontSize: 12, marginTop: 2 },
 
   chadCard: { width: 140, borderRadius: 14, borderWidth: 1, borderColor: "#7C3AED44", overflow: "hidden", backgroundColor: "#14141A" },
   chadImg: { width: 140, height: 175, resizeMode: "cover" },
