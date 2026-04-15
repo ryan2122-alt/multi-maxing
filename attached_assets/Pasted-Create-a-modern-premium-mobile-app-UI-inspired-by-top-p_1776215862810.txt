@@ -1,0 +1,170 @@
+Create a modern, premium mobile app UI inspired by top-performing looksmax apps like UMAX.
+
+APP NAME: "Multi-Max"
+
+STYLE:
+- Dark mode only (black / deep charcoal background)
+- Neon accent colors (purple, amber, electric blue)
+- Glassmorphism + soft glow effects
+- Clean, minimal, high-status aesthetic (luxury + futuristic)
+- Smooth animations (fade, slide, pulse)
+
+MAIN FLOW:
+1. Face Scan → 2. Results → 3. Paywall → 4. 90-Day Plan Unlock
+
+-----------------------------------
+
+RESULTS SCREEN (MOST IMPORTANT)
+
+Design a high-converting results screen with:
+
+TOP SECTION (Hero Card):
+- Large score displayed (e.g. "6.3")
+- Arrow animation → "Potential: 7.8+"
+- Subtitle: "Your genetic ceiling can be improved"
+- Subtle glow behind score
+
+FACE PREVIEW:
+- Before image (user scan)
+- After image (enhanced version)
+- Slider or side-by-side comparison
+
+CATEGORY BREAKDOWN (Cards):
+Each category has:
+- Icon
+- Score bar (progress style)
+- Label
+
+Categories:
+- Jawline
+- Skin
+- Eyes
+- Hair
+- Symmetry
+- Body / Physique
+
+Use colored bars:
+- Red (low)
+- Yellow (mid)
+- Green (high)
+- Purple glow for premium feel
+
+-----------------------------------
+
+LOCKED PREMIUM SECTION
+
+Blurred / locked card with:
+- "Unlock Your Full Potential"
+- Show faint preview of:
+   • 90-Day Plan
+   • Peak Score
+   • Advanced Improvements
+
+Add lock icon + blur effect
+
+-----------------------------------
+
+CTA BUTTON (VERY IMPORTANT)
+
+Large glowing button:
+"Reveal My Potential"
+
+Subtext:
+"90-day roadmap • peak score • $5.99"
+
+Style:
+- Amber / gold gradient
+- Pulsing glow animation
+- Rounded corners
+- Looks clickable and premium
+
+-----------------------------------
+
+PAYWALL SCREEN (FULL SCREEN)
+
+Design a premium conversion-focused paywall:
+
+HEADER:
+- "Unlock Your Full Potential"
+- Show score improvement again (6.3 → 7.8+)
+
+MAIN SECTION:
+"Your 90-Day Transformation Plan"
+
+3 PHASE CARDS:
+
+Phase 1 (Weeks 1–4):
+🧱 Foundation
+- Mewing
+- Skin care basics (SPF)
+- Sleep optimization
+
+Phase 2 (Weeks 5–8):
+⚡ Acceleration
+- Retinol
+- Hair upgrade
+- Posture correction
+
+Phase 3 (Weeks 9–12):
+🏆 Peak Form
+- Advanced skin treatments
+- Style upgrade
+- Re-scan improvement
+
+Each phase:
+- Has icon
+- Colored border
+- Short bullet points
+
+-----------------------------------
+
+FEATURE LIST (ICONS ROW)
+
+Show 5 premium features:
+- Ceiling Score
+- Custom Roadmap
+- Category Max Scores
+- Daily Habits Tracker
+- Progress Benchmarks
+
+-----------------------------------
+
+FINAL CTA BUTTON
+
+"Get My 90-Day Plan • $5.99"
+
+- Bright amber glow
+- Slight pulsing animation
+- Sticky at bottom
+
+-----------------------------------
+
+AFTER PURCHASE
+
+Show success screen:
+"90-Day Plan Unlocked 🎉"
+
+Then update results screen to:
+- Replace locked card with full roadmap
+- Show all 3 phases expanded
+- Add "Track Progress" button
+
+-----------------------------------
+
+EXTRA DETAILS (IMPORTANT)
+
+- Add subtle motivational quotes:
+  "No excuses. Only results."
+  "Your potential is earned."
+  "Discipline creates attractiveness."
+
+- Add before/after transformation visuals
+- Use strong masculine, high-status design language
+- Everything should feel exclusive and premium
+
+-----------------------------------
+
+GOAL:
+
+Make the UI feel like a $1M/month app.
+Maximize conversion, dopamine, and perceived value.
