@@ -138,6 +138,18 @@ uri = "file://attached_assets/m-max-previews/preview_elite_result.png"
 type = "image"
 title = "generated_image"
 
+[[generated]]
+id = "Loq3Bp6gDhAdAi7xL_peL"
+uri = "file://attached_assets/m-max-previews/result_with_person.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "zoTZLN8AuCFeqPbQMqGgM"
+uri = "file://attached_assets/m-max-previews/result_no_person.png"
+type = "image"
+title = "generated_image"
+
 [[outputs]]
 id = "1vjQHr4CmMhdnMy7MEQYK"
 uri = "file://attached_assets/m-max-previews/preview_1_score.png"
@@ -173,3 +185,15 @@ id = "K0r7KEQgYwxYoYwy67Lj7"
 uri = "file://attached_assets/m-max-previews/preview_elite_result.png"
 type = "image"
 title = "Elite Tier Result — 9.4/10 with 9.9 Potential"
+
+[[outputs]]
+id = "NxotuXMtKm9Z1fNWkDlsy"
+uri = "file://attached_assets/m-max-previews/result_with_person.png"
+type = "image"
+title = "Result UI — With Person"
+
+[[outputs]]
+id = "UQn-fr1K_YwNz7_xbTr3Z"
+uri = "file://attached_assets/m-max-previews/result_no_person.png"
+type = "image"
+title = "Result UI — Without Person"
