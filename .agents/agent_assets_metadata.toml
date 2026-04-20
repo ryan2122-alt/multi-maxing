@@ -1,5 +1,4 @@
 uploads = []
-outputs = []
 
 [[generated]]
 id = "Ms7J73yf-ZY1Kqf0MmaIM"
@@ -102,3 +101,63 @@ id = "1H6WH-GpNhyy2xmTWOuQj"
 uri = "file://artifacts/m-max/assets/images/after_man.png"
 type = "image"
 title = "after transformation attractive man"
+
+[[generated]]
+id = "GHR07Oj8x8cKw4Tu3PzCC"
+uri = "file://attached_assets/m-max-previews/preview_1_score.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "7vhtAbvvpevJWavUkYM4q"
+uri = "file://attached_assets/m-max-previews/preview_2_categories.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "P-TFCQOm5wpoAjAIoQujc"
+uri = "file://attached_assets/m-max-previews/preview_3_plan.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "ilXgjb3jNgE_EbCvzpO-D"
+uri = "file://attached_assets/m-max-previews/preview_4_coach.png"
+type = "image"
+title = "generated_image"
+
+[[generated]]
+id = "xKHwTNzOqpQWCs7nWPcwT"
+uri = "file://attached_assets/m-max-previews/preview_5_gamification.png"
+type = "image"
+title = "generated_image"
+
+[[outputs]]
+id = "1vjQHr4CmMhdnMy7MEQYK"
+uri = "file://attached_assets/m-max-previews/preview_1_score.png"
+type = "image"
+title = "1. Know Your Score"
+
+[[outputs]]
+id = "0QdrOUKxPEpwXDyTJEhc-"
+uri = "file://attached_assets/m-max-previews/preview_2_categories.png"
+type = "image"
+title = "2. Rate Every Feature"
+
+[[outputs]]
+id = "As2mzWrpDTZfIa2BQrNWU"
+uri = "file://attached_assets/m-max-previews/preview_3_plan.png"
+type = "image"
+title = "3. 90-Day Roadmap"
+
+[[outputs]]
+id = "SXhP_d0OaFQ_aDp-f5F3m"
+uri = "file://attached_assets/m-max-previews/preview_4_coach.png"
+type = "image"
+title = "4. AI Coach"
+
+[[outputs]]
+id = "CoeENbBjp-bBFcsmuuvba"
+uri = "file://attached_assets/m-max-previews/preview_5_gamification.png"
+type = "image"
+title = "5. Level Up Your Life"
