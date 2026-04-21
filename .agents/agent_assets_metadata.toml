@@ -197,3 +197,63 @@ id = "UQn-fr1K_YwNz7_xbTr3Z"
 uri = "file://attached_assets/m-max-previews/result_no_person.png"
 type = "image"
 title = "Result UI — Without Person"
+
+[[outputs]]
+id = "PRbFCGAICXMW4fgwX5PFv"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.7/result_with_person_6.7.png"
+type = "image"
+title = "6.7\"/6.9\" — Result With Person (1290×2796)"
+
+[[outputs]]
+id = "DCvbbGV7TcihJRtaCkLkO"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.7/result_no_person_6.7.png"
+type = "image"
+title = "6.7\"/6.9\" — Result UI No Person (1290×2796)"
+
+[[outputs]]
+id = "VcYpeM7mjgePnwtnx2EqM"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.7/preview_elite_result_6.7.png"
+type = "image"
+title = "6.7\"/6.9\" — Elite Tier Result (1290×2796)"
+
+[[outputs]]
+id = "hRErv7NH7bIQhH3Ewt7Bl"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.7/preview_1_score_6.7.png"
+type = "image"
+title = "6.7\"/6.9\" — Know Your Score (1290×2796)"
+
+[[outputs]]
+id = "ueo-x-R1ZZ8tq9LIirg5a"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.7/preview_2_categories_6.7.png"
+type = "image"
+title = "6.7\"/6.9\" — Rate Every Feature (1290×2796)"
+
+[[outputs]]
+id = "1wyIPBEuouH9pFKClFAw3"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.7/preview_3_plan_6.7.png"
+type = "image"
+title = "6.7\"/6.9\" — 90-Day Roadmap (1290×2796)"
+
+[[outputs]]
+id = "-8N9YajqaHEcoAGiUhUCs"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.7/preview_4_coach_6.7.png"
+type = "image"
+title = "6.7\"/6.9\" — AI Coach (1290×2796)"
+
+[[outputs]]
+id = "-nOFufxHBOro53Px0UO41"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.7/preview_5_gamification_6.7.png"
+type = "image"
+title = "6.7\"/6.9\" — Level Up Your Life (1290×2796)"
+
+[[outputs]]
+id = "PT57lL5nP9Y4tFyFuachW"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.5/result_with_person_6.5.png"
+type = "image"
+title = "6.5\" — Result With Person (1242×2688)"
+
+[[outputs]]
+id = "kZN0TKmGIP-L4sfOPL7rH"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.5/result_no_person_6.5.png"
+type = "image"
+title = "6.5\" — Result UI No Person (1242×2688)"
