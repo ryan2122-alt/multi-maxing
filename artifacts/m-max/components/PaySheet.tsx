@@ -3,6 +3,7 @@ import * as Haptics from "expo-haptics";
 import React, { useEffect, useRef, useState } from "react";
 import { Alert, Animated, Modal, Pressable, StyleSheet, Text, View } from "react-native";
 
+import { SubscriptionDisclosure } from "@/components/SubscriptionDisclosure";
 import { useApp } from "@/context/AppContext";
 import { IAPCancelledError, IAPUnavailableError, iapService, ProductId } from "@/services/iap";
 
@@ -126,6 +127,8 @@ export function PaySheet({ visible, price, label, productId, accentColor = "#A85
               <Pressable onPress={handleRestore} style={styles.restoreBtn} disabled={purchasing || restoring}>
                 <Text style={styles.restoreText}>{restoring ? "Restoring…" : "Restore Purchases"}</Text>
               </Pressable>
+
+              <SubscriptionDisclosure variant="subscription" accentColor="#A855F7" />
 
               <Pressable onPress={onCancel} style={styles.cancelBtn} disabled={purchasing || restoring}>
                 <Text style={styles.cancelText}>Not now</Text>

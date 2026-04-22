@@ -21,6 +21,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { SubscriptionDisclosure } from "@/components/SubscriptionDisclosure";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import { IAPCancelledError, IAPUnavailableError, iapService, PRODUCT_IDS } from "@/services/iap";

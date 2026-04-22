@@ -2,9 +2,10 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React, { useState } from "react";
-import { Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
+import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { openManageSubscriptions, openPrivacy, openTerms } from "@/config/legal";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import { XPBar } from "@/components/XPBar";
@@ -27,8 +28,44 @@ const mbs = StyleSheet.create({
 export function ProgressScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { state } = useApp();
+  const { state, restorePurchases, resetState } = useApp();
   const [showPaywall, setShowPaywall] = useState(false);
+  const [restoring, setRestoring] = useState(false);
+
+  const handleRestore = async () => {
+    if (restoring) return;
+    setRestoring(true);
+    try {
+      const e = await restorePurchases();
+      const any = e.isPro || e.isMultiMaxPro || e.isFullPotential;
+      Alert.alert(
+        any ? "Purchases Restored" : "Nothing to Restore",
+        any ? "Your previous purchases have been restored." : "We couldn't find any previous purchases on this Apple ID."
+      );
+    } catch {
+      Alert.alert("Restore Failed", "Please check your connection and try again.");
+    } finally {
+      setRestoring(false);
+    }
+  };
+
+  const handleResetData = () => {
+    Alert.alert(
+      "Reset App Data?",
+      "This permanently clears your scan history, level, XP, streaks, badges, and habits stored on this device. Your purchases are kept (managed by Apple).",
+      [
+        { text: "Cancel", style: "cancel" },
+        {
+          text: "Reset",
+          style: "destructive",
+          onPress: async () => {
+            await resetState?.();
+            Alert.alert("Done", "Your local data has been cleared.");
+          },
+        },
+      ]
+    );
+  };
 
   const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
   const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
@@ -176,6 +213,24 @@ export function ProgressScreen() {
           <Text style={styles.firstScanText}>Start Your First Scan</Text>
         </Pressable>
       )}
+
+      <View style={styles.section}>
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Account & Privacy</Text>
+        <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <SettingsRow icon="refresh-cw" label={restoring ? "Restoring…" : "Restore Purchases"} onPress={handleRestore} disabled={restoring} colors={colors} />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <SettingsRow icon="credit-card" label="Manage Subscription" onPress={openManageSubscriptions} colors={colors} />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <SettingsRow icon="shield" label="Privacy Policy" onPress={openPrivacy} colors={colors} />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <SettingsRow icon="file-text" label="Terms of Use" onPress={openTerms} colors={colors} />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <SettingsRow icon="trash-2" label="Reset App Data" onPress={handleResetData} colors={colors} destructive />
+        </View>
+        <Text style={[styles.privacyFootnote, { color: colors.mutedForeground }]}>
+          Face data is used only for AI analysis and is not stored or shared. All scores and history are saved on your device only.
+        </Text>
+      </View>
     </ScrollView>
     <PaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
     </>
@@ -223,4 +278,33 @@ const styles = StyleSheet.create({
   badgeDesc: { fontSize: 11, textAlign: "center", lineHeight: 15 },
   firstScanBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 16, padding: 18, marginTop: 8 },
   firstScanText: { color: "#fff", fontSize: 16, fontWeight: "700" },
+  settingsCard: { borderRadius: 16, borderWidth: 1, overflow: "hidden" },
+  settingsRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
+  settingsLabel: { flex: 1, fontSize: 15, fontWeight: "600" },
+  divider: { height: StyleSheet.hairlineWidth, marginLeft: 50 },
+  privacyFootnote: { fontSize: 12, lineHeight: 17, paddingHorizontal: 4 },
 });
+
+function SettingsRow({
+  icon, label, onPress, colors, disabled, destructive,
+}: {
+  icon: keyof typeof Feather.glyphMap;
+  label: string;
+  onPress: () => void;
+  colors: ReturnType<typeof useColors>;
+  disabled?: boolean;
+  destructive?: boolean;
+}) {
+  const tone = destructive ? "#EF4444" : colors.foreground;
+  return (
+    <Pressable
+      onPress={onPress}
+      disabled={disabled}
+      style={({ pressed }) => [styles.settingsRow, { opacity: disabled ? 0.5 : pressed ? 0.7 : 1 }]}
+    >
+      <Feather name={icon} size={18} color={tone} />
+      <Text style={[styles.settingsLabel, { color: tone }]}>{label}</Text>
+      <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
+    </Pressable>
+  );
+}

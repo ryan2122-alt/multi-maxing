@@ -19,6 +19,7 @@ import Animated, {
 } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
+import { SubscriptionDisclosure } from "@/components/SubscriptionDisclosure";
 import { useApp } from "@/context/AppContext";
 import { IAPCancelledError, IAPUnavailableError, iapService, PRODUCT_IDS } from "@/services/iap";
 
@@ -296,9 +297,7 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
                 <Text style={styles.restoreText}>{restoring ? "Restoring…" : "Restore Purchases"}</Text>
               </Pressable>
 
-              <Text style={styles.legalText}>
-                Subscriptions auto-renew via your Apple ID until cancelled at least 24h before the period ends. Manage or cancel in App Store Settings. Face data is used only for AI analysis and is not stored or shared.
-              </Text>
+              <SubscriptionDisclosure variant="subscription" accentColor="#A855F7" />
 
               <Pressable onPress={onClose}>
                 <Text style={styles.skipText}>Maybe later</Text>

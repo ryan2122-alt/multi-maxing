@@ -177,6 +177,7 @@ interface AppContextType {
   applyEntitlements: (e: Entitlements) => void;
   restorePurchases: () => Promise<Entitlements>;
   refreshEntitlements: () => Promise<void>;
+  resetState: () => Promise<void>;
   canScan: () => boolean;
 }
 
@@ -376,6 +377,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     }
   }, [save]);
 
+  const resetState = useCallback(async () => {
+    await AsyncStorage.removeItem(STORAGE_KEY);
+    setState({
+      ...DEFAULT_STATE,
+      isPro: state.isPro,
+      isMultiMaxPro: state.isMultiMaxPro,
+      isFullPotential: state.isFullPotential,
+    });
+  }, [state.isPro, state.isMultiMaxPro, state.isFullPotential]);
+
   const restorePurchases = useCallback(async (): Promise<Entitlements> => {
     const e = await iapService.restorePurchases();
     setState((prev) => {
@@ -403,7 +414,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   if (!loaded) return null;
 
   return (
-    <AppContext.Provider value={{ state, addScan, completeHabit, completePlanTask, updateUsername, getLatestScan, applyEntitlements, restorePurchases, refreshEntitlements, canScan }}>
+    <AppContext.Provider value={{ state, addScan, completeHabit, completePlanTask, updateUsername, getLatestScan, applyEntitlements, restorePurchases, refreshEntitlements, resetState, canScan }}>
       {children}
     </AppContext.Provider>
   );

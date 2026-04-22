@@ -21,6 +21,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
+import { SubscriptionDisclosure } from "@/components/SubscriptionDisclosure";
 import { useApp } from "@/context/AppContext";
 import { IAPCancelledError, IAPUnavailableError, iapService, PRODUCT_IDS } from "@/services/iap";
 
@@ -282,7 +283,7 @@ export function FullPotentialPaywallScreen({ visible, onClose, currentScore }: P
               </Pressable>
 
               <Text style={styles.fine}>One-time · No subscription · Instant access</Text>
-              <Text style={styles.fine}>Face data is used only for AI analysis and is not stored or shared.</Text>
+              <SubscriptionDisclosure variant="oneTime" accentColor="#F59E0B" />
             </ScrollView>
           )}
         </RNAnimated.View>
