@@ -57,6 +57,7 @@
   },
   "dependencies": {
     "expo-camera": "^17.0.10",
-    "expo-face-detector": "^13.0.2"
+    "expo-face-detector": "^13.0.2",
+    "expo-iap": "^4.2.1"
   }
 }

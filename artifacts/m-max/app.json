@@ -16,15 +16,16 @@
       "backgroundColor": "#0A0A0F"
     },
     "ios": {
-      "supportsTablet": false,
+      "supportsTablet": true,
       "bundleIdentifier": "com.mmax.looksmaxxing",
-      "buildNumber": "1",
+      "buildNumber": "2",
       "infoPlist": {
-        "NSCameraUsageDescription": "M-Max uses your camera to capture front face and side profile photos for AI-powered face analysis. Photos are processed entirely on-device and never uploaded.",
-        "NSPhotoLibraryUsageDescription": "M-Max may access your photo library to save your scan results and progress photos.",
-        "NSPhotoLibraryAddUsageDescription": "M-Max saves your scan results to your photo library.",
+        "NSCameraUsageDescription": "M-Max uses your camera to capture front and side face photos for on-device AI analysis. Face data is used only for AI analysis and is not stored or shared.",
+        "NSPhotoLibraryUsageDescription": "M-Max may access your photo library only to save scan results you choose to export. Photos are not shared.",
+        "NSPhotoLibraryAddUsageDescription": "M-Max saves only the scan results you choose to export to your photo library.",
         "NSMicrophoneUsageDescription": "M-Max does not use your microphone.",
-        "UIRequiresFullScreen": true,
+        "ITSAppUsesNonExemptEncryption": false,
+        "UIRequiresFullScreen": false,
         "UIStatusBarStyle": "UIStatusBarStyleLightContent"
       },
       "privacyManifests": {
@@ -69,11 +70,12 @@
       [
         "expo-camera",
         {
-          "cameraPermission": "M-Max uses your camera to capture front face and side profile photos for AI-powered face analysis. Photos are processed entirely on-device and never uploaded.",
+          "cameraPermission": "M-Max uses your camera to capture front and side face photos for on-device AI analysis. Face data is used only for AI analysis and is not stored or shared.",
           "microphonePermission": false,
           "recordAudioAndroid": false
         }
-      ]
+      ],
+      "expo-iap"
     ],
     "experiments": {
       "typedRoutes": true,

@@ -2,6 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useRef, useState } from "react";
 import {
+  Alert,
   Animated as RNAnimated,
   Dimensions,
   Modal,
@@ -22,6 +23,7 @@ import Animated, {
 
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import { IAPCancelledError, IAPUnavailableError, iapService, PRODUCT_IDS } from "@/services/iap";
 
 const { height: SCREEN_H } = Dimensions.get("window");
 
@@ -66,8 +68,9 @@ interface Props {
 
 export function CoachPaywallScreen({ visible, onClose }: Props) {
   const colors = useColors();
-  const { unlockMultiMaxPro } = useApp();
+  const { applyEntitlements, restorePurchases } = useApp();
   const [purchasing, setPurchasing] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [success, setSuccess] = useState(false);
   const slideY = useRef(new RNAnimated.Value(SCREEN_H)).current;
   const successScale = useRef(new RNAnimated.Value(0)).current;
@@ -94,17 +97,46 @@ export function CoachPaywallScreen({ visible, onClose }: Props) {
     }
   }, [visible, slideY]);
 
-  const handleSubscribe = () => {
+  const handleSubscribe = async () => {
+    if (purchasing || restoring) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     setPurchasing(true);
-    setTimeout(() => {
-      unlockMultiMaxPro();
+    try {
+      const e = await iapService.purchase(PRODUCT_IDS.coachPlanMonthly);
+      applyEntitlements(e);
       setPurchasing(false);
       setSuccess(true);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       RNAnimated.spring(successScale, { toValue: 1, useNativeDriver: true, tension: 70, friction: 7 }).start();
       setTimeout(onClose, 1800);
-    }, 1600);
+    } catch (err: any) {
+      setPurchasing(false);
+      if (err instanceof IAPCancelledError) return;
+      if (err instanceof IAPUnavailableError) Alert.alert("Not available", err.message);
+      else Alert.alert("Purchase failed", err?.message ?? "Please try again later.");
+    }
+  };
+
+  const handleRestore = async () => {
+    if (purchasing || restoring) return;
+    setRestoring(true);
+    try {
+      const e = await restorePurchases();
+      setRestoring(false);
+      const any = e.isPro || e.isMultiMaxPro || e.isFullPotential;
+      if (any) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        Alert.alert("Purchases restored", "Your previous purchases have been restored.", [
+          { text: "OK", onPress: onClose },
+        ]);
+      } else {
+        Alert.alert("Nothing to restore", "We couldn't find any previous purchases on this Apple ID.");
+      }
+    } catch (err: any) {
+      setRestoring(false);
+      if (err instanceof IAPUnavailableError) Alert.alert("Not available", err.message);
+      else Alert.alert("Restore failed", err?.message ?? "Please try again later.");
+    }
   };
 
   return (

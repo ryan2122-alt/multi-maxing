@@ -2,6 +2,7 @@ import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
 import React, { useEffect, useRef, useState } from "react";
 import {
+  Alert,
   Animated as RNAnimated,
   Dimensions,
   Modal,
@@ -21,6 +22,7 @@ import Animated, {
 } from "react-native-reanimated";
 
 import { useApp } from "@/context/AppContext";
+import { IAPCancelledError, IAPUnavailableError, iapService, PRODUCT_IDS } from "@/services/iap";
 
 const { height: SCREEN_H } = Dimensions.get("window");
 const ACCENT = "#F59E0B";
@@ -116,8 +118,9 @@ interface Props {
 }
 
 export function FullPotentialPaywallScreen({ visible, onClose, currentScore }: Props) {
-  const { unlockFullPotential } = useApp();
+  const { applyEntitlements, restorePurchases } = useApp();
   const [purchasing, setPurchasing] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [success, setSuccess] = useState(false);
   const slideY = useRef(new RNAnimated.Value(SCREEN_H)).current;
   const successScale = useRef(new RNAnimated.Value(0)).current;
@@ -134,17 +137,46 @@ export function FullPotentialPaywallScreen({ visible, onClose, currentScore }: P
     }
   }, [visible]);
 
-  const handlePurchase = () => {
+  const handlePurchase = async () => {
+    if (purchasing || restoring) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     setPurchasing(true);
-    setTimeout(() => {
-      unlockFullPotential();
+    try {
+      const e = await iapService.purchase(PRODUCT_IDS.fullPotentialLifetime);
+      applyEntitlements(e);
       setPurchasing(false);
       setSuccess(true);
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       RNAnimated.spring(successScale, { toValue: 1, useNativeDriver: true, tension: 70, friction: 7 }).start();
       setTimeout(onClose, 2200);
-    }, 1400);
+    } catch (err: any) {
+      setPurchasing(false);
+      if (err instanceof IAPCancelledError) return;
+      if (err instanceof IAPUnavailableError) Alert.alert("Not available", err.message);
+      else Alert.alert("Purchase failed", err?.message ?? "Please try again later.");
+    }
+  };
+
+  const handleRestore = async () => {
+    if (purchasing || restoring) return;
+    setRestoring(true);
+    try {
+      const e = await restorePurchases();
+      setRestoring(false);
+      const any = e.isPro || e.isMultiMaxPro || e.isFullPotential;
+      if (any) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        Alert.alert("Purchases restored", "Your previous purchases have been restored.", [
+          { text: "OK", onPress: onClose },
+        ]);
+      } else {
+        Alert.alert("Nothing to restore", "We couldn't find any previous purchases on this Apple ID.");
+      }
+    } catch (err: any) {
+      setRestoring(false);
+      if (err instanceof IAPUnavailableError) Alert.alert("Not available", err.message);
+      else Alert.alert("Restore failed", err?.message ?? "Please try again later.");
+    }
   };
 
   return (
@@ -245,7 +277,12 @@ export function FullPotentialPaywallScreen({ visible, onClose, currentScore }: P
 
               <PayButton onPress={handlePurchase} purchasing={purchasing} />
 
+              <Pressable onPress={handleRestore} disabled={purchasing || restoring}>
+                <Text style={styles.restoreText}>{restoring ? "Restoring…" : "Restore Purchases"}</Text>
+              </Pressable>
+
               <Text style={styles.fine}>One-time · No subscription · Instant access</Text>
+              <Text style={styles.fine}>Face data is used only for AI analysis and is not stored or shared.</Text>
             </ScrollView>
           )}
         </RNAnimated.View>
@@ -309,6 +346,7 @@ const styles = StyleSheet.create({
   fine: { fontSize: 12, color: "#555" },
 
   successBox: { height: 340, alignItems: "center", justifyContent: "center", gap: 16, padding: 32 },
+  restoreText: { color: "#F59E0B", fontSize: 13, fontWeight: "700", textAlign: "center", paddingVertical: 4 },
   successEmoji: { fontSize: 72 },
   successTitle: { color: "#fff", fontSize: 24, fontWeight: "900", textAlign: "center" },
   successSub: { color: "#888", fontSize: 15, textAlign: "center", lineHeight: 22 },

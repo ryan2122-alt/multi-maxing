@@ -3,6 +3,7 @@ import * as Haptics from "expo-haptics";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
+  Alert,
   Modal,
   Platform,
   Pressable,
@@ -19,6 +20,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { useApp } from "@/context/AppContext";
+import { IAPCancelledError, IAPUnavailableError, iapService, PRODUCT_IDS } from "@/services/iap";
 
 const SCAN_FEATURES = [
   { icon: "camera" as const, text: "Unlimited face scans" },
@@ -41,9 +43,10 @@ interface PaywallScreenProps {
 
 export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
   const insets = useSafeAreaInsets();
-  const { unlockPro, unlockAllAccess } = useApp();
+  const { applyEntitlements, restorePurchases } = useApp();
   const [selected, setSelected] = useState<"scan" | "all">("all");
   const [loading, setLoading] = useState(false);
+  const [restoring, setRestoring] = useState(false);
   const [success, setSuccess] = useState(false);
 
   const slideY = useSharedValue(900);
@@ -63,25 +66,56 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
   const sheetStyle = useAnimatedStyle(() => ({ transform: [{ translateY: slideY.value }] }));
   const successStyle = useAnimatedStyle(() => ({ transform: [{ scale: successScale.value }], opacity: successScale.value }));
 
-  const handlePurchase = () => {
-    if (loading) return;
+  const handlePurchase = async () => {
+    if (loading || restoring) return;
     Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Heavy);
     setLoading(true);
-    setTimeout(() => {
+    const productId = selected === "all" ? PRODUCT_IDS.allAccessYearly : PRODUCT_IDS.scanWeekly;
+    try {
+      const entitlements = await iapService.purchase(productId);
+      applyEntitlements(entitlements);
       setLoading(false);
       setSuccess(true);
       successScale.value = withSpring(1, { damping: 12 });
-      if (selected === "all") {
-        unlockAllAccess();
-      } else {
-        unlockPro();
-      }
       Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
       setTimeout(() => {
         onClose();
         router.push("/(tabs)/scan");
       }, 1800);
-    }, 1400);
+    } catch (err: any) {
+      setLoading(false);
+      if (err instanceof IAPCancelledError) return;
+      if (err instanceof IAPUnavailableError) {
+        Alert.alert("Not available", err.message);
+      } else {
+        Alert.alert("Purchase failed", err?.message ?? "Please try again later.");
+      }
+    }
+  };
+
+  const handleRestore = async () => {
+    if (loading || restoring) return;
+    setRestoring(true);
+    try {
+      const e = await restorePurchases();
+      setRestoring(false);
+      const any = e.isPro || e.isMultiMaxPro || e.isFullPotential;
+      if (any) {
+        Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
+        Alert.alert("Purchases restored", "Your previous purchases have been restored.", [
+          { text: "OK", onPress: () => { onClose(); router.push("/(tabs)/scan"); } },
+        ]);
+      } else {
+        Alert.alert("Nothing to restore", "We couldn't find any previous purchases on this Apple ID.");
+      }
+    } catch (err: any) {
+      setRestoring(false);
+      if (err instanceof IAPUnavailableError) {
+        Alert.alert("Not available", err.message);
+      } else {
+        Alert.alert("Restore failed", err?.message ?? "Please try again later.");
+      }
+    }
   };
 
   const isAll = selected === "all";
@@ -258,6 +292,14 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
                 </View>
               </View>
 
+              <Pressable onPress={handleRestore} disabled={loading || restoring}>
+                <Text style={styles.restoreText}>{restoring ? "Restoring…" : "Restore Purchases"}</Text>
+              </Pressable>
+
+              <Text style={styles.legalText}>
+                Subscriptions auto-renew via your Apple ID until cancelled at least 24h before the period ends. Manage or cancel in App Store Settings. Face data is used only for AI analysis and is not stored or shared.
+              </Text>
+
               <Pressable onPress={onClose}>
                 <Text style={styles.skipText}>Maybe later</Text>
               </Pressable>
@@ -312,4 +354,6 @@ const styles = StyleSheet.create({
   trustText: { color: "rgba(255,255,255,0.35)", fontSize: 11, fontWeight: "600" },
   trustDot: { color: "rgba(255,255,255,0.2)", fontSize: 12 },
   skipText: { color: "rgba(255,255,255,0.3)", fontSize: 13, fontWeight: "600", textDecorationLine: "underline" },
+  restoreText: { color: "#A855F7", fontSize: 13, fontWeight: "700" },
+  legalText: { color: "rgba(255,255,255,0.35)", fontSize: 10, lineHeight: 14, textAlign: "center", paddingHorizontal: 8 },
 });

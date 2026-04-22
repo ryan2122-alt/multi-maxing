@@ -25,6 +25,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/context/AppContext";
 import { CoachPaywallScreen } from "@/screens/CoachPaywallScreen";
 import { PaySheet } from "@/components/PaySheet";
+import { PRODUCT_IDS } from "@/services/iap";
 import { QuoteCard } from "@/components/QuoteCard";
 import { SlideToUnlock } from "@/components/SlideToUnlock";
 import { useColors } from "@/hooks/useColors";
@@ -199,7 +200,7 @@ function TipCard({ tip, accent, index }: { tip: Goal["tips"][0]; accent: string;
 export function CoachScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { state, getLatestScan, unlockMultiMaxPro } = useApp();
+  const { state, getLatestScan } = useApp();
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showPaywall, setShowPaywall] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -315,7 +316,8 @@ export function CoachScreen() {
           price="$4.99"
           label="Coach + Plan Bundle"
           accentColor="#A855F7"
-          onConfirm={() => { setShowConfirm(false); unlockMultiMaxPro(); }}
+          productId={PRODUCT_IDS.coachPlanMonthly}
+          onConfirm={() => setShowConfirm(false)}
           onCancel={() => setShowConfirm(false)}
         />
         <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />

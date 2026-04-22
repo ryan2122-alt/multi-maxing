@@ -6,6 +6,7 @@ import React, { useEffect, useRef, useState } from "react";
 import {
   ActivityIndicator,
   Image,
+  Linking,
   Platform,
   Pressable,
   ScrollView,
@@ -493,6 +494,18 @@ export function ScanScreen() {
   const insets = useSafeAreaInsets();
   const { addScan, canScan, state } = useApp();
   const [permission, requestPermission] = useCameraPermissions();
+  const askedOnceRef = useRef(false);
+
+  useEffect(() => {
+    if (Platform.OS === "web") return;
+    if (!permission) return;
+    if (askedOnceRef.current) return;
+    if (!permission.granted && permission.canAskAgain) {
+      askedOnceRef.current = true;
+      requestPermission();
+    }
+  }, [permission, requestPermission]);
+
   const cameraRef = useRef<CameraView>(null);
   const [capturing, setCapturing] = useState(false);
   const [analyzing, setAnalyzing] = useState(false);
@@ -650,24 +663,30 @@ export function ScanScreen() {
   }
 
   if (!permission.granted) {
+    // Permission not yet granted. iOS system prompt has already been triggered
+    // automatically (see useEffect above) on first mount. If the user denied,
+    // we cannot re-prompt — only show a fallback that opens system Settings.
+    if (permission.canAskAgain) {
+      return (
+        <View style={[styles.permContainer, { backgroundColor: colors.background, paddingTop: topPad + 40 }]}>
+          <ActivityIndicator color={colors.primary} />
+        </View>
+      );
+    }
     return (
       <View style={[styles.permContainer, { backgroundColor: colors.background, paddingTop: topPad + 60, paddingBottom: botPad }]}>
         <View style={[styles.permIcon, { backgroundColor: colors.primary + "20", borderColor: colors.primary + "40" }]}>
-          <Feather name="camera" size={44} color={colors.primary} />
+          <Feather name="camera-off" size={44} color={colors.primary} />
         </View>
-        <Text style={[styles.permTitle, { color: colors.foreground }]}>Camera Access Needed</Text>
+        <Text style={[styles.permTitle, { color: colors.foreground }]}>Camera is off for M-Max</Text>
         <Text style={[styles.permBody, { color: colors.mutedForeground }]}>
-          M-Max uses your camera for the front face and side profile photos. Photos are processed on-device and never uploaded.
+          To run a face scan, enable camera access for M-Max in iOS Settings. Face data is used only for AI analysis and is not stored or shared.
         </Text>
-        <View style={[styles.privacyNote, { backgroundColor: colors.secondary, borderColor: colors.border }]}>
-          <Feather name="shield" size={14} color={colors.success} />
-          <Text style={[styles.privacyText, { color: colors.mutedForeground }]}>On-device · No cloud upload · 100% private</Text>
-        </View>
         <Pressable
           style={({ pressed }) => [styles.permBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
-          onPress={requestPermission}
+          onPress={() => Linking.openSettings()}
         >
-          <Text style={[styles.permBtnText, { color: colors.primaryForeground }]}>Allow Camera Access</Text>
+          <Text style={[styles.permBtnText, { color: colors.primaryForeground }]}>Enable in Settings</Text>
         </Pressable>
       </View>
     );

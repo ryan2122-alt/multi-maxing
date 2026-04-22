@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/context/AppContext";
 import { CoachPaywallScreen } from "@/screens/CoachPaywallScreen";
 import { PaySheet } from "@/components/PaySheet";
+import { PRODUCT_IDS } from "@/services/iap";
 import { QuoteCard } from "@/components/QuoteCard";
 import { SlideToUnlock } from "@/components/SlideToUnlock";
 import { useColors } from "@/hooks/useColors";
@@ -284,7 +285,7 @@ function HabitCard({ habit, onComplete }: {
 export function PlanScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { state, completeHabit, completePlanTask, unlockMultiMaxPro } = useApp();
+  const { state, completeHabit, completePlanTask } = useApp();
   const [activeDay] = useState(new Date().getDay());
   const [showPaywall, setShowPaywall] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -348,7 +349,8 @@ export function PlanScreen() {
           price="$4.99"
           label="Coach + Plan Bundle"
           accentColor="#A855F7"
-          onConfirm={() => { setShowConfirm(false); unlockMultiMaxPro(); }}
+          productId={PRODUCT_IDS.coachPlanMonthly}
+          onConfirm={() => setShowConfirm(false)}
           onCancel={() => setShowConfirm(false)}
         />
         <CoachPaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />

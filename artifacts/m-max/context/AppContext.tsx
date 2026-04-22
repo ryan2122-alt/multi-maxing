@@ -1,6 +1,8 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
+import { Entitlements, iapService } from "@/services/iap";
+
 export interface CategoryScore {
   symmetry: number;
   jawline: number;
@@ -172,10 +174,9 @@ interface AppContextType {
   completePlanTask: (id: string, xp: number) => void;
   updateUsername: (name: string) => void;
   getLatestScan: () => ScanResult | null;
-  unlockPro: () => void;
-  unlockMultiMaxPro: () => void;
-  unlockFullPotential: () => void;
-  unlockAllAccess: () => void;
+  applyEntitlements: (e: Entitlements) => void;
+  restorePurchases: () => Promise<Entitlements>;
+  refreshEntitlements: () => Promise<void>;
   canScan: () => boolean;
 }
 
@@ -343,37 +344,57 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return state.scanHistory[0] ?? null;
   }, [state.scanHistory]);
 
-  const unlockPro = useCallback(() => {
+  const applyEntitlements = useCallback((e: Entitlements) => {
     setState((prev) => {
-      const updated = { ...prev, isPro: true };
+      const updated: AppState = {
+        ...prev,
+        isPro: prev.isPro || e.isPro,
+        isMultiMaxPro: prev.isMultiMaxPro || e.isMultiMaxPro,
+        isFullPotential: prev.isFullPotential || e.isFullPotential,
+      };
       save(updated);
       return updated;
     });
   }, [save]);
 
-  const unlockMultiMaxPro = useCallback(() => {
-    setState((prev) => {
-      const updated = { ...prev, isMultiMaxPro: true };
-      save(updated);
-      return updated;
-    });
+  const refreshEntitlements = useCallback(async () => {
+    if (!iapService.isAvailable()) return;
+    try {
+      const e = await iapService.getEntitlements();
+      setState((prev) => {
+        const updated: AppState = {
+          ...prev,
+          isPro: e.isPro,
+          isMultiMaxPro: e.isMultiMaxPro,
+          isFullPotential: e.isFullPotential,
+        };
+        save(updated);
+        return updated;
+      });
+    } catch {
+      /* leave existing locally-cached entitlements alone */
+    }
   }, [save]);
 
-  const unlockFullPotential = useCallback(() => {
+  const restorePurchases = useCallback(async (): Promise<Entitlements> => {
+    const e = await iapService.restorePurchases();
     setState((prev) => {
-      const updated = { ...prev, isFullPotential: true };
+      const updated: AppState = {
+        ...prev,
+        isPro: e.isPro,
+        isMultiMaxPro: e.isMultiMaxPro,
+        isFullPotential: e.isFullPotential,
+      };
       save(updated);
       return updated;
     });
+    return e;
   }, [save]);
 
-  const unlockAllAccess = useCallback(() => {
-    setState((prev) => {
-      const updated = { ...prev, isPro: true, isMultiMaxPro: true, isFullPotential: true };
-      save(updated);
-      return updated;
-    });
-  }, [save]);
+  useEffect(() => {
+    if (!loaded) return;
+    refreshEntitlements();
+  }, [loaded, refreshEntitlements]);
 
   const canScan = useCallback(() => {
     return state.isPro;
@@ -382,7 +403,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   if (!loaded) return null;
 
   return (
-    <AppContext.Provider value={{ state, addScan, completeHabit, completePlanTask, updateUsername, getLatestScan, unlockPro, unlockMultiMaxPro, unlockFullPotential, unlockAllAccess, canScan }}>
+    <AppContext.Provider value={{ state, addScan, completeHabit, completePlanTask, updateUsername, getLatestScan, applyEntitlements, restorePurchases, refreshEntitlements, canScan }}>
       {children}
     </AppContext.Provider>
   );
