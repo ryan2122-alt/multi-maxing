@@ -136,9 +136,65 @@ async function finishIfNeeded(m: any, purchase: any) {
   }
 }
 
+export interface ProductInfo {
+  productId: string;
+  price: string;
+  currency: string;
+  title: string;
+  description: string;
+}
+
+function normalizeProduct(p: any): ProductInfo | null {
+  if (!p) return null;
+  const productId = p.productId ?? p.id ?? p.sku;
+  if (typeof productId !== "string") return null;
+  const price =
+    p.displayPrice ??
+    p.localizedPrice ??
+    p.priceString ??
+    (typeof p.price === "number" ? `${p.currency ?? "$"}${p.price.toFixed(2)}` : p.price) ??
+    "";
+  return {
+    productId,
+    price: typeof price === "string" ? price : "",
+    currency: p.currency ?? p.priceCurrencyCode ?? "USD",
+    title: p.title ?? p.name ?? "",
+    description: p.description ?? "",
+  };
+}
+
 export const iapService = {
   isAvailable(): boolean {
     return isNative();
+  },
+
+  async getProducts(): Promise<Record<string, ProductInfo>> {
+    if (!isNative()) return {};
+    try {
+      const m = await ensureConnected();
+      let raw: any[] = [];
+      if (typeof m.fetchProducts === "function") {
+        try {
+          raw = await m.fetchProducts({ skus: ALL_PRODUCT_IDS, type: "all" });
+        } catch {
+          /* ignore */
+        }
+      } else if (typeof m.getProducts === "function") {
+        try {
+          raw = await m.getProducts({ skus: ALL_PRODUCT_IDS });
+        } catch {
+          /* ignore */
+        }
+      }
+      const out: Record<string, ProductInfo> = {};
+      for (const p of raw ?? []) {
+        const info = normalizeProduct(p);
+        if (info) out[info.productId] = info;
+      }
+      return out;
+    } catch {
+      return {};
+    }
   },
 
   async getEntitlements(): Promise<Entitlements> {

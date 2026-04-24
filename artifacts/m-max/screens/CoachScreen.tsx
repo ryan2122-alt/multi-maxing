@@ -25,6 +25,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/context/AppContext";
 import { CoachPaywallScreen } from "@/screens/CoachPaywallScreen";
 import { PaySheet } from "@/components/PaySheet";
+import { useProducts } from "@/hooks/useProducts";
 import { PRODUCT_IDS } from "@/services/iap";
 import { QuoteCard } from "@/components/QuoteCard";
 import { SlideToUnlock } from "@/components/SlideToUnlock";
@@ -201,6 +202,8 @@ export function CoachScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { state, getLatestScan } = useApp();
+  const { display } = useProducts();
+  const coachPrice = display(PRODUCT_IDS.coachPlanMonthly).price;
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [showPaywall, setShowPaywall] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -304,7 +307,7 @@ export function CoachScreen() {
               ))}
             </View>
             <SlideToUnlock
-              label="Slide to unlock · $4.99/mo"
+              label={`Slide to unlock · ${coachPrice}/mo`}
               accentColor="#A855F7"
               onSlideComplete={() => setShowConfirm(true)}
             />
@@ -313,7 +316,7 @@ export function CoachScreen() {
         </View>
         <PaySheet
           visible={showConfirm}
-          price="$4.99"
+          price={coachPrice}
           label="Coach + Plan Bundle"
           accentColor="#A855F7"
           productId={PRODUCT_IDS.coachPlanMonthly}
@@ -491,7 +494,7 @@ export function CoachScreen() {
             onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium); setShowPaywall(true); }}
           >
             <Feather name="unlock" size={16} color="#0D0B18" />
-            <Text style={styles.eliteCtaText}>Unlock Elite Coach — $3.99/mo</Text>
+            <Text style={styles.eliteCtaText}>Unlock Elite Coach</Text>
           </Pressable>
         </View>
       </ScrollView>

@@ -15,6 +15,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useApp } from "@/context/AppContext";
 import { CoachPaywallScreen } from "@/screens/CoachPaywallScreen";
 import { PaySheet } from "@/components/PaySheet";
+import { useProducts } from "@/hooks/useProducts";
 import { PRODUCT_IDS } from "@/services/iap";
 import { QuoteCard } from "@/components/QuoteCard";
 import { SlideToUnlock } from "@/components/SlideToUnlock";
@@ -286,6 +287,8 @@ export function PlanScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { state, completeHabit, completePlanTask } = useApp();
+  const { display } = useProducts();
+  const coachPrice = display(PRODUCT_IDS.coachPlanMonthly).price;
   const [activeDay] = useState(new Date().getDay());
   const [showPaywall, setShowPaywall] = useState(false);
   const [showConfirm, setShowConfirm] = useState(false);
@@ -340,13 +343,13 @@ export function PlanScreen() {
                 </View>
               ))}
             </View>
-            <SlideToUnlock label="Slide to unlock · $4.99/mo" accentColor="#A855F7" onSlideComplete={() => setShowConfirm(true)} />
+            <SlideToUnlock label={`Slide to unlock · ${coachPrice}/mo`} accentColor="#A855F7" onSlideComplete={() => setShowConfirm(true)} />
             <Text style={styles.lockedFine}>Coach + Plan bundle · Cancel anytime</Text>
           </Animated.View>
         </View>
         <PaySheet
           visible={showConfirm}
-          price="$4.99"
+          price={coachPrice}
           label="Coach + Plan Bundle"
           accentColor="#A855F7"
           productId={PRODUCT_IDS.coachPlanMonthly}

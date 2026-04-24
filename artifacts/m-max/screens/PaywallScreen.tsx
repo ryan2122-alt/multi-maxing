@@ -21,6 +21,7 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SubscriptionDisclosure } from "@/components/SubscriptionDisclosure";
 import { useApp } from "@/context/AppContext";
+import { useProducts } from "@/hooks/useProducts";
 import { IAPCancelledError, IAPUnavailableError, iapService, PRODUCT_IDS } from "@/services/iap";
 
 const SCAN_FEATURES = [
@@ -119,13 +120,17 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
     }
   };
 
+  const { display } = useProducts();
+  const scanPriceInfo = display(PRODUCT_IDS.scanWeekly);
+  const allPriceInfo = display(PRODUCT_IDS.allAccessYearly);
+
   const isAll = selected === "all";
   const accentColor = isAll ? "#F59E0B" : "#7C3AED";
   const btnLabel = loading
     ? "Processing..."
     : isAll
-    ? "Unlock Everything — $59.99/yr"
-    : "Unlock Scan Pro — $5.99/wk";
+    ? `Unlock Everything — ${allPriceInfo.price}/yr`
+    : `Unlock Scan Pro — ${scanPriceInfo.price}/wk`;
 
   return (
     <Modal visible={visible} transparent animationType="none" statusBarTranslucent onRequestClose={onClose}>
@@ -178,7 +183,7 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
                     <Text style={styles.cardDesc}>Unlimited scans, cancel anytime</Text>
                   </View>
                   <View style={styles.cardPriceCol}>
-                    <Text style={[styles.cardPrice, { color: selected === "scan" ? "#7C3AED" : "#fff" }]}>$5.99</Text>
+                    <Text style={[styles.cardPrice, { color: selected === "scan" ? "#7C3AED" : "#fff" }]}>{scanPriceInfo.price}</Text>
                     <Text style={styles.cardPricePer}>/ week</Text>
                   </View>
                 </View>
@@ -223,7 +228,7 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
                     <Text style={styles.cardDesc}>Everything, for a full year</Text>
                   </View>
                   <View style={styles.cardPriceCol}>
-                    <Text style={[styles.cardPrice, { color: selected === "all" ? "#F59E0B" : "#fff" }]}>$59.99</Text>
+                    <Text style={[styles.cardPrice, { color: selected === "all" ? "#F59E0B" : "#fff" }]}>{allPriceInfo.price}</Text>
                     <Text style={styles.cardPricePer}>/ year</Text>
                   </View>
                 </View>
@@ -241,7 +246,7 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
                 </View>
 
                 <View style={[styles.savingsPill, { backgroundColor: "#F59E0B22", borderColor: "#F59E0B44" }]}>
-                  <Text style={[styles.savingsText, { color: "#F59E0B" }]}>Just $1.15/wk vs $5.99 weekly · Best value</Text>
+                  <Text style={[styles.savingsText, { color: "#F59E0B" }]}>Best value vs weekly</Text>
                 </View>
 
                 {selected === "all" && (

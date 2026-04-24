@@ -24,6 +24,7 @@ import Animated, {
 import { SubscriptionDisclosure } from "@/components/SubscriptionDisclosure";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
+import { useProducts } from "@/hooks/useProducts";
 import { IAPCancelledError, IAPUnavailableError, iapService, PRODUCT_IDS } from "@/services/iap";
 
 const { height: SCREEN_H } = Dimensions.get("window");
@@ -70,6 +71,8 @@ interface Props {
 export function CoachPaywallScreen({ visible, onClose }: Props) {
   const colors = useColors();
   const { applyEntitlements, restorePurchases } = useApp();
+  const { display } = useProducts();
+  const coachPrice = display(PRODUCT_IDS.coachPlanMonthly).price;
   const [purchasing, setPurchasing] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -186,7 +189,7 @@ export function CoachPaywallScreen({ visible, onClose }: Props) {
 
               <View style={[styles.priceCard, { backgroundColor: ACCENT + "18", borderColor: ACCENT + "66" }]}>
                 <View style={styles.priceLeft}>
-                  <Text style={[styles.priceAmount, { color: "#fff" }]}>$4.99</Text>
+                  <Text style={[styles.priceAmount, { color: "#fff" }]}>{coachPrice}</Text>
                   <Text style={[styles.pricePer, { color: "#999" }]}> / month</Text>
                 </View>
                 <View style={[styles.bestValueTag, { backgroundColor: GOLD + "22", borderColor: GOLD + "55" }]}>
@@ -207,7 +210,7 @@ export function CoachPaywallScreen({ visible, onClose }: Props) {
                 ) : (
                   <>
                     <Text style={styles.ctaEmoji}>⚡</Text>
-                    <Text style={styles.ctaText}>Get Coach + Plan · $4.99/mo</Text>
+                    <Text style={styles.ctaText}>Get Coach + Plan · {coachPrice}/mo</Text>
                   </>
                 )}
               </Pressable>

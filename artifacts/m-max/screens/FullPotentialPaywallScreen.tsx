@@ -23,6 +23,7 @@ import Animated, {
 
 import { SubscriptionDisclosure } from "@/components/SubscriptionDisclosure";
 import { useApp } from "@/context/AppContext";
+import { useProducts } from "@/hooks/useProducts";
 import { IAPCancelledError, IAPUnavailableError, iapService, PRODUCT_IDS } from "@/services/iap";
 
 const { height: SCREEN_H } = Dimensions.get("window");
@@ -79,7 +80,7 @@ function PulseOrb() {
   );
 }
 
-function PayButton({ onPress, purchasing }: { onPress: () => void; purchasing: boolean }) {
+function PayButton({ onPress, purchasing, price }: { onPress: () => void; purchasing: boolean; price: string }) {
   const scale = useSharedValue(1);
   useEffect(() => {
     if (!purchasing) {
@@ -104,7 +105,7 @@ function PayButton({ onPress, purchasing }: { onPress: () => void; purchasing: b
         ) : (
           <>
             <Feather name="unlock" size={18} color="#0D0B18" />
-            <Text style={styles.ctaText}>Get My 90-Day Plan · $5.99</Text>
+            <Text style={styles.ctaText}>Get My 90-Day Plan · {price}</Text>
           </>
         )}
       </Pressable>
@@ -120,6 +121,8 @@ interface Props {
 
 export function FullPotentialPaywallScreen({ visible, onClose, currentScore }: Props) {
   const { applyEntitlements, restorePurchases } = useApp();
+  const { display } = useProducts();
+  const fullPotentialPrice = display(PRODUCT_IDS.fullPotentialLifetime).price;
   const [purchasing, setPurchasing] = useState(false);
   const [restoring, setRestoring] = useState(false);
   const [success, setSuccess] = useState(false);
@@ -272,11 +275,11 @@ export function FullPotentialPaywallScreen({ visible, onClose, currentScore }: P
 
               {/* price */}
               <View style={styles.priceCard}>
-                <Text style={styles.priceAmount}>$5.99</Text>
+                <Text style={styles.priceAmount}>{fullPotentialPrice}</Text>
                 <Text style={styles.priceLabel}> · one-time, no subscription</Text>
               </View>
 
-              <PayButton onPress={handlePurchase} purchasing={purchasing} />
+              <PayButton onPress={handlePurchase} purchasing={purchasing} price={fullPotentialPrice} />
 
               <Pressable onPress={handleRestore} disabled={purchasing || restoring}>
                 <Text style={styles.restoreText}>{restoring ? "Restoring…" : "Restore Purchases"}</Text>
