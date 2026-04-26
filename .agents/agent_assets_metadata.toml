@@ -250,13 +250,13 @@ title = "6.7\"/6.9\" — Level Up Your Life (1290×2796)"
 id = "PT57lL5nP9Y4tFyFuachW"
 uri = "file://attached_assets/app-store-screenshots/iphone-6.5/result_with_person_6.5.png"
 type = "image"
-title = "6.5\" — Result With Person (1242×2688)"
+title = "Result — With Person (1284×2778, 6.5\")"
 
 [[outputs]]
 id = "kZN0TKmGIP-L4sfOPL7rH"
 uri = "file://attached_assets/app-store-screenshots/iphone-6.5/result_no_person_6.5.png"
 type = "image"
-title = "6.5\" — Result UI No Person (1242×2688)"
+title = "Result — No Person (1284×2778, 6.5\")"
 
 [[outputs]]
 id = "Dea-43hdwgQbR4RE8XnKO"
@@ -347,3 +347,39 @@ id = "5P0UoLd_DpQvuvo5rRGku"
 uri = "file://exports/m-max-screenshots/m-max-6.5in-02-scan.png"
 type = "image"
 title = "06 — Scan tab (duplicate of Home, in case you want both)"
+
+[[outputs]]
+id = "7IPditxFwi_FEXBAjpZhn"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.5/preview_1_score_6.5.png"
+type = "image"
+title = "Score (1284×2778, 6.5\")"
+
+[[outputs]]
+id = "3Sii6qPrR1VAWwSZN_sbV"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.5/preview_2_categories_6.5.png"
+type = "image"
+title = "Categories (1284×2778, 6.5\")"
+
+[[outputs]]
+id = "VR2lMosT4BvQvLm8Uitrd"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.5/preview_3_plan_6.5.png"
+type = "image"
+title = "Plan (1284×2778, 6.5\")"
+
+[[outputs]]
+id = "xj62SJ_G-Tv98dsx5yhiI"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.5/preview_4_coach_6.5.png"
+type = "image"
+title = "Coach (1284×2778, 6.5\")"
+
+[[outputs]]
+id = "ShihxdLCwNTGB_v6bKvOt"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.5/preview_5_gamification_6.5.png"
+type = "image"
+title = "Gamification (1284×2778, 6.5\")"
+
+[[outputs]]
+id = "n_nfDPfiY7u4rKTTMJUBB"
+uri = "file://attached_assets/app-store-screenshots/iphone-6.5/preview_elite_result_6.5.png"
+type = "image"
+title = "Elite Result (1284×2778, 6.5\")"
