@@ -383,3 +383,51 @@ id = "n_nfDPfiY7u4rKTTMJUBB"
 uri = "file://attached_assets/app-store-screenshots/iphone-6.5/preview_elite_result_6.5.png"
 type = "image"
 title = "Elite Result (1284×2778, 6.5\")"
+
+[[outputs]]
+id = "wmKQGXaUCS-r3Dxl8Cwhz"
+uri = "file://attached_assets/app-store-screenshots/ipad-13/preview_1_score_13in.png"
+type = "image"
+title = "Score (2064×2752, 13\" iPad)"
+
+[[outputs]]
+id = "WuMGVvgvCQD8qiMynQ-Gm"
+uri = "file://attached_assets/app-store-screenshots/ipad-13/preview_2_categories_13in.png"
+type = "image"
+title = "Categories (2064×2752, 13\" iPad)"
+
+[[outputs]]
+id = "4OchN32LqY7Km5eUeu3UQ"
+uri = "file://attached_assets/app-store-screenshots/ipad-13/preview_3_plan_13in.png"
+type = "image"
+title = "Plan (2064×2752, 13\" iPad)"
+
+[[outputs]]
+id = "psvJzycy5lbtvIBHAeRyk"
+uri = "file://attached_assets/app-store-screenshots/ipad-13/preview_4_coach_13in.png"
+type = "image"
+title = "Coach (2064×2752, 13\" iPad)"
+
+[[outputs]]
+id = "2o791Y4zXMTqrRdfeadQN"
+uri = "file://attached_assets/app-store-screenshots/ipad-13/preview_5_gamification_13in.png"
+type = "image"
+title = "Gamification (2064×2752, 13\" iPad)"
+
+[[outputs]]
+id = "SZwhu7BsIS6CZAI4-176C"
+uri = "file://attached_assets/app-store-screenshots/ipad-13/preview_elite_result_13in.png"
+type = "image"
+title = "Elite Result (2064×2752, 13\" iPad)"
+
+[[outputs]]
+id = "gDEWkghgMQZ3LlQvk-xO6"
+uri = "file://attached_assets/app-store-screenshots/ipad-13/result_no_person_13in.png"
+type = "image"
+title = "Result — No Person (2064×2752, 13\" iPad)"
+
+[[outputs]]
+id = "OvoqsII5DKONQ1fJUGYDc"
+uri = "file://attached_assets/app-store-screenshots/ipad-13/result_with_person_13in.png"
+type = "image"
+title = "Result — With Person (2064×2752, 13\" iPad)"
