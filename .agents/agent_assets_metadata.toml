@@ -311,3 +311,39 @@ id = "xwkOvz-ZjmAIM-1tYktGy"
 uri = "file://exports/m-max-brand-kit/m-max-favicon-256.png"
 type = "image"
 title = "Favicon — 256×256 (web tab icon)"
+
+[[outputs]]
+id = "hPzdxJUDCgebS4O-zHfG3"
+uri = "file://exports/m-max-screenshots/m-max-6.5in-01-home.png"
+type = "image"
+title = "01 — Home / Scan landing (1284×2778, 6.5\")"
+
+[[outputs]]
+id = "p0crLLPQkjgyy5eyVP0ne"
+uri = "file://exports/m-max-screenshots/m-max-6.5in-03-results.png"
+type = "image"
+title = "02 — Results screen (1284×2778, 6.5\")"
+
+[[outputs]]
+id = "3kq_nyH-51WsrzhVix7v_"
+uri = "file://exports/m-max-screenshots/m-max-6.5in-04-plan.png"
+type = "image"
+title = "03 — Glow-Up Plan (1284×2778, 6.5\")"
+
+[[outputs]]
+id = "jiFBpukc9lutAICcL6ALT"
+uri = "file://exports/m-max-screenshots/m-max-6.5in-05-progress.png"
+type = "image"
+title = "04 — Progress / Stats (1284×2778, 6.5\")"
+
+[[outputs]]
+id = "C5wJUqcRZL2TXqVNtd1ls"
+uri = "file://exports/m-max-screenshots/m-max-6.5in-06-coach.png"
+type = "image"
+title = "05 — AI Coach (1284×2778, 6.5\")"
+
+[[outputs]]
+id = "5P0UoLd_DpQvuvo5rRGku"
+uri = "file://exports/m-max-screenshots/m-max-6.5in-02-scan.png"
+type = "image"
+title = "06 — Scan tab (duplicate of Home, in case you want both)"
