@@ -257,3 +257,21 @@ id = "kZN0TKmGIP-L4sfOPL7rH"
 uri = "file://attached_assets/app-store-screenshots/iphone-6.5/result_no_person_6.5.png"
 type = "image"
 title = "6.5\" — Result UI No Person (1242×2688)"
+
+[[outputs]]
+id = "Dea-43hdwgQbR4RE8XnKO"
+uri = "file://artifacts/m-max/assets/images/icon.png"
+type = "image"
+title = "App Icon (1024×1024) — installs on phone home screen"
+
+[[outputs]]
+id = "tUsMgJ-qUrp1bl6TuYUL8"
+uri = "file://artifacts/m-max/assets/images/splash_logo.png"
+type = "image"
+title = "Splash Logo — shows on app launch"
+
+[[outputs]]
+id = "DPpVst66GMhWt0VopPX85"
+uri = "file://artifacts/m-max/assets/images/favicon.png"
+type = "image"
+title = "Web Favicon (256×256)"
