@@ -1,5 +1,6 @@
 import { Feather } from "@expo/vector-icons";
 import * as Haptics from "expo-haptics";
+import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
@@ -264,29 +265,54 @@ export function ResultsScreen() {
   });
 
   return (
+    <View style={{ flex: 1, backgroundColor: "#0A0A0F" }}>
+      {/* ── M-MAX BRAND BANNER ── */}
+      <LinearGradient
+        colors={["#7C3AED", "#A855F7", "#7C3AED"]}
+        start={{ x: 0, y: 0 }}
+        end={{ x: 1, y: 0 }}
+        style={[styles.brandBanner, { paddingTop: insets.top + 8 }]}
+      >
+        <View style={styles.brandRow}>
+          <Text style={styles.brandBolt}>⚡</Text>
+          <Text style={styles.brandText}>M-MAX</Text>
+          <Text style={styles.brandBolt}>⚡</Text>
+        </View>
+      </LinearGradient>
+
     <ScrollView
       style={[styles.container, { backgroundColor: "#0A0A0F" }]}
-      contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, gap: 18, paddingHorizontal: 20 }}
+      contentContainerStyle={{ paddingTop: 18, paddingBottom: botPad, gap: 18, paddingHorizontal: 20 }}
       showsVerticalScrollIndicator={false}
     >
-      {/* ── HEADER ── */}
+      {/* ── HEADER (Back · ANALYSIS · Expand) ── */}
       <View style={styles.header}>
-        <View>
-          <Text style={styles.title}>Multi-Max Results</Text>
+        <Pressable
+          style={({ pressed }) => [styles.headerIconBtn, { opacity: pressed ? 0.7 : 1 }]}
+          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.back(); }}
+        >
+          <Feather name="chevron-left" size={20} color="#A78BFA" />
+        </Pressable>
+
+        <View style={styles.headerCenter}>
+          <Text style={styles.analysisTitle}>ANALYSIS</Text>
           <Text style={styles.date}>
             {new Date(scan.timestamp).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" })}
           </Text>
         </View>
-        <View style={styles.headerRight}>
-          <View style={[styles.tierBadge, { backgroundColor: tier.color + "22", borderColor: tier.color + "55" }]}>
-            <Text style={[styles.tierText, { color: tier.color }]}>{tier.label}</Text>
-          </View>
-          <Pressable
-            style={({ pressed }) => [styles.rescanBtn, { opacity: pressed ? 0.7 : 1 }]}
-            onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/(tabs)/scan"); }}
-          >
-            <Feather name="refresh-cw" size={14} color="#7C3AED" />
-          </Pressable>
+
+        <Pressable
+          style={({ pressed }) => [styles.headerIconBtn, { opacity: pressed ? 0.7 : 1 }]}
+          onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); router.push("/(tabs)/scan"); }}
+        >
+          <Feather name="external-link" size={16} color="#A78BFA" />
+        </Pressable>
+      </View>
+
+      {/* tier pill, centered */}
+      <View style={styles.tierPillRow}>
+        <View style={[styles.tierBadge, { backgroundColor: tier.color + "22", borderColor: tier.color + "55" }]}>
+          <Text style={[styles.tierText, { color: tier.color }]}>{tier.label}</Text>
         </View>
       </View>
 
@@ -603,6 +629,7 @@ export function ResultsScreen() {
         currentScore={scan.overall}
       />
     </ScrollView>
+    </View>
   );
 }
 
@@ -633,13 +660,22 @@ const styles = StyleSheet.create({
   quoteRow: { flexDirection: "row", alignItems: "flex-start", gap: 10, borderRadius: 14, borderWidth: 1, borderColor: "#7C3AED22", backgroundColor: "#7C3AED0C", paddingHorizontal: 14, paddingVertical: 12, width: "100%" },
   quoteText: { flex: 1, color: "#aaa", fontSize: 13, fontStyle: "italic", lineHeight: 20 },
 
+  // brand banner
+  brandBanner: { paddingBottom: 12, paddingHorizontal: 20, alignItems: "center", justifyContent: "center", borderBottomLeftRadius: 18, borderBottomRightRadius: 18 },
+  brandRow: { flexDirection: "row", alignItems: "center", gap: 10 },
+  brandText: { color: "#fff", fontSize: 18, fontWeight: "900", letterSpacing: 4, textShadowColor: "#00000044", textShadowOffset: { width: 0, height: 1 }, textShadowRadius: 2 },
+  brandBolt: { fontSize: 18 },
+
   // header
   header: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  headerRight: { flexDirection: "row", alignItems: "center", gap: 10 },
+  headerCenter: { flex: 1, alignItems: "center" },
+  headerIconBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#7C3AED22", borderWidth: 1, borderColor: "#7C3AED44", alignItems: "center", justifyContent: "center" },
+  analysisTitle: { fontSize: 16, fontWeight: "800", letterSpacing: 3, color: "#fff" },
   title: { fontSize: 22, fontWeight: "900", letterSpacing: -0.5, color: "#fff" },
-  date: { fontSize: 12, marginTop: 2, color: "#555" },
-  tierBadge: { borderRadius: 20, borderWidth: 1, paddingHorizontal: 10, paddingVertical: 4 },
-  tierText: { fontSize: 12, fontWeight: "800" },
+  date: { fontSize: 11, marginTop: 2, color: "#666" },
+  tierPillRow: { alignItems: "center", marginTop: -8 },
+  tierBadge: { borderRadius: 20, borderWidth: 1, paddingHorizontal: 12, paddingVertical: 5 },
+  tierText: { fontSize: 12, fontWeight: "800", letterSpacing: 0.5 },
   rescanBtn: { width: 36, height: 36, borderRadius: 18, backgroundColor: "#7C3AED22", alignItems: "center", justifyContent: "center" },
 
   // hero card
