@@ -275,3 +275,39 @@ id = "DPpVst66GMhWt0VopPX85"
 uri = "file://artifacts/m-max/assets/images/favicon.png"
 type = "image"
 title = "Web Favicon (256×256)"
+
+[[outputs]]
+id = "hFoSvdJLlRL91EKTvX9Dp"
+uri = "file://exports/m-max-brand-kit/m-max-icon-1024.png"
+type = "image"
+title = "App Icon — 1024×1024 (App Store / Play Store upload)"
+
+[[outputs]]
+id = "M1O9X_jIjeF3okQBLMGHs"
+uri = "file://exports/m-max-brand-kit/m-max-icon-512.png"
+type = "image"
+title = "App Icon — 512×512"
+
+[[outputs]]
+id = "CzG_nOvkTYbLNc9SMPnvH"
+uri = "file://exports/m-max-brand-kit/m-max-icon-256.png"
+type = "image"
+title = "App Icon — 256×256"
+
+[[outputs]]
+id = "lmBtrvSIOhZdpBsXssITH"
+uri = "file://exports/m-max-brand-kit/m-max-logo-transparent-2048.png"
+type = "image"
+title = "Logo on transparent — 2048×2048 (marketing / press kit)"
+
+[[outputs]]
+id = "cTaYj7fFsnjcUx6ULtbWA"
+uri = "file://exports/m-max-brand-kit/m-max-logo-transparent-1024.png"
+type = "image"
+title = "Logo on transparent — 1024×1024 (social posts)"
+
+[[outputs]]
+id = "xwkOvz-ZjmAIM-1tYktGy"
+uri = "file://exports/m-max-brand-kit/m-max-favicon-256.png"
+type = "image"
+title = "Favicon — 256×256 (web tab icon)"

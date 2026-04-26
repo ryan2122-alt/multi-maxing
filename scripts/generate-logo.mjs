@@ -1,8 +1,8 @@
 import sharp from "sharp";
-import { writeFileSync, mkdirSync } from "fs";
+import { mkdirSync } from "fs";
 import { dirname } from "path";
 
-const SVG_BASE = (size, bg) => `
+const SVG = (size, bg) => `
 <svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 1024 1024">
   <defs>
     <radialGradient id="bg" cx="50%" cy="50%" r="55%">
@@ -42,21 +42,27 @@ const SVG_BASE = (size, bg) => `
 </svg>
 `.trim();
 
-const ASSET_DIR = "artifacts/m-max/assets/images";
+const APP = "artifacts/m-max/assets/images";
+const KIT = "exports/m-max-brand-kit";
 
 const targets = [
-  // App icon: 1024x1024 with full background (Apple requires opaque, no transparency)
-  { file: `${ASSET_DIR}/icon.png`,         size: 1024, bg: true  },
-  // Splash logo: large transparent letter (background comes from app.json splash backgroundColor)
-  { file: `${ASSET_DIR}/splash_logo.png`,  size: 1024, bg: false },
-  // Web favicon
-  { file: `${ASSET_DIR}/favicon.png`,      size: 256,  bg: true  },
+  // App-bundled assets
+  { file: `${APP}/icon.png`,        size: 1024, bg: true  },
+  { file: `${APP}/splash_logo.png`, size: 1024, bg: false },
+  { file: `${APP}/favicon.png`,     size: 256,  bg: true  },
+
+  // Brand kit (downloadable)
+  { file: `${KIT}/m-max-icon-1024.png`,             size: 1024, bg: true  },
+  { file: `${KIT}/m-max-icon-512.png`,              size: 512,  bg: true  },
+  { file: `${KIT}/m-max-icon-256.png`,              size: 256,  bg: true  },
+  { file: `${KIT}/m-max-logo-transparent-1024.png`, size: 1024, bg: false },
+  { file: `${KIT}/m-max-logo-transparent-2048.png`, size: 2048, bg: false },
+  { file: `${KIT}/m-max-favicon-256.png`,           size: 256,  bg: true  },
 ];
 
 for (const t of targets) {
   mkdirSync(dirname(t.file), { recursive: true });
-  const svg = SVG_BASE(t.size, t.bg);
-  await sharp(Buffer.from(svg))
+  await sharp(Buffer.from(SVG(t.size, t.bg)))
     .resize(t.size, t.size)
     .png({ compressionLevel: 9 })
     .toFile(t.file);
