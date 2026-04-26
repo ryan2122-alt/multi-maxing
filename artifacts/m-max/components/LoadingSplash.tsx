@@ -9,7 +9,7 @@ import Animated, {
   withTiming,
 } from "react-native-reanimated";
 
-const LOGO = require("../assets/images/splash_logo.png");
+const LOGO = require("../assets/images/m-max-logo-transparent-1024.png");
 
 export function LoadingSplash() {
   const scale = useSharedValue(0.94);
