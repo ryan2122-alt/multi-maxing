@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.mmax.looksmaxxing",
-      "buildNumber": "5",
+      "buildNumber": "6",
       "infoPlist": {
         "NSCameraUsageDescription": "M-Max uses your camera to capture front and side face photos for on-device AI analysis. Face data is used only for AI analysis and is not stored or shared.",
         "ITSAppUsesNonExemptEncryption": false,
@@ -37,7 +37,7 @@
     },
     "android": {
       "package": "com.mmax.looksmaxxing",
-      "versionCode": 3,
+      "versionCode": 4,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#0A0A0F"
