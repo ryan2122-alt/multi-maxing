@@ -49,9 +49,16 @@ export function PaySheet({ visible, price, label, productId, accentColor = "#A85
       setPurchasing(false);
       if (err instanceof IAPCancelledError) return;
       if (err instanceof IAPUnavailableError) {
-        Alert.alert("Not available", err.message);
+        Alert.alert(
+          "In-App Purchases unavailable",
+          `${err.message}\n\nIf you're an App Reviewer testing in sandbox, please confirm the Paid Apps Agreement is active in App Store Connect → Business and that this product has been submitted with the binary.`
+        );
       } else {
-        Alert.alert("Purchase failed", err?.message ?? "Please try again later.");
+        const reason = err?.message ?? "Unknown error";
+        Alert.alert(
+          "Purchase failed",
+          `${reason}\n\nPlease check your internet connection and Apple ID, then try again. If you continue to have trouble, email support@mmax.app.`
+        );
       }
     }
   };

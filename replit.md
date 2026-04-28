@@ -55,7 +55,17 @@ A premium looksmaxxing / self-improvement mobile app built on Expo/React Native.
 - `components/ScoreRing.tsx` — Animated circular score display
 - `components/SlideToUnlock.tsx` — Swipe-to-unlock paywall CTA
 
-**App Store Config:** `app.json` has `bundleIdentifier: "com.mmax.looksmaxxing"`, iOS privacy infoPlist (NSCameraUsageDescription etc.), Android package name + permissions, expo-camera plugin. `eas.json` has dev/preview/production build profiles.
+**App Store Config:** `app.json` has `bundleIdentifier: "com.mmax.looksmaxxing"` (locked, cannot change post-submission), iOS privacy infoPlist (NSCameraUsageDescription etc.), Android package name + permissions, expo-camera plugin. `eas.json` has dev/preview/production build profiles. Current build: iOS buildNumber 7, Android versionCode 5.
+
+**Apple Compliance (rev 7, post-rejection 61b97fba):**
+- Privacy & Support pages hosted at `/api/privacy` and `/api/support` via `artifacts/api-server/src/routes/legal.ts` (dark themed, includes detailed Face Data section addressing Guideline 2.1).
+- `artifacts/m-max/config/legal.ts` exports `PRIVACY_URL`, `SUPPORT_URL` (both `https://m-max.replit.app/api/...`), `TERMS_URL` (Apple standard EULA), `openSupport()`, `openManageSubscriptions()`.
+- In-app `app/privacy.tsx` mirrors hosted page; `components/SubscriptionDisclosure.tsx` shown in `PaySheet` provides 3.1.2(c) disclosure with Terms+Privacy links.
+- `app.json` description reframed away from "looksmaxxing/score your face" to self-improvement framing.
+- `screens/ResultsScreen.tsx` toned down: removed "Top 1%/Bottom 40%" → "Standout/Day One" tiers, "Weak Points" → "Focus Areas", "Elite Benchmark" → "Inspiration Gallery", removed "genetic ceiling", "perfect bone structure", "elite facial harmony" etc.
+- `screens/ScanScreen.tsx` privacy banner says "On-device · For self-assessment only · No cloud upload".
+- Privacy text honestly reflects that photo URI is saved in scan history (AsyncStorage) and the file lives in app's local storage — not falsely claiming "not persisted to disk".
+- USER MUST DO IN APP STORE CONNECT: (1) Submit IAP products with screenshot for review with binary; (2) Accept Paid Apps Agreement; (3) Add Terms of Use link `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/` to App Description; (4) Update Support URL field to new `/api/support` URL; (5) Update Privacy URL field to new `/api/privacy` URL; (6) Provide reviewer notes quoting privacy policy face-data section.
 
 **Design:** Purple (#7C3AED) scan Pro, (#A855F7) Coach+Plan, amber (#F59E0B) XP/All Access, dark bg (#0A0A0F), card (#12101A). No backend — AsyncStorage only.
 

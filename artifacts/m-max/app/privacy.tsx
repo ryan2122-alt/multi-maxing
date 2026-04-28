@@ -17,6 +17,9 @@ export default function PrivacyScreen() {
       <View style={{ gap: 8 }}>{children}</View>
     </View>
   );
+  const Sub = ({ children }: { children: React.ReactNode }) => (
+    <Text style={[styles.subTitle, { color: colors.foreground }]}>{children}</Text>
+  );
   const P = ({ children }: { children: React.ReactNode }) => (
     <Text style={[styles.body, { color: colors.mutedForeground }]}>{children}</Text>
   );
@@ -43,19 +46,49 @@ export default function PrivacyScreen() {
           <View style={[styles.callout, { backgroundColor: colors.primary + "12", borderColor: colors.primary + "33" }]}>
             <Feather name="shield" size={18} color={colors.primary} />
             <Text style={[styles.calloutText, { color: colors.foreground }]}>
-              Face data is used only for AI analysis and is not stored or shared.
+              All face analysis runs entirely on your device. Photos are never uploaded, stored on our servers, or
+              shared with anyone.
             </Text>
           </View>
 
-          <Section title="What we process">
+          <Section title="1. Face Data">
+            <Sub>What face data we collect</Sub>
             <P>
-              When you run a scan, M-Max captures front and side face photos using your camera. The images are processed
-              on-device to compute your scores and tips. We do not upload your photos to any server, and we do not share
-              them with any third party.
+              When you choose to run a scan, M-Max uses your device camera to capture a front-facing photo and a
+              side-profile photo of your own face. The photos themselves are the only "face data" the app handles.
+            </P>
+
+            <Sub>How we use face data</Sub>
+            <P>
+              The captured photos are processed entirely on your device by an on-device AI analysis routine that
+              produces a personal self-assessment score across a small number of categories (e.g. skin clarity,
+              hydration, jawline definition). The result is shown only to you, in the app, on your device.
+            </P>
+
+            <Sub>Third parties</Sub>
+            <P>
+              Face data is never shared with any third party. The photos and the analysis results are not sent to
+              Multi-Max servers, to the developer, to advertisers, to analytics providers, or to anyone else.
+            </P>
+
+            <Sub>Where face data is stored and how long</Sub>
+            <P>
+              The captured photo file is stored in your device's local app storage so you can review the photo
+              alongside its score in your scan history. It is referenced in the app's local database (AsyncStorage) by
+              file path. The photo file and the analysis result remain on your device only — they are never uploaded
+              to any server, never sent to the developer, and never shared with any third party. Both are removed when
+              you delete the scan from inside the app, tap "Reset App Data" in the Progress tab, or uninstall the app.
+            </P>
+
+            <Sub>Biometric identification</Sub>
+            <P>
+              M-Max does not perform face recognition, identity matching, face-print extraction, or any other
+              biometric identification. The analysis is purely cosmetic self-assessment and does not generate a
+              unique identifier from your face.
             </P>
           </Section>
 
-          <Section title="What we store on your device">
+          <Section title="2. What we store on your device">
             <P>
               Your scan history (scores, tips, timestamps), level, XP, streaks, badges, completed habits, and your
               chosen username are stored locally on your device only. You can clear all of this at any time from the
@@ -63,7 +96,7 @@ export default function PrivacyScreen() {
             </P>
           </Section>
 
-          <Section title="What we do NOT do">
+          <Section title="3. What we do NOT do">
             <P>• We do not upload your face photos.</P>
             <P>• We do not run face recognition or identity matching.</P>
             <P>• We do not sell, rent, or trade your personal data.</P>
@@ -71,7 +104,7 @@ export default function PrivacyScreen() {
             <P>• We do not request the App Tracking Transparency (ATT) prompt because we do not track you.</P>
           </Section>
 
-          <Section title="Permissions we request">
+          <Section title="4. Permissions we request">
             <P>
               Camera — to capture the photos used for on-device face analysis. You can revoke this any time in iOS
               Settings → M-Max → Camera. Without camera access you can still use simulated scoring on the web preview,
@@ -79,31 +112,38 @@ export default function PrivacyScreen() {
             </P>
           </Section>
 
-          <Section title="Purchases">
+          <Section title="5. Self-only use">
             <P>
-              All purchases are processed by Apple. Receipts are validated through Apple's StoreKit. We do not see your
-              payment details. You can manage or cancel subscriptions at any time in iOS Settings → your Apple ID →
-              Subscriptions.
+              M-Max is intended for personal self-assessment of your own face. You agree not to use the app to
+              capture, score, or evaluate other people without their explicit consent.
             </P>
           </Section>
 
-          <Section title="Children">
+          <Section title="6. Purchases">
             <P>
-              M-Max is intended for users aged 13+ and is not directed to children under 13. We do not knowingly collect
-              data from children under 13.
+              All purchases are processed by Apple. Receipts are validated through Apple's StoreKit. We do not see
+              your payment details. You can manage or cancel subscriptions at any time in iOS Settings → your Apple ID
+              → Subscriptions.
             </P>
           </Section>
 
-          <Section title="Contact">
+          <Section title="7. Children">
+            <P>
+              M-Max is intended for users aged 13+ and is not directed to children under 13. We do not knowingly
+              collect data from children under 13.
+            </P>
+          </Section>
+
+          <Section title="8. Contact">
             <P>Questions or requests about your data:</P>
             <Pressable onPress={() => Linking.openURL(`mailto:${SUPPORT_EMAIL}`)}>
               <Text style={[styles.link, { color: colors.primary }]}>{SUPPORT_EMAIL}</Text>
             </Pressable>
           </Section>
 
-          <Section title="Terms">
+          <Section title="9. Terms of Use">
             <Pressable onPress={() => Linking.openURL(TERMS_URL)}>
-              <Text style={[styles.link, { color: colors.primary }]}>Read our Terms of Use</Text>
+              <Text style={[styles.link, { color: colors.primary }]}>Read our Terms of Use (Apple Standard EULA)</Text>
             </Pressable>
           </Section>
         </ScrollView>
@@ -132,7 +172,8 @@ const styles = StyleSheet.create({
   },
   calloutText: { flex: 1, fontSize: 13.5, fontWeight: "600", lineHeight: 19 },
   section: { gap: 8 },
-  sectionTitle: { fontSize: 16, fontWeight: "800" },
+  sectionTitle: { fontSize: 17, fontWeight: "800" },
+  subTitle: { fontSize: 14, fontWeight: "700", marginTop: 4 },
   body: { fontSize: 14, lineHeight: 21 },
   link: { fontSize: 14, fontWeight: "700", textDecorationLine: "underline" },
 });

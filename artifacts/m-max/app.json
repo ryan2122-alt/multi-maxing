@@ -9,7 +9,7 @@
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "primaryColor": "#7C3AED",
-    "description": "M-Max is the #1 looksmaxxing & self-improvement app powered by AI. Scan your face, get your score across 5 categories, and follow a personalized Glow-Up Plan to reach your full potential.",
+    "description": "Multi-Max is your private, on-device self-improvement coach. Track personal wellness habits, set growth goals, and follow a personalized plan to build the best version of yourself. All photo analysis runs entirely on your device — never uploaded, never shared. Intended for personal self-assessment only.",
     "splash": {
       "image": "./assets/images/splash_logo.png",
       "resizeMode": "contain",
@@ -18,7 +18,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.mmax.looksmaxxing",
-      "buildNumber": "6",
+      "buildNumber": "7",
       "infoPlist": {
         "NSCameraUsageDescription": "M-Max uses your camera to capture front and side face photos for on-device AI analysis. Face data is used only for AI analysis and is not stored or shared.",
         "ITSAppUsesNonExemptEncryption": false,
@@ -37,7 +37,7 @@
     },
     "android": {
       "package": "com.mmax.looksmaxxing",
-      "versionCode": 4,
+      "versionCode": 5,
       "adaptiveIcon": {
         "foregroundImage": "./assets/images/icon.png",
         "backgroundColor": "#0A0A0F"

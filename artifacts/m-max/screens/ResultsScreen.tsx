@@ -55,14 +55,14 @@ const WEAK_POINT_META: Record<string, { desc: string; fix: string }> = {
 };
 
 function scoreTier(score: number): { label: string; color: string } {
-  if (score >= 9.0) return { label: "Top 1%",    color: "#22C55E" };
-  if (score >= 8.0) return { label: "Top 5%",    color: "#22C55E" };
-  if (score >= 7.5) return { label: "Top 10%",   color: "#A78BFA" };
-  if (score >= 7.0) return { label: "Top 18%",   color: "#7C3AED" };
-  if (score >= 6.5) return { label: "Top 30%",   color: "#F59E0B" };
-  if (score >= 6.0) return { label: "Top 45%",   color: "#F59E0B" };
-  if (score >= 5.0) return { label: "Top 60%",   color: "#EF4444" };
-  return              { label: "Bottom 40%", color: "#EF4444" };
+  if (score >= 9.0) return { label: "Standout",    color: "#22C55E" };
+  if (score >= 8.0) return { label: "Strong",      color: "#22C55E" };
+  if (score >= 7.5) return { label: "Confident",   color: "#A78BFA" };
+  if (score >= 7.0) return { label: "Solid",       color: "#7C3AED" };
+  if (score >= 6.5) return { label: "Building",    color: "#F59E0B" };
+  if (score >= 6.0) return { label: "Progressing", color: "#F59E0B" };
+  if (score >= 5.0) return { label: "Starting",    color: "#EF4444" };
+  return              { label: "Day One",       color: "#EF4444" };
 }
 
 function overallColor(score: number) {
@@ -356,9 +356,9 @@ export function ResultsScreen() {
 
         <View style={styles.heroDivider} />
 
-        <Text style={styles.heroTagline}>Your genetic ceiling can be improved.</Text>
+        <Text style={styles.heroTagline}>Small daily habits compound into real change.</Text>
         <Text style={styles.heroSub}>
-          {scan.overall >= 8 ? "Elite Tier · You're already in the top bracket." : scan.overall >= 7 ? "Above average — close to elite with focused effort." : scan.overall >= 6 ? "Solid foundation. Aggressive improvements are available." : "Major gains on the table. Start the plan today."}
+          {scan.overall >= 8 ? "Great baseline — keep your routine consistent." : scan.overall >= 7 ? "Strong foundation — small tweaks will move the needle." : scan.overall >= 6 ? "Good base. Focus on one habit at a time." : "Plenty of room to grow. Start with one habit today."}
         </Text>
 
         <View style={styles.heroXPRow}>
@@ -368,7 +368,7 @@ export function ResultsScreen() {
           </View>
           <View style={[styles.xpPill, { backgroundColor: "#F59E0B12" }]}>
             <Feather name="calendar" size={12} color="#F59E0B" />
-            <Text style={[styles.xpText, { color: "#F59E0B" }]}>90-day ceiling</Text>
+            <Text style={[styles.xpText, { color: "#F59E0B" }]}>90-day plan</Text>
           </View>
         </View>
       </View>
@@ -410,8 +410,8 @@ export function ResultsScreen() {
       {weakPoints.length > 0 && (
         <View style={styles.section}>
           <View style={styles.sectionHeader}>
-            <Feather name="alert-triangle" size={15} color="#EF4444" />
-            <Text style={styles.sectionTitle}>Weak Points</Text>
+            <Feather name="target" size={15} color="#F59E0B" />
+            <Text style={styles.sectionTitle}>Focus Areas</Text>
           </View>
           {weakPoints.map((w) => (
             <View key={w.key} style={styles.weakCard}>
@@ -583,25 +583,25 @@ export function ResultsScreen() {
         <View style={[styles.quoteIconWrap, { backgroundColor: "#F59E0B22" }]}>
           <Text style={[styles.quoteIconText, { color: "#F59E0B" }]}>"</Text>
         </View>
-        <Text style={[styles.quoteCardText, { color: "#ccc" }]}>Discipline creates attractiveness. No excuses.</Text>
+        <Text style={[styles.quoteCardText, { color: "#ccc" }]}>Small habits, every day. That's the whole secret.</Text>
       </View>
 
-      {/* ── ELITE BENCHMARK ── */}
+      {/* ── INSPIRATION GALLERY ── */}
       <View style={styles.section}>
         <View style={styles.sectionHeader}>
-          <Feather name="award" size={15} color="#7C3AED" />
-          <Text style={styles.sectionTitle}>Elite Benchmark</Text>
+          <Feather name="image" size={15} color="#7C3AED" />
+          <Text style={styles.sectionTitle}>Inspiration Gallery</Text>
         </View>
-        <Text style={styles.benchmarkSub}>AI-generated reference · Top 1% facial structure</Text>
+        <Text style={styles.benchmarkSub}>Reference images for your habits and routine</Text>
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: 12, paddingVertical: 4 }}>
           {[
-            { src: require("../assets/images/gigachad_1.png"), label: "Symmetry 9.8", sub: "Perfect bone structure" },
-            { src: require("../assets/images/gigachad_2.png"), label: "Jawline 9.6",  sub: "Chiseled definition" },
-            { src: require("../assets/images/gigachad_3.png"), label: "Overall 9.7",  sub: "Elite facial harmony" },
-            { src: require("../assets/images/inspo_1.png"),    label: "Skin 9.5",    sub: "Flawless complexion" },
-            { src: require("../assets/images/inspo_2.png"),    label: "Structure 9.4",sub: "Hunter eyes & jaw" },
-            { src: require("../assets/images/inspo_3.png"),    label: "Harmony 9.6", sub: "Elite cheekbones" },
-            { src: require("../assets/images/inspo_4.png"),    label: "Fitness 9.3",  sub: "Peak aesthetics" },
+            { src: require("../assets/images/gigachad_1.png"), label: "Symmetry",  sub: "Posture & alignment" },
+            { src: require("../assets/images/gigachad_2.png"), label: "Definition", sub: "Hydration & habits" },
+            { src: require("../assets/images/gigachad_3.png"), label: "Harmony",   sub: "Consistent routine" },
+            { src: require("../assets/images/inspo_1.png"),    label: "Skin care", sub: "Cleanse & SPF" },
+            { src: require("../assets/images/inspo_2.png"),    label: "Confidence",sub: "Eye contact & posture" },
+            { src: require("../assets/images/inspo_3.png"),    label: "Style",     sub: "Grooming basics" },
+            { src: require("../assets/images/inspo_4.png"),    label: "Fitness",   sub: "Movement matters" },
           ].map((item, i) => (
             <View key={i} style={styles.chadCard}>
               <Image source={item.src} style={styles.chadImg} />

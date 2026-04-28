@@ -278,7 +278,7 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
           </View>
           <View style={simStyles.privacyBar}>
             <Feather name="shield" size={13} color="#22C55E" />
-            <Text style={simStyles.privacyBarText}>On-device · No cloud upload · 100% private</Text>
+            <Text style={simStyles.privacyBarText}>On-device · For self-assessment only · No cloud upload</Text>
           </View>
         </View>
       </View>
@@ -414,7 +414,7 @@ function SimulateScan({ isPro, onShowPaywall, onBothCaptured }: SimProps) {
           <Text style={simStyles.shutterHint}>3-second countdown before capture</Text>
           <View style={simStyles.privacyBar}>
             <Feather name="shield" size={12} color="#22C55E" />
-            <Text style={simStyles.privacyBarText}>On-device · No cloud upload · 100% private</Text>
+            <Text style={simStyles.privacyBarText}>On-device · For self-assessment only · No cloud upload</Text>
           </View>
         </View>
       </View>
