@@ -5,21 +5,6 @@ import React, { useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import {
-  APP_BUILD,
-  APP_NAME,
-  APP_VERSION,
-  DEVELOPER_NAME,
-  SUPPORT_EMAIL,
-  openContact,
-  openContactEmail,
-  openManageSubscriptions,
-  openPrivacy,
-  openReportEmail,
-  openSafety,
-  openSupport,
-  openTerms,
-} from "@/config/legal";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import { XPBar } from "@/components/XPBar";
@@ -42,26 +27,8 @@ const mbs = StyleSheet.create({
 export function ProgressScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { state, restorePurchases, resetState, deleteScan } = useApp();
+  const { state, deleteScan } = useApp();
   const [showPaywall, setShowPaywall] = useState(false);
-  const [restoring, setRestoring] = useState(false);
-
-  const handleRestore = async () => {
-    if (restoring) return;
-    setRestoring(true);
-    try {
-      const e = await restorePurchases();
-      const any = e.isPro || e.isMultiMaxPro || e.isFullPotential;
-      Alert.alert(
-        any ? "Purchases Restored" : "Nothing to Restore",
-        any ? "Your previous purchases have been restored." : "We couldn't find any previous purchases on this Apple ID."
-      );
-    } catch {
-      Alert.alert("Restore Failed", "Please check your connection and try again.");
-    } finally {
-      setRestoring(false);
-    }
-  };
 
   const handleDeleteScan = (scanId: string, dateLabel: string) => {
     Alert.alert(
@@ -70,24 +37,6 @@ export function ProgressScreen() {
       [
         { text: "Cancel", style: "cancel" },
         { text: "Delete", style: "destructive", onPress: () => deleteScan(scanId) },
-      ]
-    );
-  };
-
-  const handleResetData = () => {
-    Alert.alert(
-      "Reset App Data?",
-      "This permanently clears your scan history, level, XP, streaks, badges, and habits stored on this device. Your purchases are kept (managed by Apple).",
-      [
-        { text: "Cancel", style: "cancel" },
-        {
-          text: "Reset",
-          style: "destructive",
-          onPress: async () => {
-            await resetState?.();
-            Alert.alert("Done", "Your local data has been cleared.");
-          },
-        },
       ]
     );
   };
@@ -248,70 +197,6 @@ export function ProgressScreen() {
         </Pressable>
       )}
 
-      <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Settings</Text>
-
-        <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <SettingsRow icon="refresh-cw" label={restoring ? "Restoring…" : "Restore Purchases"} onPress={handleRestore} disabled={restoring} colors={colors} />
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-          <SettingsRow icon="credit-card" label="Manage Subscription" onPress={openManageSubscriptions} colors={colors} />
-        </View>
-
-        <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>Support & Contact</Text>
-        <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <SettingsRow icon="message-circle" label="Contact & Help Center" sub="Email us, report content, get help" onPress={openContact} colors={colors} />
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-          <SettingsRow icon="mail" label="Email Support" sub={SUPPORT_EMAIL} onPress={() => openContactEmail()} colors={colors} />
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-          <SettingsRow icon="globe" label="Support Website" onPress={openSupport} colors={colors} />
-        </View>
-
-        <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>Safety & Reporting</Text>
-        <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <SettingsRow icon="shield" label="Safety & Content Policy" sub="No user-to-user content. Report anything." onPress={openSafety} colors={colors} />
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-          <SettingsRow icon="flag" label="Report Inappropriate Content" onPress={() => openReportEmail("content")} colors={colors} />
-        </View>
-
-        <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>Legal</Text>
-        <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <SettingsRow icon="lock" label="Privacy Policy" onPress={openPrivacy} colors={colors} />
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-          <SettingsRow icon="file-text" label="Terms of Service (EULA)" onPress={openTerms} colors={colors} />
-        </View>
-
-        <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>Data</Text>
-        <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <SettingsRow icon="trash-2" label="Reset App Data" sub="Clears scans, history, and progress" onPress={handleResetData} colors={colors} destructive />
-        </View>
-
-        <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>About</Text>
-        <View style={[styles.aboutCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <View style={styles.aboutRow}>
-            <Text style={[styles.aboutKey, { color: colors.mutedForeground }]}>App</Text>
-            <Text style={[styles.aboutVal, { color: colors.foreground }]}>{APP_NAME}</Text>
-          </View>
-          <View style={styles.aboutRow}>
-            <Text style={[styles.aboutKey, { color: colors.mutedForeground }]}>Version</Text>
-            <Text style={[styles.aboutVal, { color: colors.foreground }]}>{APP_VERSION} (build {APP_BUILD})</Text>
-          </View>
-          <View style={styles.aboutRow}>
-            <Text style={[styles.aboutKey, { color: colors.mutedForeground }]}>Developer</Text>
-            <Text style={[styles.aboutVal, { color: colors.foreground }]}>{DEVELOPER_NAME}</Text>
-          </View>
-          <View style={styles.aboutRow}>
-            <Text style={[styles.aboutKey, { color: colors.mutedForeground }]}>Support</Text>
-            <Pressable onPress={() => openContactEmail()} hitSlop={6}>
-              <Text style={[styles.aboutLink, { color: colors.primary }]}>{SUPPORT_EMAIL}</Text>
-            </Pressable>
-          </View>
-        </View>
-
-        <Text style={[styles.privacyFootnote, { color: colors.mutedForeground }]}>
-          Multi-Max has no chat, no social feed, and no user-to-user content. Photos are processed and stored on your
-          device only — never uploaded or shared. For personal self-assessment use only.
-        </Text>
-      </View>
     </ScrollView>
     <PaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
     </>
@@ -353,7 +238,6 @@ const styles = StyleSheet.create({
   histDate: { fontSize: 13, fontWeight: "600", width: 56 },
   histScore: { fontSize: 16, fontWeight: "800", width: 32, textAlign: "right" },
   histDeleteBtn: { padding: 6, marginLeft: 4 },
-  subSectionLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", marginTop: 4, marginBottom: -8, paddingHorizontal: 4 },
   badgesGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   badgeCard: { width: "47%", borderRadius: 14, borderWidth: 1, padding: 14, gap: 8, alignItems: "center" },
   badgeIcon: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
@@ -361,44 +245,4 @@ const styles = StyleSheet.create({
   badgeDesc: { fontSize: 11, textAlign: "center", lineHeight: 15 },
   firstScanBtn: { flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, borderRadius: 16, padding: 18, marginTop: 8 },
   firstScanText: { color: "#fff", fontSize: 16, fontWeight: "700" },
-  settingsCard: { borderRadius: 16, borderWidth: 1, overflow: "hidden" },
-  settingsRow: { flexDirection: "row", alignItems: "center", gap: 14, paddingHorizontal: 16, paddingVertical: 14 },
-  settingsLabel: { flex: 1, fontSize: 15, fontWeight: "600" },
-  divider: { height: StyleSheet.hairlineWidth, marginLeft: 50 },
-  privacyFootnote: { fontSize: 12, lineHeight: 17, paddingHorizontal: 4 },
-  aboutCard: { borderRadius: 16, borderWidth: 1, padding: 16, gap: 10 },
-  aboutRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
-  aboutKey: { fontSize: 13, fontWeight: "600" },
-  aboutVal: { fontSize: 13, fontWeight: "700" },
-  aboutLink: { fontSize: 13, fontWeight: "800", textDecorationLine: "underline" },
 });
-
-function SettingsRow({
-  icon, label, sub, onPress, colors, disabled, destructive,
-}: {
-  icon: keyof typeof Feather.glyphMap;
-  label: string;
-  sub?: string;
-  onPress: () => void;
-  colors: ReturnType<typeof useColors>;
-  disabled?: boolean;
-  destructive?: boolean;
-}) {
-  const tone = destructive ? "#EF4444" : colors.foreground;
-  return (
-    <Pressable
-      onPress={onPress}
-      disabled={disabled}
-      style={({ pressed }) => [styles.settingsRow, { opacity: disabled ? 0.5 : pressed ? 0.7 : 1 }]}
-      accessibilityRole="button"
-      accessibilityLabel={label}
-    >
-      <Feather name={icon} size={18} color={tone} />
-      <View style={{ flex: 1 }}>
-        <Text style={[styles.settingsLabel, { color: tone }]}>{label}</Text>
-        {sub && <Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>{sub}</Text>}
-      </View>
-      <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
-    </Pressable>
-  );
-}
