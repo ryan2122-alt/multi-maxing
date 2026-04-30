@@ -55,17 +55,17 @@ A premium looksmaxxing / self-improvement mobile app built on Expo/React Native.
 - `components/ScoreRing.tsx` — Animated circular score display
 - `components/SlideToUnlock.tsx` — Swipe-to-unlock paywall CTA
 
-**App Store Config:** `app.json` has `bundleIdentifier: "com.mmax.looksmaxxing"` (locked, cannot change post-submission), iOS privacy infoPlist (NSCameraUsageDescription etc.), Android package name + permissions, expo-camera plugin. `eas.json` has dev/preview/production build profiles. Current build: iOS buildNumber 7, Android versionCode 5.
+**App Store Config:** `app.json` has `bundleIdentifier: "com.mmax.looksmaxxing"` (locked, cannot change post-submission), iOS privacy infoPlist (NSCameraUsageDescription etc.), Android package name + permissions, expo-camera plugin. `eas.json` has dev/preview/production build profiles. Current build: iOS buildNumber 8, Android versionCode 6.
 
-**Apple Compliance (rev 7, post-rejection 61b97fba):**
-- Privacy & Support pages hosted at `/api/privacy` and `/api/support` via `artifacts/api-server/src/routes/legal.ts` (dark themed, includes detailed Face Data section addressing Guideline 2.1).
-- `artifacts/m-max/config/legal.ts` exports `PRIVACY_URL`, `SUPPORT_URL` (both `https://m-max.replit.app/api/...`), `TERMS_URL` (Apple standard EULA), `openSupport()`, `openManageSubscriptions()`.
-- In-app `app/privacy.tsx` mirrors hosted page; `components/SubscriptionDisclosure.tsx` shown in `PaySheet` provides 3.1.2(c) disclosure with Terms+Privacy links.
-- `app.json` description reframed away from "looksmaxxing/score your face" to self-improvement framing.
-- `screens/ResultsScreen.tsx` toned down: removed "Top 1%/Bottom 40%" → "Standout/Day One" tiers, "Weak Points" → "Focus Areas", "Elite Benchmark" → "Inspiration Gallery", removed "genetic ceiling", "perfect bone structure", "elite facial harmony" etc.
-- `screens/ScanScreen.tsx` privacy banner says "On-device · For self-assessment only · No cloud upload".
-- Privacy text honestly reflects that photo URI is saved in scan history (AsyncStorage) and the file lives in app's local storage — not falsely claiming "not persisted to disk".
-- USER MUST DO IN APP STORE CONNECT: (1) Submit IAP products with screenshot for review with binary; (2) Accept Paid Apps Agreement; (3) Add Terms of Use link `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/` to App Description; (4) Update Support URL field to new `/api/support` URL; (5) Update Privacy URL field to new `/api/privacy` URL; (6) Provide reviewer notes quoting privacy policy face-data section.
+**Apple Compliance (rev 8, post second rejection — 1.2.0 / 1.5.0 / 2.1.0 / 3.1.2):**
+- **First-launch Terms gate** — `components/TermsGate.tsx` wraps the app inside `app/_layout.tsx`. Renders an opaque modal until `state.termsAcceptedAt` is set. Lists 5 rules (use only on yourself, data stays local, no social features, report & remove content, wellness not medical), Terms+Privacy links, explicit checkbox + Continue.
+- **Per-scan delete** — `AppContext.deleteScan(scanId)` actually deletes the photo file via `expo-file-system.deleteAsync(file://…, {idempotent:true})` then strips the record from history. Available from history rows in ProgressScreen and from the bottom of ResultsScreen. `resetState()` deletes all photo files.
+- **Report content** — `AppContext.reportScan(scanId)` tracks reported scans. `config/legal.openReportEmail(kind, refId)` opens a prefilled mailto. ResultsScreen has a flag icon next to each AI tip and a "Report this scan" button at the bottom. ProgressScreen Settings has "Report Inappropriate Content".
+- **Settings (Guideline 1.5)** — ProgressScreen rebuilt with 4 grouped cards: Account (Restore Purchases, Manage Subscription), Support & Contact (Email Support showing SUPPORT_EMAIL, Support Website, Report Inappropriate Content), Legal (Privacy Policy, Terms of Use/EULA), Data (Reset App Data). Footnote restates "no chat, no social feed, no user-to-user content; photos stay on device."
+- **Subscriptions (Guideline 3.1.2)** — `components/SubscriptionDisclosure.tsx` already inside `PaySheet` provides full price + period + auto-renew + Terms/Privacy links. Restore Purchases lives in Settings.
+- Privacy & Support pages hosted at `/api/privacy` and `/api/support` via `artifacts/api-server/src/routes/legal.ts`. `app/privacy.tsx` mirrors the hosted page.
+- `config/legal.ts` exports `PRIVACY_URL`, `SUPPORT_URL`, `TERMS_URL` (Apple standard EULA), `SUPPORT_EMAIL`, `openSupport()`, `openContactEmail()`, `openReportEmail()`, `openManageSubscriptions()`, `openPrivacy()`, `openTerms()`.
+- USER MUST STILL DO IN APP STORE CONNECT: (1) Submit IAP products with screenshot for review with binary; (2) Accept Paid Apps Agreement; (3) Add Terms of Use link `https://www.apple.com/legal/internet-services/itunes/dev/stdeula/` to App Description; (4) Update Support URL field to `/api/support`; (5) Update Privacy URL field to `/api/privacy`; (6) Reviewer notes: clarify (a) Multi-Max has no user-to-user UGC — username is local nickname only, photos never leave device; (b) AI tips are static curated content, not generative; (c) reports route to support email and are reviewed within 24h; (d) Terms acceptance is now gated at first launch.
 
 **Design:** Purple (#7C3AED) scan Pro, (#A855F7) Coach+Plan, amber (#F59E0B) XP/All Access, dark bg (#0A0A0F), card (#12101A). No backend — AsyncStorage only.
 

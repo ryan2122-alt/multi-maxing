@@ -5,7 +5,15 @@ import React, { useState } from "react";
 import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { openManageSubscriptions, openPrivacy, openTerms } from "@/config/legal";
+import {
+  SUPPORT_EMAIL,
+  openContactEmail,
+  openManageSubscriptions,
+  openPrivacy,
+  openReportEmail,
+  openSupport,
+  openTerms,
+} from "@/config/legal";
 import { useApp } from "@/context/AppContext";
 import { useColors } from "@/hooks/useColors";
 import { XPBar } from "@/components/XPBar";
@@ -28,7 +36,7 @@ const mbs = StyleSheet.create({
 export function ProgressScreen() {
   const colors = useColors();
   const insets = useSafeAreaInsets();
-  const { state, restorePurchases, resetState } = useApp();
+  const { state, restorePurchases, resetState, deleteScan } = useApp();
   const [showPaywall, setShowPaywall] = useState(false);
   const [restoring, setRestoring] = useState(false);
 
@@ -47,6 +55,17 @@ export function ProgressScreen() {
     } finally {
       setRestoring(false);
     }
+  };
+
+  const handleDeleteScan = (scanId: string, dateLabel: string) => {
+    Alert.alert(
+      "Delete this scan?",
+      `Permanently remove your scan from ${dateLabel}. This cannot be undone.`,
+      [
+        { text: "Cancel", style: "cancel" },
+        { text: "Delete", style: "destructive", onPress: () => deleteScan(scanId) },
+      ]
+    );
   };
 
   const handleResetData = () => {
@@ -155,16 +174,25 @@ export function ProgressScreen() {
           <View style={[styles.historyCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
             {state.scanHistory.slice(0, 8).map((scan, i) => {
               const c = scan.overall >= 8 ? colors.success : scan.overall >= 6.5 ? colors.primary : "#F59E0B";
+              const dateLabel = new Date(scan.timestamp).toLocaleDateString("en-US", { month: "short", day: "numeric" });
               return (
                 <View key={scan.scanId} style={[styles.histRow, i < Math.min(state.scanHistory.length, 8) - 1 && { borderBottomWidth: 1, borderBottomColor: colors.border }]}>
                   <View style={[styles.histDot, { backgroundColor: c }]} />
                   <View style={styles.histMeta}>
                     <Text style={[styles.histDate, { color: colors.foreground }]}>
-                      {new Date(scan.timestamp).toLocaleDateString("en-US", { month: "short", day: "numeric" })}
+                      {dateLabel}
                     </Text>
                     <MiniBar value={scan.overall} max={10} color={c} />
                   </View>
                   <Text style={[styles.histScore, { color: c }]}>{scan.overall.toFixed(1)}</Text>
+                  <Pressable
+                    onPress={() => { Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light); handleDeleteScan(scan.scanId, dateLabel); }}
+                    hitSlop={10}
+                    style={({ pressed }) => [styles.histDeleteBtn, { opacity: pressed ? 0.5 : 1 }]}
+                    accessibilityLabel={`Delete scan from ${dateLabel}`}
+                  >
+                    <Feather name="trash-2" size={15} color={colors.mutedForeground} />
+                  </Pressable>
                 </View>
               );
             })}
@@ -215,20 +243,38 @@ export function ProgressScreen() {
       )}
 
       <View style={styles.section}>
-        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Account & Privacy</Text>
+        <Text style={[styles.sectionTitle, { color: colors.foreground }]}>Settings</Text>
+
         <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <SettingsRow icon="refresh-cw" label={restoring ? "Restoring…" : "Restore Purchases"} onPress={handleRestore} disabled={restoring} colors={colors} />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingsRow icon="credit-card" label="Manage Subscription" onPress={openManageSubscriptions} colors={colors} />
+        </View>
+
+        <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>Support & Contact</Text>
+        <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <SettingsRow icon="mail" label="Email Support" sub={SUPPORT_EMAIL} onPress={() => openContactEmail()} colors={colors} />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <SettingsRow icon="globe" label="Support Website" onPress={openSupport} colors={colors} />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
+          <SettingsRow icon="flag" label="Report Inappropriate Content" onPress={() => openReportEmail("content")} colors={colors} />
+        </View>
+
+        <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>Legal</Text>
+        <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <SettingsRow icon="shield" label="Privacy Policy" onPress={openPrivacy} colors={colors} />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
-          <SettingsRow icon="file-text" label="Terms of Use" onPress={openTerms} colors={colors} />
-          <View style={[styles.divider, { backgroundColor: colors.border }]} />
-          <SettingsRow icon="trash-2" label="Reset App Data" onPress={handleResetData} colors={colors} destructive />
+          <SettingsRow icon="file-text" label="Terms of Use (EULA)" onPress={openTerms} colors={colors} />
         </View>
+
+        <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>Data</Text>
+        <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <SettingsRow icon="trash-2" label="Reset App Data" sub="Clears scans, history, and progress" onPress={handleResetData} colors={colors} destructive />
+        </View>
+
         <Text style={[styles.privacyFootnote, { color: colors.mutedForeground }]}>
-          Face data is used only for AI analysis and is not stored or shared. All scores and history are saved on your device only.
+          Multi-Max has no chat, no social feed, and no user-to-user content. Photos are processed and stored on your
+          device only — never uploaded or shared. For personal self-assessment use only.
         </Text>
       </View>
     </ScrollView>
@@ -271,6 +317,8 @@ const styles = StyleSheet.create({
   histMeta: { flex: 1, flexDirection: "row", alignItems: "center", gap: 12 },
   histDate: { fontSize: 13, fontWeight: "600", width: 56 },
   histScore: { fontSize: 16, fontWeight: "800", width: 32, textAlign: "right" },
+  histDeleteBtn: { padding: 6, marginLeft: 4 },
+  subSectionLabel: { fontSize: 11, fontWeight: "700", letterSpacing: 0.6, textTransform: "uppercase", marginTop: 4, marginBottom: -8, paddingHorizontal: 4 },
   badgesGrid: { flexDirection: "row", flexWrap: "wrap", gap: 10 },
   badgeCard: { width: "47%", borderRadius: 14, borderWidth: 1, padding: 14, gap: 8, alignItems: "center" },
   badgeIcon: { width: 52, height: 52, borderRadius: 26, alignItems: "center", justifyContent: "center" },
@@ -286,10 +334,11 @@ const styles = StyleSheet.create({
 });
 
 function SettingsRow({
-  icon, label, onPress, colors, disabled, destructive,
+  icon, label, sub, onPress, colors, disabled, destructive,
 }: {
   icon: keyof typeof Feather.glyphMap;
   label: string;
+  sub?: string;
   onPress: () => void;
   colors: ReturnType<typeof useColors>;
   disabled?: boolean;
@@ -301,9 +350,14 @@ function SettingsRow({
       onPress={onPress}
       disabled={disabled}
       style={({ pressed }) => [styles.settingsRow, { opacity: disabled ? 0.5 : pressed ? 0.7 : 1 }]}
+      accessibilityRole="button"
+      accessibilityLabel={label}
     >
       <Feather name={icon} size={18} color={tone} />
-      <Text style={[styles.settingsLabel, { color: tone }]}>{label}</Text>
+      <View style={{ flex: 1 }}>
+        <Text style={[styles.settingsLabel, { color: tone }]}>{label}</Text>
+        {sub && <Text style={{ color: colors.mutedForeground, fontSize: 12, marginTop: 2 }}>{sub}</Text>}
+      </View>
       <Feather name="chevron-right" size={18} color={colors.mutedForeground} />
     </Pressable>
   );

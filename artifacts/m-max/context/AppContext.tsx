@@ -1,7 +1,18 @@
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import * as FileSystem from "expo-file-system";
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
 
 import { Entitlements, iapService } from "@/services/iap";
+
+async function deletePhotoFile(uri?: string) {
+  if (!uri) return;
+  if (!uri.startsWith("file://")) return;
+  try {
+    await FileSystem.deleteAsync(uri, { idempotent: true });
+  } catch {
+    /* ignore — file may already be gone */
+  }
+}
 
 export interface CategoryScore {
   symmetry: number;
@@ -55,6 +66,8 @@ export interface AppState {
   isFullPotential: boolean;
   freeScansUsed: number;
   completedPlanTasks: string[];
+  termsAcceptedAt: string | null;
+  reportedScanIds: string[];
 }
 
 const TIPS_BY_CATEGORY: Record<string, string[]> = {
@@ -163,6 +176,8 @@ const DEFAULT_STATE: AppState = {
   isFullPotential: false,
   freeScansUsed: 0,
   completedPlanTasks: [],
+  termsAcceptedAt: null,
+  reportedScanIds: [],
 };
 
 const STORAGE_KEY = "@mmax_v2_state";
@@ -179,6 +194,9 @@ interface AppContextType {
   refreshEntitlements: () => Promise<void>;
   resetState: () => Promise<void>;
   canScan: () => boolean;
+  deleteScan: (scanId: string) => void;
+  acceptTerms: () => void;
+  reportScan: (scanId: string) => void;
 }
 
 const AppContext = createContext<AppContextType | null>(null);
@@ -378,6 +396,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   }, [save]);
 
   const resetState = useCallback(async () => {
+    await Promise.all(state.scanHistory.map((s) => deletePhotoFile(s.photoUri)));
     await AsyncStorage.removeItem(STORAGE_KEY);
     setState({
       ...DEFAULT_STATE,
@@ -385,7 +404,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       isMultiMaxPro: state.isMultiMaxPro,
       isFullPotential: state.isFullPotential,
     });
-  }, [state.isPro, state.isMultiMaxPro, state.isFullPotential]);
+  }, [state.isPro, state.isMultiMaxPro, state.isFullPotential, state.scanHistory]);
 
   const restorePurchases = useCallback(async (): Promise<Entitlements> => {
     const e = await iapService.restorePurchases();
@@ -411,10 +430,39 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return state.isPro;
   }, [state.isPro]);
 
+  const deleteScan = useCallback((scanId: string) => {
+    setState((prev) => {
+      const target = prev.scanHistory.find((s) => s.scanId === scanId);
+      if (target) void deletePhotoFile(target.photoUri);
+      const scanHistory = prev.scanHistory.filter((s) => s.scanId !== scanId);
+      const updated = { ...prev, scanHistory };
+      save(updated);
+      return updated;
+    });
+  }, [save]);
+
+  const acceptTerms = useCallback(() => {
+    setState((prev) => {
+      if (prev.termsAcceptedAt) return prev;
+      const updated = { ...prev, termsAcceptedAt: new Date().toISOString() };
+      save(updated);
+      return updated;
+    });
+  }, [save]);
+
+  const reportScan = useCallback((scanId: string) => {
+    setState((prev) => {
+      if (prev.reportedScanIds.includes(scanId)) return prev;
+      const updated = { ...prev, reportedScanIds: [...prev.reportedScanIds, scanId] };
+      save(updated);
+      return updated;
+    });
+  }, [save]);
+
   if (!loaded) return null;
 
   return (
-    <AppContext.Provider value={{ state, addScan, completeHabit, completePlanTask, updateUsername, getLatestScan, applyEntitlements, restorePurchases, refreshEntitlements, resetState, canScan }}>
+    <AppContext.Provider value={{ state, addScan, completeHabit, completePlanTask, updateUsername, getLatestScan, applyEntitlements, restorePurchases, refreshEntitlements, resetState, canScan, deleteScan, acceptTerms, reportScan }}>
       {children}
     </AppContext.Provider>
   );

@@ -15,6 +15,7 @@ import { SafeAreaProvider } from "react-native-safe-area-context";
 
 import { ErrorBoundary } from "@/components/ErrorBoundary";
 import { LoadingSplash } from "@/components/LoadingSplash";
+import { TermsGate } from "@/components/TermsGate";
 import { AppProvider } from "@/context/AppContext";
 
 SplashScreen.preventAutoHideAsync();
@@ -52,7 +53,9 @@ export default function RootLayout() {
           <AppProvider>
             <GestureHandlerRootView>
               <KeyboardProvider>
-                <RootLayoutNav />
+                <TermsGate>
+                  <RootLayoutNav />
+                </TermsGate>
               </KeyboardProvider>
             </GestureHandlerRootView>
           </AppProvider>

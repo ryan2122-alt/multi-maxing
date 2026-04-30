@@ -4,6 +4,7 @@ import { LinearGradient } from "expo-linear-gradient";
 import { router } from "expo-router";
 import React, { useEffect, useState } from "react";
 import {
+  Alert,
   Image,
   Platform,
   Pressable,
@@ -24,6 +25,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { XPBar } from "@/components/XPBar";
+import { openReportEmail } from "@/config/legal";
 import { useApp } from "@/context/AppContext";
 import { FullPotentialPaywallScreen } from "@/screens/FullPotentialPaywallScreen";
 
@@ -236,7 +238,7 @@ function EmptyState() {
 // ── MAIN SCREEN ──────────────────────────────────────────────────────────────
 export function ResultsScreen() {
   const insets = useSafeAreaInsets();
-  const { state, getLatestScan } = useApp();
+  const { state, getLatestScan, deleteScan, reportScan } = useApp();
   const [showFPPaywall, setShowFPPaywall] = useState(false);
   const scan = getLatestScan();
 
@@ -248,7 +250,7 @@ export function ResultsScreen() {
   const ringColor  = overallColor(scan.overall);
   const tier       = scoreTier(scan.overall);
   const potential  = Math.min(9.8, parseFloat((scan.overall + 1.5).toFixed(1)));
-  const quoteText  = QUOTES[Math.floor(scan.timestamp / 86400000) % QUOTES.length];
+  const quoteText  = QUOTES[Math.floor(new Date(scan.timestamp).getTime() / 86400000) % QUOTES.length];
 
   const weakPoints = (Object.keys(CATEGORY_META) as Array<keyof typeof CATEGORY_META>)
     .filter((k) => scan.categories[k] < 6.5)
@@ -537,7 +539,25 @@ export function ResultsScreen() {
             <View style={styles.tipNum}>
               <Text style={styles.tipNumText}>{i + 1}</Text>
             </View>
-            <Text style={styles.tipText}>{tip}</Text>
+            <Text style={[styles.tipText, { flex: 1 }]}>{tip}</Text>
+            <Pressable
+              hitSlop={10}
+              onPress={() => {
+                Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+                Alert.alert(
+                  "Report this tip?",
+                  "If this recommendation feels harmful, offensive, or inappropriate, send us a report. We review all reports within 24 hours and remove inappropriate content.",
+                  [
+                    { text: "Cancel", style: "cancel" },
+                    { text: "Report", style: "destructive", onPress: () => openReportEmail("tip", `scan:${scan.scanId}#tip${i + 1}`) },
+                  ]
+                );
+              }}
+              accessibilityLabel="Report this tip"
+              style={({ pressed }) => [styles.tipReportBtn, { opacity: pressed ? 0.5 : 1 }]}
+            >
+              <Feather name="flag" size={13} color="#666" />
+            </Pressable>
           </View>
         ))}
       </View>
@@ -616,6 +636,60 @@ export function ResultsScreen() {
           <Feather name="zap" size={12} color="#7C3AED" />
           <Text style={styles.benchmarkFooterText}>AI-generated references only. Your journey is unique.</Text>
         </View>
+      </View>
+
+      <View style={styles.scanActionsRow}>
+        <Pressable
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            Alert.alert(
+              "Report this scan?",
+              "If anything in this scan feels harmful, offensive, or inappropriate, send us a report. We review every report within 24 hours.",
+              [
+                { text: "Cancel", style: "cancel" },
+                {
+                  text: "Report",
+                  style: "destructive",
+                  onPress: () => {
+                    reportScan(scan.scanId);
+                    openReportEmail("content", `scan:${scan.scanId}`);
+                  },
+                },
+              ]
+            );
+          }}
+          style={({ pressed }) => [styles.scanActionBtn, { opacity: pressed ? 0.7 : 1 }]}
+          accessibilityLabel="Report this scan"
+        >
+          <Feather name="flag" size={14} color="#9CA3AF" />
+          <Text style={styles.scanActionText}>Report this scan</Text>
+        </Pressable>
+
+        <Pressable
+          onPress={() => {
+            Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Light);
+            Alert.alert(
+              "Delete this scan?",
+              "Permanently remove this scan and its photo from your device. This cannot be undone.",
+              [
+                { text: "Cancel", style: "cancel" },
+                {
+                  text: "Delete",
+                  style: "destructive",
+                  onPress: () => {
+                    deleteScan(scan.scanId);
+                    router.back();
+                  },
+                },
+              ]
+            );
+          }}
+          style={({ pressed }) => [styles.scanActionBtn, { opacity: pressed ? 0.7 : 1 }]}
+          accessibilityLabel="Delete this scan"
+        >
+          <Feather name="trash-2" size={14} color="#EF4444" />
+          <Text style={[styles.scanActionText, { color: "#EF4444" }]}>Delete this scan</Text>
+        </Pressable>
       </View>
 
       <View style={styles.disclaimer}>
@@ -809,6 +883,10 @@ const styles = StyleSheet.create({
   chadLabel: { fontSize: 12, fontWeight: "800", color: "#fff" },
   chadSub: { fontSize: 11, color: "#555" },
   benchmarkFooter: { flexDirection: "row", alignItems: "center", gap: 6, paddingHorizontal: 12, paddingVertical: 8, backgroundColor: "#14141A", borderRadius: 10 },
+  tipReportBtn: { padding: 6, marginLeft: 4 },
+  scanActionsRow: { flexDirection: "row", gap: 10, marginTop: 8 },
+  scanActionBtn: { flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 8, paddingVertical: 12, paddingHorizontal: 14, borderRadius: 12, borderWidth: 1, borderColor: "#222", backgroundColor: "#0F0F14" },
+  scanActionText: { fontSize: 13, fontWeight: "700", color: "#9CA3AF" },
   benchmarkFooterText: { flex: 1, fontSize: 11, color: "#555", lineHeight: 15 },
 
   disclaimer: { flexDirection: "row", alignItems: "flex-start", gap: 8, paddingHorizontal: 12, paddingVertical: 10 },

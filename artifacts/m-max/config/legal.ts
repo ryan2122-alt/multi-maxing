@@ -35,3 +35,19 @@ export function openSupport() {
 export function openManageSubscriptions() {
   Linking.openURL(MANAGE_SUBSCRIPTIONS_URL).catch(() => {});
 }
+
+export function openContactEmail(subject = "M-Max Support Request") {
+  const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}`;
+  Linking.openURL(url).catch(() => {});
+}
+
+export function openReportEmail(kind: "content" | "tip" | "user", refId?: string) {
+  const subject = `M-Max Report: ${kind}${refId ? ` (${refId})` : ""}`;
+  const body =
+    `Please describe the concern below. Our team will review within 24 hours and remove any inappropriate content.\n\n` +
+    `Type: ${kind}\n` +
+    (refId ? `Reference: ${refId}\n` : "") +
+    `\nDetails:\n`;
+  const url = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  Linking.openURL(url).catch(() => {});
+}
