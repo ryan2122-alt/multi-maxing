@@ -38,6 +38,27 @@ export function TermsGate({ children }: { children: React.ReactNode }) {
               Before you start, please review and agree to the rules below. They keep the app safe and respectful.
             </Text>
 
+            <View style={[styles.legalBanner, { backgroundColor: colors.primary + "14", borderColor: colors.primary + "44" }]}>
+              <View style={[styles.legalBannerIcon, { backgroundColor: colors.primary + "22" }]}>
+                <Feather name="file-text" size={16} color={colors.primary} />
+              </View>
+              <View style={{ flex: 1, gap: 4 }}>
+                <Text style={[styles.legalBannerTitle, { color: colors.foreground }]}>Terms of Service & Privacy</Text>
+                <Text style={[styles.legalBannerBody, { color: colors.mutedForeground }]}>
+                  Tap to read the full Terms of Use (Apple Standard EULA) and our Privacy Policy before you continue.
+                </Text>
+                <View style={styles.legalBannerLinks}>
+                  <Pressable hitSlop={10} onPress={() => Linking.openURL(TERMS_URL)}>
+                    <Text style={[styles.legalBannerLink, { color: colors.primary }]}>Terms of Service</Text>
+                  </Pressable>
+                  <Text style={{ color: colors.mutedForeground }}>·</Text>
+                  <Pressable hitSlop={10} onPress={() => Linking.openURL(PRIVACY_URL)}>
+                    <Text style={[styles.legalBannerLink, { color: colors.primary }]}>Privacy Policy</Text>
+                  </Pressable>
+                </View>
+              </View>
+            </View>
+
             <View style={[styles.card, { backgroundColor: colors.card, borderColor: colors.border }]}>
               <Bullet color={colors.primary} icon="user" title="Use only on yourself">
                 M-Max is for personal self-assessment of your own face. Do not use the app to capture, score, or
@@ -84,7 +105,7 @@ export function TermsGate({ children }: { children: React.ReactNode }) {
                 {agreed && <Feather name="check" size={14} color="#fff" />}
               </View>
               <Text style={[styles.checkText, { color: colors.foreground }]}>
-                I am 13+ and I agree to the Terms of Use and Privacy Policy. I will use M-Max only for personal
+                I am 13+ and I agree to the Terms of Service and Privacy Policy. I will use M-Max only for personal
                 self-assessment.
               </Text>
             </Pressable>
@@ -142,6 +163,12 @@ const styles = StyleSheet.create({
   bulletBody: { fontSize: 13, lineHeight: 18 },
   linksRow: { flexDirection: "row", gap: 10, justifyContent: "center", alignItems: "center" },
   link: { fontSize: 13, fontWeight: "700", textDecorationLine: "underline" },
+  legalBanner: { flexDirection: "row", gap: 12, padding: 14, borderRadius: 14, borderWidth: 1, alignItems: "flex-start" },
+  legalBannerIcon: { width: 32, height: 32, borderRadius: 16, alignItems: "center", justifyContent: "center" },
+  legalBannerTitle: { fontSize: 14, fontWeight: "800" },
+  legalBannerBody: { fontSize: 12, lineHeight: 17 },
+  legalBannerLinks: { flexDirection: "row", gap: 8, alignItems: "center", marginTop: 4 },
+  legalBannerLink: { fontSize: 13, fontWeight: "800", textDecorationLine: "underline" },
   checkRow: {
     flexDirection: "row", alignItems: "flex-start", gap: 12, padding: 14, borderWidth: 1, borderRadius: 12,
   },
