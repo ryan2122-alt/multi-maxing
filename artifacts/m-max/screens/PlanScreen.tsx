@@ -24,29 +24,29 @@ import { useColors } from "@/hooks/useColors";
 const BEFORE_IMG = require("@/assets/images/before_man.png");
 const AFTER_IMG = require("@/assets/images/after_man.png");
 
-const HABIT_META: Record<string, { icon: keyof typeof Feather.glyphMap; color: string; category: string; why: string; time: string }> = {
-  skin: { icon: "droplet", color: "#60A5FA", category: "Skin", why: "Increases skin clarity and facial sharpness", time: "5 min" },
-  fitness: { icon: "activity", color: "#7C3AED", category: "Fitness", why: "Builds frame and sharpens jaw shadow", time: "45 min" },
-  mindset: { icon: "moon", color: "#A78BFA", category: "Mindset", why: "Reduces cortisol and dark circles by 40%", time: "8 hrs" },
-  nutrition: { icon: "coffee", color: "#22C55E", category: "Nutrition", why: "Fuels muscle synthesis and face definition", time: "Ongoing" },
+const HABIT_META: Record<string, { icon: keyof typeof Feather.glyphMap; emoji: string; color: string; category: string; why: string; time: string }> = {
+  skin: { icon: "droplet", emoji: "💧", color: "#60A5FA", category: "Skin", why: "Increases skin clarity and facial sharpness", time: "5 min" },
+  fitness: { icon: "activity", emoji: "🏋️", color: "#7C3AED", category: "Fitness", why: "Builds frame and sharpens jaw shadow", time: "45 min" },
+  mindset: { icon: "moon", emoji: "😴", color: "#A78BFA", category: "Mindset", why: "Reduces cortisol and dark circles by 40%", time: "8 hrs" },
+  nutrition: { icon: "coffee", emoji: "🥗", color: "#22C55E", category: "Nutrition", why: "Fuels muscle synthesis and face definition", time: "Ongoing" },
 };
 
 const WEEKLY_TIPS = [
-  { day: "Mon", tip: "Wash face + apply SPF. Take 500ml extra water.", icon: "droplet" as const, color: "#60A5FA" },
-  { day: "Tue", tip: "10 min jaw exercises. Hold mewing posture at rest.", icon: "triangle" as const, color: "#7C3AED" },
-  { day: "Wed", tip: "Exfoliate gently. 8 hours sleep tonight.", icon: "star" as const, color: "#A78BFA" },
-  { day: "Thu", tip: "Upper body workout. Protein-rich meal post-gym.", icon: "activity" as const, color: "#22C55E" },
-  { day: "Fri", tip: "Apply retinol serum (PM only). Cold compress eyes.", icon: "moon" as const, color: "#60A5FA" },
-  { day: "Sat", tip: "Hair care day. Vitamin D — spend 20 min outside.", icon: "sun" as const, color: "#F59E0B" },
-  { day: "Sun", tip: "Rest, hydrate, review progress. Plan next week.", icon: "check-circle" as const, color: "#22C55E" },
+  { day: "Mon", emoji: "💧", tip: "Wash face + apply SPF. Take 500ml extra water.", icon: "droplet" as const, color: "#60A5FA" },
+  { day: "Tue", emoji: "💎", tip: "10 min jaw exercises. Hold mewing posture at rest.", icon: "triangle" as const, color: "#7C3AED" },
+  { day: "Wed", emoji: "✨", tip: "Exfoliate gently. 8 hours sleep tonight.", icon: "star" as const, color: "#A78BFA" },
+  { day: "Thu", emoji: "💪", tip: "Upper body workout. Protein-rich meal post-gym.", icon: "activity" as const, color: "#22C55E" },
+  { day: "Fri", emoji: "🌙", tip: "Apply retinol serum (PM only). Cold compress eyes.", icon: "moon" as const, color: "#60A5FA" },
+  { day: "Sat", emoji: "☀️", tip: "Hair care day. Vitamin D — spend 20 min outside.", icon: "sun" as const, color: "#F59E0B" },
+  { day: "Sun", emoji: "🧘", tip: "Rest, hydrate, review progress. Plan next week.", icon: "check-circle" as const, color: "#22C55E" },
 ];
 
 const KNOWLEDGE_TIPS = [
-  { title: "Golden Ratio", body: "The ideal face width-to-height ratio is ~1:1.618. Well-proportioned faces attract more attention.", icon: "maximize-2" as const, color: "#F59E0B" },
-  { title: "Facial Symmetry", body: "Perfect symmetry doesn't exist — slight asymmetry is natural. Focus on overall balance.", icon: "git-commit" as const, color: "#A78BFA" },
-  { title: "Jawline Science", body: "Mewing (proper tongue posture) may improve jaw structure over months to years. Consistency is key.", icon: "triangle" as const, color: "#7C3AED" },
-  { title: "Skin Recovery", body: "Skin renews every 28 days. Consistent routines compound dramatically over 3–6 months.", icon: "droplet" as const, color: "#60A5FA" },
-  { title: "Sleep & Looks", body: "7–9 hours of sleep reduces cortisol, lowers inflammation, and reduces dark circles.", icon: "moon" as const, color: "#A78BFA" },
+  { title: "Golden Ratio", emoji: "📐", body: "The ideal face width-to-height ratio is ~1:1.618. Well-proportioned faces attract more attention.", icon: "maximize-2" as const, color: "#F59E0B" },
+  { title: "Facial Symmetry", emoji: "⚖️", body: "Perfect symmetry doesn't exist — slight asymmetry is natural. Focus on overall balance.", icon: "git-commit" as const, color: "#A78BFA" },
+  { title: "Jawline Science", emoji: "💎", body: "Mewing (proper tongue posture) may improve jaw structure over months to years. Consistency is key.", icon: "triangle" as const, color: "#7C3AED" },
+  { title: "Skin Recovery", emoji: "✨", body: "Skin renews every 28 days. Consistent routines compound dramatically over 3–6 months.", icon: "droplet" as const, color: "#60A5FA" },
+  { title: "Sleep & Looks", emoji: "😴", body: "7–9 hours of sleep reduces cortisol, lowers inflammation, and reduces dark circles.", icon: "moon" as const, color: "#A78BFA" },
 ];
 
 type PlanTaskStatus = "completed" | "unlocked" | "locked";
@@ -54,6 +54,7 @@ type PlanTaskStatus = "completed" | "unlocked" | "locked";
 interface PlanTask {
   id: string;
   icon: keyof typeof Feather.glyphMap;
+  emoji: string;
   color: string;
   category: string;
   title: string;
@@ -65,14 +66,14 @@ interface PlanTask {
 }
 
 const GLOW_UP_TASKS: PlanTask[] = [
-  { id: "p1", icon: "camera", color: "#7C3AED", category: "Scan", title: "Complete Your First Scan", desc: "Analyze your facial features with a 2-photo face scan", why: "Gives you a baseline to measure every future improvement against", time: "3 min", xp: 50, deps: [] },
-  { id: "p2", icon: "droplet", color: "#60A5FA", category: "Skin", title: "7-Day Skincare Streak", desc: "Cleanser + SPF moisturiser every morning for a week", why: "Consistent SPF alone can add 0.5 points to skin score in 30 days", time: "5 min/day", xp: 30, deps: ["p1"] },
-  { id: "p3", icon: "triangle", color: "#22C55E", category: "Jawline", title: "Mew for 7 Days Straight", desc: "Tongue flat on roof of mouth — hold all day, every day", why: "Correct tongue posture creates long-term jaw and midface development", time: "All day", xp: 40, deps: ["p1"] },
-  { id: "p4", icon: "activity", color: "#A78BFA", category: "Fitness", title: "Train Upper Body 3×/Week", desc: "Chest, shoulders, back — builds frame and jaw shadow", why: "A wide frame increases perceived jaw and face attractiveness by ~15%", time: "60 min", xp: 40, deps: ["p2"] },
-  { id: "p5", icon: "moon", color: "#A78BFA", category: "Sleep", title: "7-Night Sleep Streak", desc: "8 hours each night — skin and muscle regenerate here", why: "Sleep deprivation raises cortisol and visibly inflames the face", time: "8 hrs/night", xp: 35, deps: ["p2"] },
-  { id: "p6", icon: "sun", color: "#F59E0B", category: "Hair", title: "Establish Hair Care Routine", desc: "Shampoo, condition, style — every wash day for 2 weeks", why: "Hair score impacts first impressions before face structure does", time: "10 min", xp: 25, deps: ["p2"] },
-  { id: "p7", icon: "target", color: "#EF4444", category: "Nutrition", title: "Hit Protein Goals for 7 Days", desc: "Track 0.8g protein per pound bodyweight daily", why: "Protein deficiency causes muscle loss, dull skin, and hair thinning", time: "Ongoing", xp: 45, deps: ["p4"] },
-  { id: "p8", icon: "star", color: "#F59E0B", category: "Elite", title: "Reach Elite Tier", desc: "Complete every step above to unlock your maximum potential", why: "Completing all habits compounds into top 5% transformation results", time: "21+ days", xp: 100, deps: ["p3", "p4", "p5", "p6", "p7"] },
+  { id: "p1", icon: "camera", emoji: "📸", color: "#7C3AED", category: "Scan", title: "Complete Your First Scan", desc: "Analyze your facial features with a 2-photo face scan", why: "Gives you a baseline to measure every future improvement against", time: "3 min", xp: 50, deps: [] },
+  { id: "p2", icon: "droplet", emoji: "🧴", color: "#60A5FA", category: "Skin", title: "7-Day Skincare Streak", desc: "Cleanser + SPF moisturiser every morning for a week", why: "Consistent SPF alone can add 0.5 points to skin score in 30 days", time: "5 min/day", xp: 30, deps: ["p1"] },
+  { id: "p3", icon: "triangle", emoji: "💎", color: "#22C55E", category: "Jawline", title: "Mew for 7 Days Straight", desc: "Tongue flat on roof of mouth — hold all day, every day", why: "Correct tongue posture creates long-term jaw and midface development", time: "All day", xp: 40, deps: ["p1"] },
+  { id: "p4", icon: "activity", emoji: "🏋️", color: "#A78BFA", category: "Fitness", title: "Train Upper Body 3×/Week", desc: "Chest, shoulders, back — builds frame and jaw shadow", why: "A wide frame increases perceived jaw and face attractiveness by ~15%", time: "60 min", xp: 40, deps: ["p2"] },
+  { id: "p5", icon: "moon", emoji: "😴", color: "#A78BFA", category: "Sleep", title: "7-Night Sleep Streak", desc: "8 hours each night — skin and muscle regenerate here", why: "Sleep deprivation raises cortisol and visibly inflames the face", time: "8 hrs/night", xp: 35, deps: ["p2"] },
+  { id: "p6", icon: "sun", emoji: "💇", color: "#F59E0B", category: "Hair", title: "Establish Hair Care Routine", desc: "Shampoo, condition, style — every wash day for 2 weeks", why: "Hair score impacts first impressions before face structure does", time: "10 min", xp: 25, deps: ["p2"] },
+  { id: "p7", icon: "target", emoji: "🥩", color: "#EF4444", category: "Nutrition", title: "Hit Protein Goals for 7 Days", desc: "Track 0.8g protein per pound bodyweight daily", why: "Protein deficiency causes muscle loss, dull skin, and hair thinning", time: "Ongoing", xp: 45, deps: ["p4"] },
+  { id: "p8", icon: "star", emoji: "🏆", color: "#F59E0B", category: "Elite", title: "Reach Elite Tier", desc: "Complete every step above to unlock your maximum potential", why: "Completing all habits compounds into top 5% transformation results", time: "21+ days", xp: 100, deps: ["p3", "p4", "p5", "p6", "p7"] },
 ];
 
 const PLAN_PREVIEW = [
@@ -173,7 +174,7 @@ function PlanTaskCard({ task, status, onComplete }: { task: PlanTask; status: Pl
             ) : isLocked ? (
               <Feather name="lock" size={16} color="#333" />
             ) : (
-              <Feather name={task.icon} size={20} color={task.color} />
+              <Text style={styles.taskEmoji}>{task.emoji}</Text>
             )}
           </View>
 
@@ -255,7 +256,7 @@ function HabitCard({ habit, onComplete }: {
         onPress={handlePress}
       >
         <View style={[styles.habitIcon, { backgroundColor: meta.color + "20" }]}>
-          <Feather name={meta.icon} size={18} color={meta.color} />
+          <Text style={styles.habitEmoji}>{meta.emoji}</Text>
         </View>
         <View style={styles.habitContent}>
           <Text style={[styles.habitName, { color: habit.completedToday ? meta.color : "#fff" }]}>{habit.name}</Text>
@@ -462,10 +463,10 @@ export function PlanScreen() {
         {/* ── TODAY'S FOCUS ── */}
         <View style={[styles.todayCard, { borderColor: todayTip.color + "40" }]}>
           <View style={[styles.todayIcon, { backgroundColor: todayTip.color + "20" }]}>
-            <Feather name={todayTip.icon} size={20} color={todayTip.color} />
+            <Text style={styles.todayEmoji}>{todayTip.emoji}</Text>
           </View>
           <View style={{ flex: 1 }}>
-            <Text style={styles.todayLabel}>TODAY'S FOCUS · {todayTip.day.toUpperCase()}</Text>
+            <Text style={styles.todayLabel}>⚡ TODAY'S FOCUS · {todayTip.day.toUpperCase()}</Text>
             <Text style={styles.todayTip}>{todayTip.tip}</Text>
           </View>
         </View>
@@ -555,6 +556,7 @@ export function PlanScreen() {
                   <View style={[styles.dayTag, { backgroundColor: isToday ? "#7C3AED" : "#1A1A24" }]}>
                     <Text style={[styles.dayText, { color: isToday ? "#fff" : "#555" }]}>{d.day}</Text>
                   </View>
+                  <Text style={styles.weekDayEmoji}>{d.emoji}</Text>
                   <Text style={styles.weekTip}>{d.tip}</Text>
                 </View>
               );
@@ -601,7 +603,7 @@ export function PlanScreen() {
           {KNOWLEDGE_TIPS.map((k, i) => (
             <View key={i} style={[styles.knowledgeCard, { borderColor: k.color + "22" }]}>
               <View style={[styles.knowledgeIcon, { backgroundColor: k.color + "20" }]}>
-                <Feather name={k.icon} size={16} color={k.color} />
+                <Text style={styles.knowledgeEmoji}>{k.emoji}</Text>
               </View>
               <View style={{ flex: 1 }}>
                 <Text style={styles.knowledgeTitle}>{k.title}</Text>
@@ -647,8 +649,9 @@ const styles = StyleSheet.create({
   coachMsgText: { color: "#ddd", fontSize: 13, fontStyle: "italic", lineHeight: 19 },
 
   todayCard: { flexDirection: "row", alignItems: "center", gap: 14, backgroundColor: "#14141A", borderRadius: 16, borderWidth: 1, padding: 16 },
-  todayIcon: { width: 42, height: 42, borderRadius: 21, alignItems: "center", justifyContent: "center" },
-  todayLabel: { fontSize: 10, color: "#555", fontWeight: "800", letterSpacing: 0.8, marginBottom: 4 },
+  todayIcon: { width: 46, height: 46, borderRadius: 23, alignItems: "center", justifyContent: "center" },
+  todayEmoji: { fontSize: 24, lineHeight: 28 },
+  todayLabel: { fontSize: 10, color: "#888", fontWeight: "800", letterSpacing: 0.8, marginBottom: 4 },
   todayTip: { color: "#ddd", fontSize: 13, lineHeight: 19 },
 
   section: { gap: 10 },
@@ -672,6 +675,7 @@ const styles = StyleSheet.create({
   taskStepBadge: { width: 26, height: 26, borderRadius: 13, borderWidth: 1.5, alignItems: "center", justifyContent: "center", marginTop: 14, flexShrink: 0, zIndex: 1 },
   taskStepNum: { fontSize: 11, fontWeight: "800" },
 
+  taskEmoji: { fontSize: 22, lineHeight: 26 },
   taskCard: { flex: 1, borderRadius: 16, borderWidth: 1.5, padding: 14, gap: 10, overflow: "hidden" },
   taskGlowBorder: { position: "absolute", top: 0, left: 0, right: 0, bottom: 0, borderRadius: 16, borderWidth: 1.5 },
   taskTop: { flexDirection: "row", alignItems: "flex-start", gap: 12 },
@@ -698,6 +702,7 @@ const styles = StyleSheet.create({
 
   habitCard: { flexDirection: "row", alignItems: "center", gap: 12, borderRadius: 14, borderWidth: 1, padding: 14 },
   habitIcon: { width: 40, height: 40, borderRadius: 20, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  habitEmoji: { fontSize: 22, lineHeight: 26 },
   habitContent: { flex: 1, gap: 4 },
   habitName: { fontSize: 14, fontWeight: "700" },
   habitWhy: { color: "#555", fontSize: 11, lineHeight: 15 },
@@ -712,10 +717,12 @@ const styles = StyleSheet.create({
   weekRow: { flexDirection: "row", alignItems: "center", gap: 12, padding: 12 },
   dayTag: { width: 38, height: 24, borderRadius: 6, alignItems: "center", justifyContent: "center" },
   dayText: { fontSize: 11, fontWeight: "800" },
+  weekDayEmoji: { fontSize: 18, lineHeight: 22, width: 22, textAlign: "center" },
   weekTip: { flex: 1, color: "#aaa", fontSize: 12, lineHeight: 17 },
 
   knowledgeCard: { flexDirection: "row", alignItems: "flex-start", gap: 12, backgroundColor: "#14141A", borderRadius: 14, borderWidth: 1, padding: 14 },
-  knowledgeIcon: { width: 36, height: 36, borderRadius: 10, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  knowledgeIcon: { width: 38, height: 38, borderRadius: 10, alignItems: "center", justifyContent: "center", flexShrink: 0 },
+  knowledgeEmoji: { fontSize: 20, lineHeight: 24 },
   knowledgeTitle: { color: "#fff", fontSize: 14, fontWeight: "700" },
   knowledgeBody: { color: "#666", fontSize: 12, lineHeight: 18, marginTop: 3 },
 

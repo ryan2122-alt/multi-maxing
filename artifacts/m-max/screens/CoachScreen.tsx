@@ -45,7 +45,7 @@ type Goal = {
   title: string;
   tagline: string;
   accentColor: string;
-  tips: { icon: keyof typeof Feather.glyphMap; title: string; body: string; time: string }[];
+  tips: { icon: keyof typeof Feather.glyphMap; emoji: string; title: string; body: string; time: string }[];
 };
 
 const GOALS: Goal[] = [
@@ -56,10 +56,10 @@ const GOALS: Goal[] = [
     tagline: "Maximize attractiveness across all 5 categories",
     accentColor: "#F59E0B",
     tips: [
-      { icon: "camera", title: "Scan Weekly", body: "Track your score every 7 days. Consistency reveals trends that motivate real change.", time: "5 min" },
-      { icon: "sun", title: "Improve Lighting & Skin", body: "Great skin adds 1–2 points instantly. Start a simple 3-step routine: cleanser, SPF, moisturiser.", time: "10 min" },
-      { icon: "target", title: "Attack Your Lowest Category", body: "Bring your weakest score up — symmetry gains are permanent, others compound fast.", time: "15 min" },
-      { icon: "moon", title: "Prioritize Sleep", body: "8 hours reduces puffiness, dark circles, and cortisol — the single biggest free upgrade.", time: "Ongoing" },
+      { icon: "camera", emoji: "📸", title: "Scan Weekly", body: "Track your score every 7 days. Consistency reveals trends that motivate real change.", time: "5 min" },
+      { icon: "sun", emoji: "☀️", title: "Improve Lighting & Skin", body: "Great skin adds 1–2 points instantly. Start a simple 3-step routine: cleanser, SPF, moisturiser.", time: "10 min" },
+      { icon: "target", emoji: "🎯", title: "Attack Your Lowest Category", body: "Bring your weakest score up — symmetry gains are permanent, others compound fast.", time: "15 min" },
+      { icon: "moon", emoji: "😴", title: "Prioritize Sleep", body: "8 hours reduces puffiness, dark circles, and cortisol — the single biggest free upgrade.", time: "Ongoing" },
     ],
   },
   {
@@ -69,10 +69,10 @@ const GOALS: Goal[] = [
     tagline: "Build a physique that enhances your facial structure",
     accentColor: "#7C3AED",
     tips: [
-      { icon: "activity", title: "Train 4× Per Week", body: "Upper/lower split. Focus on chest, shoulders, and back — muscles that widen your frame.", time: "60 min" },
-      { icon: "coffee", title: "Hit 0.8g Protein Per Pound", body: "Track macros for at least 4 weeks. Protein is non-negotiable for muscle synthesis.", time: "Ongoing" },
-      { icon: "zap", title: "Progressive Overload", body: "Add weight or reps every week. The muscle doesn't grow from comfort — push the last rep.", time: "Each session" },
-      { icon: "moon", title: "Sleep Is When You Grow", body: "Growth hormone peaks during deep sleep. 7–9 hours is mandatory, not optional.", time: "Ongoing" },
+      { icon: "activity", emoji: "🏋️", title: "Train 4× Per Week", body: "Upper/lower split. Focus on chest, shoulders, and back — muscles that widen your frame.", time: "60 min" },
+      { icon: "coffee", emoji: "🥩", title: "Hit 0.8g Protein Per Pound", body: "Track macros for at least 4 weeks. Protein is non-negotiable for muscle synthesis.", time: "Ongoing" },
+      { icon: "zap", emoji: "⚡", title: "Progressive Overload", body: "Add weight or reps every week. The muscle doesn't grow from comfort — push the last rep.", time: "Each session" },
+      { icon: "moon", emoji: "🌙", title: "Sleep Is When You Grow", body: "Growth hormone peaks during deep sleep. 7–9 hours is mandatory, not optional.", time: "Ongoing" },
     ],
   },
   {
@@ -82,10 +82,10 @@ const GOALS: Goal[] = [
     tagline: "Reveal your bone structure and sharpen every feature",
     accentColor: "#EF4444",
     tips: [
-      { icon: "trending-down", title: "250–500 Cal Deficit Daily", body: "Slow cuts preserve muscle. Aim for 0.5–1 lb per week. Use a calorie tracking app for 30 days.", time: "Ongoing" },
-      { icon: "droplet", title: "Drink 3L of Water Daily", body: "Water suppresses appetite, reduces face puffiness, and improves skin clarity simultaneously.", time: "All day" },
-      { icon: "activity", title: "Add 7,000 Steps/Day", body: "Walking is underrated fat loss. It doesn't spike cortisol like intense cardio.", time: "60 min" },
-      { icon: "coffee", title: "Cut Liquid Calories First", body: "Juice, soda, alcohol — eliminate these first. They add hundreds of empty calories.", time: "Ongoing" },
+      { icon: "trending-down", emoji: "📉", title: "250–500 Cal Deficit Daily", body: "Slow cuts preserve muscle. Aim for 0.5–1 lb per week. Use a calorie tracking app for 30 days.", time: "Ongoing" },
+      { icon: "droplet", emoji: "💧", title: "Drink 3L of Water Daily", body: "Water suppresses appetite, reduces face puffiness, and improves skin clarity simultaneously.", time: "All day" },
+      { icon: "activity", emoji: "🚶", title: "Add 7,000 Steps/Day", body: "Walking is underrated fat loss. It doesn't spike cortisol like intense cardio.", time: "60 min" },
+      { icon: "coffee", emoji: "🥤", title: "Cut Liquid Calories First", body: "Juice, soda, alcohol — eliminate these first. They add hundreds of empty calories.", time: "Ongoing" },
     ],
   },
   {
@@ -95,10 +95,10 @@ const GOALS: Goal[] = [
     tagline: "Perfect your complexion for a polished, healthy look",
     accentColor: "#60A5FA",
     tips: [
-      { icon: "droplet", title: "Double Cleanse Every Night", body: "Oil cleanser first, then water-based cleanser. Removes SPF, sebum, and pollutants.", time: "5 min" },
-      { icon: "sun", title: "SPF 50 Every Morning", body: "UV damage is the #1 cause of uneven skin tone and aging. Apply even on cloudy days.", time: "2 min" },
-      { icon: "star", title: "Add Retinol (3× Per Week)", body: "Start low (0.025%). Retinol accelerates cell turnover, clears acne, reduces fine lines.", time: "PM only" },
-      { icon: "moon", title: "Silk Pillowcase + Clean Phone", body: "Friction and bacteria cause breakouts overnight. Two simple changes with outsized results.", time: "One-time" },
+      { icon: "droplet", emoji: "🧴", title: "Double Cleanse Every Night", body: "Oil cleanser first, then water-based cleanser. Removes SPF, sebum, and pollutants.", time: "5 min" },
+      { icon: "sun", emoji: "☀️", title: "SPF 50 Every Morning", body: "UV damage is the #1 cause of uneven skin tone and aging. Apply even on cloudy days.", time: "2 min" },
+      { icon: "star", emoji: "⭐", title: "Add Retinol (3× Per Week)", body: "Start low (0.025%). Retinol accelerates cell turnover, clears acne, reduces fine lines.", time: "PM only" },
+      { icon: "moon", emoji: "🛏️", title: "Silk Pillowcase + Clean Phone", body: "Friction and bacteria cause breakouts overnight. Two simple changes with outsized results.", time: "One-time" },
     ],
   },
   {
@@ -108,10 +108,10 @@ const GOALS: Goal[] = [
     tagline: "Define your jaw and facial structure for a chiselled look",
     accentColor: "#22C55E",
     tips: [
-      { icon: "triangle", title: "Mew Daily", body: "Rest your tongue flat on the roof of your mouth at all times. Foundation of long-term jaw development.", time: "All day" },
-      { icon: "trending-down", title: "Lose Face Fat First", body: "You cannot spot-reduce, but a 500 cal deficit reveals the jaw you already have.", time: "Ongoing" },
-      { icon: "activity", title: "Chew Hard Foods", body: "Carrots, hard bread, mastic gum — daily chewing exercises the masseter and widens the jaw.", time: "Meals" },
-      { icon: "moon", title: "Fix Your Head Posture", body: "Forward head posture weakens jaw appearance. Pull your chin back — hold all day.", time: "All day" },
+      { icon: "triangle", emoji: "👅", title: "Mew Daily", body: "Rest your tongue flat on the roof of your mouth at all times. Foundation of long-term jaw development.", time: "All day" },
+      { icon: "trending-down", emoji: "📉", title: "Lose Face Fat First", body: "You cannot spot-reduce, but a 500 cal deficit reveals the jaw you already have.", time: "Ongoing" },
+      { icon: "activity", emoji: "🥕", title: "Chew Hard Foods", body: "Carrots, hard bread, mastic gum — daily chewing exercises the masseter and widens the jaw.", time: "Meals" },
+      { icon: "moon", emoji: "🪞", title: "Fix Your Head Posture", body: "Forward head posture weakens jaw appearance. Pull your chin back — hold all day.", time: "All day" },
     ],
   },
 ];
@@ -175,6 +175,7 @@ function TipCard({ tip, accent, index }: { tip: Goal["tips"][0]; accent: string;
         <View style={[styles.tipIndex, { backgroundColor: accent + "20" }]}>
           <Text style={[styles.tipIndexText, { color: accent }]}>{index + 1}</Text>
         </View>
+        <Text style={styles.tipEmoji}>{tip.emoji}</Text>
         <View style={styles.tipMeta}>
           <Text style={[styles.tipTitle, { color: done ? accent : "#fff" }]}>{tip.title}</Text>
           <View style={styles.tipTimeRow}>
@@ -547,6 +548,7 @@ const styles = StyleSheet.create({
   tipCardTop: { flexDirection: "row", alignItems: "center", gap: 10 },
   tipIndex: { width: 28, height: 28, borderRadius: 14, alignItems: "center", justifyContent: "center", flexShrink: 0 },
   tipIndexText: { fontSize: 12, fontWeight: "900" },
+  tipEmoji: { fontSize: 22, lineHeight: 26 },
   tipMeta: { flex: 1 },
   tipTitle: { fontSize: 14, fontWeight: "700" },
   tipTimeRow: { flexDirection: "row", alignItems: "center", gap: 4, marginTop: 2 },
