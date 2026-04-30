@@ -1,0 +1,96 @@
+1. Safety – User Generated Content (1.2.0)
+
+Apple believes the app may allow users to create or upload content without safety protections.
+
+Send this to Replit:
+Writing
+Insert
+
+Fix the app to fully comply with Apple App Store Guideline 1.2.0 for User Generated Content.
+
+Add the following safety features:
+
+A "Report User" button
+A "Report Content" button
+A "Block User" option
+Content moderation filtering
+Terms of use acceptance
+Privacy policy link
+Ability to remove inappropriate content
+
+If the app includes AI-generated recommendations, make sure harmful or offensive content cannot appear.
+
+What is this?
+2. Developer Information (1.5.0)
+
+Apple says your developer/contact information may be incomplete.
+
+Send this to Replit:
+Writing
+Insert
+
+Fix the app to comply with Apple Guideline 1.5.0.
+
+Make sure the app includes:
+
+A visible support email
+A working support website
+Privacy policy inside settings
+Contact page inside the app
+Accurate company/developer information
+Clear subscription support contact
+
+Add a Settings screen that shows:
+Support Email
+Privacy Policy
+Terms of Service
+Restore Purchases
+
+What is this?
+3. App Completeness (2.1.0)
+
+Apple believes some features may not work correctly.
+
+Send this to Replit:
+Writing
+Insert
+
+Fix the app to comply with Apple Guideline 2.1.0 for App Completeness.
+
+Check and repair:
+
+Login flow
+Subscription activation
+AI recommendations loading
+Buttons not responding
+Crashes
+Broken pages
+Missing content
+Empty screens
+
+Make sure every screen works properly before resubmission.
+Remove any placeholder or unfinished sections.
+
+What is this?
+4. Subscriptions / Payments (3.1.2)
+
+Apple says the subscription system may not follow App Store rules.
+
+Send this to Replit:
+Writing
+Insert
+
+Fix the subscription system to comply with Apple Guideline 3.1.2.
+
+Requirements:
+
+Use Apple In-App Purchase only
+Add "Restore Purchases" button
+Show subscription price clearly
+Show billing period clearly
+Show auto-renewal terms
+Link to Terms of Service
+Link to Privacy Policy
+Prevent subscription access before payment confirmation
+
+Verify RevenueCat or StoreKit integration works correctly.

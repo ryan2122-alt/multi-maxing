@@ -6,11 +6,17 @@ import { Alert, Platform, Pressable, ScrollView, StyleSheet, Text, View } from "
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import {
+  APP_BUILD,
+  APP_NAME,
+  APP_VERSION,
+  DEVELOPER_NAME,
   SUPPORT_EMAIL,
+  openContact,
   openContactEmail,
   openManageSubscriptions,
   openPrivacy,
   openReportEmail,
+  openSafety,
   openSupport,
   openTerms,
 } from "@/config/legal";
@@ -253,23 +259,52 @@ export function ProgressScreen() {
 
         <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>Support & Contact</Text>
         <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <SettingsRow icon="message-circle" label="Contact & Help Center" sub="Email us, report content, get help" onPress={openContact} colors={colors} />
+          <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingsRow icon="mail" label="Email Support" sub={SUPPORT_EMAIL} onPress={() => openContactEmail()} colors={colors} />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingsRow icon="globe" label="Support Website" onPress={openSupport} colors={colors} />
+        </View>
+
+        <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>Safety & Reporting</Text>
+        <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <SettingsRow icon="shield" label="Safety & Content Policy" sub="No user-to-user content. Report anything." onPress={openSafety} colors={colors} />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
           <SettingsRow icon="flag" label="Report Inappropriate Content" onPress={() => openReportEmail("content")} colors={colors} />
         </View>
 
         <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>Legal</Text>
         <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
-          <SettingsRow icon="shield" label="Privacy Policy" onPress={openPrivacy} colors={colors} />
+          <SettingsRow icon="lock" label="Privacy Policy" onPress={openPrivacy} colors={colors} />
           <View style={[styles.divider, { backgroundColor: colors.border }]} />
-          <SettingsRow icon="file-text" label="Terms of Use (EULA)" onPress={openTerms} colors={colors} />
+          <SettingsRow icon="file-text" label="Terms of Service (EULA)" onPress={openTerms} colors={colors} />
         </View>
 
         <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>Data</Text>
         <View style={[styles.settingsCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
           <SettingsRow icon="trash-2" label="Reset App Data" sub="Clears scans, history, and progress" onPress={handleResetData} colors={colors} destructive />
+        </View>
+
+        <Text style={[styles.subSectionLabel, { color: colors.mutedForeground }]}>About</Text>
+        <View style={[styles.aboutCard, { backgroundColor: colors.card, borderColor: colors.border }]}>
+          <View style={styles.aboutRow}>
+            <Text style={[styles.aboutKey, { color: colors.mutedForeground }]}>App</Text>
+            <Text style={[styles.aboutVal, { color: colors.foreground }]}>{APP_NAME}</Text>
+          </View>
+          <View style={styles.aboutRow}>
+            <Text style={[styles.aboutKey, { color: colors.mutedForeground }]}>Version</Text>
+            <Text style={[styles.aboutVal, { color: colors.foreground }]}>{APP_VERSION} (build {APP_BUILD})</Text>
+          </View>
+          <View style={styles.aboutRow}>
+            <Text style={[styles.aboutKey, { color: colors.mutedForeground }]}>Developer</Text>
+            <Text style={[styles.aboutVal, { color: colors.foreground }]}>{DEVELOPER_NAME}</Text>
+          </View>
+          <View style={styles.aboutRow}>
+            <Text style={[styles.aboutKey, { color: colors.mutedForeground }]}>Support</Text>
+            <Pressable onPress={() => openContactEmail()} hitSlop={6}>
+              <Text style={[styles.aboutLink, { color: colors.primary }]}>{SUPPORT_EMAIL}</Text>
+            </Pressable>
+          </View>
         </View>
 
         <Text style={[styles.privacyFootnote, { color: colors.mutedForeground }]}>
@@ -331,6 +366,11 @@ const styles = StyleSheet.create({
   settingsLabel: { flex: 1, fontSize: 15, fontWeight: "600" },
   divider: { height: StyleSheet.hairlineWidth, marginLeft: 50 },
   privacyFootnote: { fontSize: 12, lineHeight: 17, paddingHorizontal: 4 },
+  aboutCard: { borderRadius: 16, borderWidth: 1, padding: 16, gap: 10 },
+  aboutRow: { flexDirection: "row", alignItems: "center", justifyContent: "space-between" },
+  aboutKey: { fontSize: 13, fontWeight: "600" },
+  aboutVal: { fontSize: 13, fontWeight: "700" },
+  aboutLink: { fontSize: 13, fontWeight: "800", textDecorationLine: "underline" },
 });
 
 function SettingsRow({

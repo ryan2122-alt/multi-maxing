@@ -20,6 +20,7 @@ import Animated, {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import { SubscriptionDisclosure } from "@/components/SubscriptionDisclosure";
+import { openPrivacy, openTerms } from "@/config/legal";
 import { useApp } from "@/context/AppContext";
 import { useProducts } from "@/hooks/useProducts";
 import { IAPCancelledError, IAPUnavailableError, iapService, PRODUCT_IDS } from "@/services/iap";
@@ -258,6 +259,29 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
             </View>
 
             <View style={styles.cta}>
+              {!success && (
+                <View style={[styles.priceSummary, { borderColor: accentColor + "55", backgroundColor: accentColor + "10" }]}>
+                  <Text style={[styles.priceSummaryTitle, { color: "#fff" }]}>
+                    {isAll
+                      ? `${allPriceInfo.price} per year, billed annually`
+                      : `${scanPriceInfo.price} per week, billed weekly`}
+                  </Text>
+                  <Text style={styles.priceSummarySub}>
+                    Auto-renews unless cancelled at least 24 hours before the period ends. Manage or cancel anytime in
+                    your Apple ID Subscriptions settings.
+                  </Text>
+                  <View style={styles.priceLinkRow}>
+                    <Pressable onPress={openTerms} hitSlop={8}>
+                      <Text style={[styles.priceLink, { color: accentColor }]}>Terms of Service</Text>
+                    </Pressable>
+                    <Text style={styles.priceLinkDot}>·</Text>
+                    <Pressable onPress={openPrivacy} hitSlop={8}>
+                      <Text style={[styles.priceLink, { color: accentColor }]}>Privacy Policy</Text>
+                    </Pressable>
+                  </View>
+                </View>
+              )}
+
               {success ? (
                 <Animated.View style={[styles.successBanner, successStyle]}>
                   <Feather name="check-circle" size={28} color="#22C55E" />
@@ -349,6 +373,12 @@ const styles = StyleSheet.create({
   selectedDot: { position: "absolute", top: 12, right: 12, width: 24, height: 24, borderRadius: 12, alignItems: "center", justifyContent: "center" },
 
   cta: { gap: 14, alignItems: "center", paddingBottom: 4 },
+  priceSummary: { width: "100%", borderRadius: 16, borderWidth: 1.5, padding: 14, gap: 6, alignItems: "center" },
+  priceSummaryTitle: { fontSize: 14, fontWeight: "800", textAlign: "center" },
+  priceSummarySub: { color: "rgba(255,255,255,0.55)", fontSize: 11.5, lineHeight: 16, textAlign: "center" },
+  priceLinkRow: { flexDirection: "row", alignItems: "center", gap: 8, marginTop: 4 },
+  priceLink: { fontSize: 12, fontWeight: "800", textDecorationLine: "underline" },
+  priceLinkDot: { color: "rgba(255,255,255,0.35)", fontSize: 12 },
   purchaseBtn: { width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 10, paddingVertical: 18, borderRadius: 18 },
   purchaseBtnText: { fontSize: 17, fontWeight: "900" },
   successBanner: { width: "100%", flexDirection: "row", alignItems: "center", justifyContent: "center", gap: 12, paddingVertical: 20, borderRadius: 18, backgroundColor: "#22C55E20", borderWidth: 1, borderColor: "#22C55E44" },

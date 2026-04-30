@@ -16,6 +16,12 @@ export const SUPPORT_EMAIL = "support@mmax.app";
 
 export const MANAGE_SUBSCRIPTIONS_URL = "https://apps.apple.com/account/subscriptions";
 
+export const APP_NAME = "Multi-Max";
+export const APP_VERSION = "1.0.1";
+export const APP_BUILD = "8";
+export const DEVELOPER_NAME = "M-Max Studio";
+export const SUPPORT_HOURS = "Mon–Fri, replies within 24 hours";
+
 export function openTerms() {
   Linking.openURL(TERMS_URL).catch(() => {});
 }
@@ -30,6 +36,14 @@ export function openExternalPrivacy() {
 
 export function openSupport() {
   Linking.openURL(SUPPORT_URL).catch(() => {});
+}
+
+export function openContact() {
+  router.push("/contact");
+}
+
+export function openSafety() {
+  router.push("/safety");
 }
 
 export function openManageSubscriptions() {
