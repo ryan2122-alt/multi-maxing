@@ -494,17 +494,18 @@ export function ScanScreen() {
   const insets = useSafeAreaInsets();
   const { addScan, canScan, state } = useApp();
   const [permission, requestPermission] = useCameraPermissions();
-  const askedOnceRef = useRef(false);
+  const [requestingPerm, setRequestingPerm] = useState(false);
 
-  useEffect(() => {
-    if (Platform.OS === "web") return;
-    if (!permission) return;
-    if (askedOnceRef.current) return;
-    if (!permission.granted && permission.canAskAgain) {
-      askedOnceRef.current = true;
-      requestPermission();
+  const handleRequestPermission = async () => {
+    if (requestingPerm) return;
+    Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+    setRequestingPerm(true);
+    try {
+      await requestPermission();
+    } finally {
+      setRequestingPerm(false);
     }
-  }, [permission, requestPermission]);
+  };
 
   const cameraRef = useRef<CameraView>(null);
   const [capturing, setCapturing] = useState(false);
@@ -663,30 +664,36 @@ export function ScanScreen() {
   }
 
   if (!permission.granted) {
-    // Permission not yet granted. iOS system prompt has already been triggered
-    // automatically (see useEffect above) on first mount. If the user denied,
-    // we cannot re-prompt — only show a fallback that opens system Settings.
-    if (permission.canAskAgain) {
-      return (
-        <View style={[styles.permContainer, { backgroundColor: colors.background, paddingTop: topPad + 40 }]}>
-          <ActivityIndicator color={colors.primary} />
-        </View>
-      );
-    }
+    // Permission not yet granted. We never auto-prompt — the user must tap
+    // the button below before iOS shows its system permission dialog.
+    // If they already denied (canAskAgain === false), iOS will not show the
+    // dialog again, so we deep-link to system Settings instead.
+    const canPrompt = permission.canAskAgain;
     return (
       <View style={[styles.permContainer, { backgroundColor: colors.background, paddingTop: topPad + 60, paddingBottom: botPad }]}>
         <View style={[styles.permIcon, { backgroundColor: colors.primary + "20", borderColor: colors.primary + "40" }]}>
-          <Feather name="camera-off" size={44} color={colors.primary} />
+          <Feather name={canPrompt ? "camera" : "camera-off"} size={44} color={colors.primary} />
         </View>
-        <Text style={[styles.permTitle, { color: colors.foreground }]}>Camera is off for M-Max</Text>
+        <Text style={[styles.permTitle, { color: colors.foreground }]}>
+          {canPrompt ? "Camera access needed" : "Camera is off for M-Max"}
+        </Text>
         <Text style={[styles.permBody, { color: colors.mutedForeground }]}>
-          To run a face scan, enable camera access for M-Max in iOS Settings. Face data is used only for AI analysis and is not stored or shared.
+          {canPrompt
+            ? "M-Max needs your camera to capture front and side face photos for AI scoring. Photos stay on your device — nothing is uploaded or shared."
+            : "To run a face scan, enable camera access for M-Max in iOS Settings. Face data is used only for AI analysis and is not stored or shared."}
         </Text>
         <Pressable
-          style={({ pressed }) => [styles.permBtn, { backgroundColor: colors.primary, opacity: pressed ? 0.85 : 1 }]}
-          onPress={() => Linking.openSettings()}
+          style={({ pressed }) => [styles.permBtn, { backgroundColor: colors.primary, opacity: pressed || requestingPerm ? 0.85 : 1 }]}
+          onPress={canPrompt ? handleRequestPermission : () => Linking.openSettings()}
+          disabled={requestingPerm}
         >
-          <Text style={[styles.permBtnText, { color: colors.primaryForeground }]}>Enable in Settings</Text>
+          {requestingPerm ? (
+            <ActivityIndicator color="#fff" />
+          ) : (
+            <Text style={[styles.permBtnText, { color: "#fff" }]}>
+              {canPrompt ? "Enable Camera" : "Enable in Settings"}
+            </Text>
+          )}
         </Pressable>
       </View>
     );
