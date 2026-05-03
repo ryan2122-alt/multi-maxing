@@ -51,6 +51,20 @@ export default function PrivacyScreen() {
             </Text>
           </View>
 
+          <Section title="Face Data — Required Disclosure">
+            <P>This section answers, in order, the standard App Review questions about face data. The same information is repeated in greater detail in Section 1 below.</P>
+            <Sub>What face data does the app collect?</Sub>
+            <P>Two still photographs of your own face (one front-facing, one side-profile) captured via the device camera. No face geometry, face print, face mesh, ARKit face anchor, or any other biometric template is collected, derived, or stored.</P>
+            <Sub>What is the face data used for?</Sub>
+            <P>The two photographs are processed entirely on your device by an on-device cosmetic self-assessment routine. The routine returns numeric scores and short text tips that are displayed only inside the app, on the same device. Face data is never used for identity matching, authentication, advertising, model training, or any other purpose.</P>
+            <Sub>Will the face data be shared with any third parties? Where will it be stored?</Sub>
+            <P>No. Face data is never shared with any third party — not with the developer, advertisers, analytics providers, or cloud services. The captured photos are stored only in the app's local sandboxed storage on your own device. Nothing is transmitted off the device.</P>
+            <Sub>How long will face data be retained?</Sub>
+            <P>Until you delete it. Each photo can be removed individually from the scan history, wiped in bulk via Settings → Reset App Data, or removed entirely by uninstalling the app. There is no server-side copy because none is ever created.</P>
+            <Sub>Where in the privacy policy is this explained?</Sub>
+            <P>In Section 1 ("Face Data") of this Privacy Policy, which is also reachable from inside the app at Settings → Privacy Policy and from every paywall screen.</P>
+          </Section>
+
           <Section title="1. Face Data">
             <Sub>What face data we collect</Sub>
             <P>

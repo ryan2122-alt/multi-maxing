@@ -56,11 +56,21 @@ const SHELL = (title: string, body: string) => `<!doctype html>
 
 const PRIVACY_BODY = `
   <h1>Privacy Policy</h1>
-  <div class="updated">Last updated: April 28, 2026</div>
+  <div class="updated">Last updated: May 03, 2026</div>
 
   <div class="callout">
     <p><strong>Summary:</strong> Multi-Max processes your face photos entirely on your device. We do not upload, store on our servers, or share any face data, photos, or biometric information with anyone, ever.</p>
   </div>
+
+  <h2>Face Data — Required Disclosure</h2>
+  <p>This section answers, in order, the standard questions about face data collection and use. The same information is repeated in greater detail in Section&nbsp;1 below.</p>
+  <ul>
+    <li><strong>What face data does the app collect?</strong> Two still photographs of the user's own face (one front-facing, one side-profile) captured via the device camera. No face geometry, face print, face mesh, ARKit face anchor, or any other biometric template is collected, derived, or stored.</li>
+    <li><strong>What is the face data used for?</strong> The two photographs are processed entirely on the user's device by an on-device cosmetic self-assessment routine. The routine returns numeric scores (e.g. skin clarity, hydration, jawline definition) and short text tips that are displayed only inside the app on the same device. Face data is never used for identity matching, authentication, advertising, training models, or any other purpose.</li>
+    <li><strong>Will the face data be shared with any third parties? Where will it be stored?</strong> No. Face data is never shared with any third party — not with the developer, not with advertisers, not with analytics providers, not with cloud services. The captured photos are stored only in the app's local sandboxed storage on the user's own device. Nothing is transmitted off the device.</li>
+    <li><strong>How long will face data be retained?</strong> Until the user deletes it. Each photo can be removed individually by tapping Delete on its row in the scan history, or wiped in bulk via Settings → Reset App Data, or removed entirely by uninstalling the app. There is no server-side copy to delete because none is ever created.</li>
+    <li><strong>Where in the privacy policy is this explained?</strong> In Section&nbsp;1 ("Face Data") of this Privacy Policy, which is reachable from the App Store Connect Privacy Policy URL, from inside the app at Settings → Privacy Policy, and from every paywall screen.</li>
+  </ul>
 
   <h2>1. Face Data</h2>
   <h3>What face data we collect</h3>

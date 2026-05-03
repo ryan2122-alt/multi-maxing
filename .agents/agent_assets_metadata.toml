@@ -431,3 +431,9 @@ id = "OvoqsII5DKONQ1fJUGYDc"
 uri = "file://attached_assets/app-store-screenshots/ipad-13/result_with_person_13in.png"
 type = "image"
 title = "Result — With Person (2064×2752, 13\" iPad)"
+
+[[outputs]]
+id = "BlR2MFtWedPvn2LhbpFS2"
+uri = "file://artifacts/m-max/APPLE_REVIEW_REPLY.md"
+type = "text"
+title = "Apple Review Reply (paste into App Store Connect)"
