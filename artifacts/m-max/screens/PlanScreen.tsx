@@ -284,7 +284,7 @@ function HabitCard({ habit, onComplete }: {
   );
 }
 
-export function PlanScreen() {
+export function PlanScreen(props?: { extraTopPad?: number; hidePaywall?: boolean }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { state, completeHabit, completePlanTask } = useApp();
@@ -298,7 +298,7 @@ export function PlanScreen() {
   const [coachMsg, setCoachMsg] = useState<string | null>(null);
   const toastRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
+  const topPad = (Platform.OS === "web" ? 84 : insets.top + 16) + (props?.extraTopPad ?? 0);
   const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
 
   const enterOpacity = useSharedValue(0);

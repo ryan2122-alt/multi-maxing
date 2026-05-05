@@ -199,7 +199,7 @@ function TipCard({ tip, accent, index }: { tip: Goal["tips"][0]; accent: string;
   );
 }
 
-export function CoachScreen() {
+export function CoachScreen(props?: { extraTopPad?: number; hidePaywall?: boolean }) {
   const colors = useColors();
   const insets = useSafeAreaInsets();
   const { state, getLatestScan } = useApp();
@@ -211,7 +211,7 @@ export function CoachScreen() {
   const [chatInput, setChatInput] = useState("");
   const [chatHistory, setChatHistory] = useState<{ from: "user" | "coach"; text: string }[]>([]);
 
-  const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
+  const topPad = (Platform.OS === "web" ? 84 : insets.top + 16) + (props?.extraTopPad ?? 0);
   const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
 
   const scan = getLatestScan();

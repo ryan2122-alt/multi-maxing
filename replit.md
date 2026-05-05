@@ -32,12 +32,13 @@ See the `pnpm-workspace` skill for workspace structure, TypeScript setup, and pa
 
 A premium looksmaxxing / self-improvement mobile app built on Expo/React Native. Ground-up redesign based on a detailed product spec.
 
-**5-Tab Structure:**
+**5-Tab Structure** (Scan / Results / Progress / Coach+Plan / Settings):
 - **Scan** — Real camera (iOS/Android): CameraView, 3-state machine (idle → countdown → review), face guide corners + scan line + pulse ring. Web: Full-screen simulated viewfinder with matching UI (dark bg, face guide corners, shutter button, face-detect delay). 2.5s AI analysis animation.
 - **Results** — Score ring (animated count-up), 5-category breakdown bars (Symmetry, Jawline, Skin, Eyes, Hair), rule-based personalized glow-up tips, XP earned pill. Empty state with CTA.
 - **Progress** — Level/XP card, 3 stat cards (avg/best/total), scan history timeline with mini bars, earned badge grid, locked badge grid.
-- **Coach** — AI Coach avatar with goal cards (6 "I WANT TO" goals with AI images), goal management. Locked behind Coach+Plan paywall.
-- **Plan** — 8-step dependency-based Glow-Up roadmap (XP rewards, step connectors, lock/unlock flow), daily habit checklist (6 habits +30 XP each), weekly schedule, "Know Your Face" cards. Locked behind Coach+Plan paywall.
+- **Coach + Plan** — Single combined tab with a floating segmented switcher (`screens/CoachPlanScreen.tsx`) that toggles between two sub-views, both gated behind the Coach+Plan paywall. Mounted at `app/(tabs)/coach.tsx`; `app/(tabs)/plan.tsx` still exists as a route file but is hidden from the tab bar via `href: null`. Each child screen accepts an optional `extraTopPad` prop so the wrapper can offset content beneath the floating switcher.
+  - **Coach view** — AI Coach avatar with goal cards (6 "I WANT TO" goals with AI images), goal management.
+  - **Plan view** — 8-step dependency-based Glow-Up roadmap (XP rewards, step connectors, lock/unlock flow), daily habit checklist (6 habits +30 XP each), weekly schedule, "Know Your Face" cards.
 
 **Paywall Tiers:**
 - `isPro` — Scan unlock ($6.99–$14.99 one-time)

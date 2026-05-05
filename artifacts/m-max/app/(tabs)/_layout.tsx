@@ -79,7 +79,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="coach"
         options={{
-          title: "Coach",
+          title: "Coach + Plan",
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="brain.head.profile" tintColor={color} size={22} />
@@ -88,18 +88,7 @@ export default function TabLayout() {
             ),
         }}
       />
-      <Tabs.Screen
-        name="plan"
-        options={{
-          title: "Plan",
-          tabBarIcon: ({ color }) =>
-            isIOS ? (
-              <SymbolView name="list.bullet.clipboard.fill" tintColor={color} size={22} />
-            ) : (
-              <Feather name="list" size={22} color={color} />
-            ),
-        }}
-      />
+      <Tabs.Screen name="plan" options={{ href: null }} />
       <Tabs.Screen
         name="settings"
         options={{

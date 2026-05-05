@@ -1,2 +1,2 @@
-import { CoachScreen } from "@/screens/CoachScreen";
-export default CoachScreen;
+import { CoachPlanScreen } from "@/screens/CoachPlanScreen";
+export default CoachPlanScreen;
