@@ -12,7 +12,7 @@ export const PRIVACY_URL = "https://m-max.replit.app/api/privacy";
 // Same as above for support — implemented at /api/support on the API server.
 export const SUPPORT_URL = "https://m-max.replit.app/api/support";
 
-export const SUPPORT_EMAIL = "support@mmax.app";
+export const SUPPORT_EMAIL = "support@mmamapp.com";
 
 export const MANAGE_SUBSCRIPTIONS_URL = "https://apps.apple.com/account/subscriptions";
 
