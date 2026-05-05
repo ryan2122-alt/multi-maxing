@@ -18,9 +18,14 @@ export function CoachPlanScreen() {
 
   const isWeb = Platform.OS === "web";
   const isIOS = Platform.OS === "ios";
-  const switcherTopOffset = isWeb ? 16 : insets.top + 8;
+
+  const headerTopInset = isWeb ? 0 : insets.top;
+  const titleHeight = 36;
   const switcherHeight = 44;
-  const extraTopPad = switcherHeight + 16;
+  const headerVerticalPad = 12;
+  const headerSpacing = 10;
+  const headerHeight =
+    headerTopInset + headerVerticalPad + titleHeight + headerSpacing + switcherHeight + headerVerticalPad;
 
   const onSelect = (next: Tab) => {
     if (next === tab) return;
@@ -31,30 +36,44 @@ export function CoachPlanScreen() {
   return (
     <View style={{ flex: 1, backgroundColor: colors.background }}>
       {tab === "coach" ? (
-        <CoachScreen extraTopPad={extraTopPad} />
+        <CoachScreen extraTopPad={headerHeight - (isWeb ? 84 : insets.top + 16)} />
       ) : (
-        <PlanScreen extraTopPad={extraTopPad} />
+        <PlanScreen extraTopPad={headerHeight - (isWeb ? 84 : insets.top + 16)} />
       )}
 
       <View
-        pointerEvents="box-none"
-        style={[styles.switcherWrap, { top: switcherTopOffset }]}
+        style={[
+          styles.header,
+          {
+            paddingTop: headerTopInset + headerVerticalPad,
+            paddingBottom: headerVerticalPad,
+            backgroundColor: isIOS ? "transparent" : colors.background + "F2",
+            borderBottomColor: colors.border,
+          },
+        ]}
       >
+        {isIOS && (
+          <BlurView intensity={70} tint="dark" style={StyleSheet.absoluteFill} />
+        )}
+
+        <View style={styles.titleRow}>
+          <Feather name="zap" size={18} color={colors.primary} />
+          <Text style={[styles.title, { color: colors.foreground }]}>
+            AI Coach <Text style={{ color: colors.mutedForeground, fontWeight: "700" }}>+</Text> Plan
+          </Text>
+        </View>
+
         <View
           style={[
             styles.switcher,
             {
               borderColor: colors.border,
-              backgroundColor: isIOS ? "transparent" : colors.card + "F2",
-              overflow: "hidden",
+              backgroundColor: colors.card + (isIOS ? "AA" : "F2"),
             },
           ]}
         >
-          {isIOS && (
-            <BlurView intensity={40} tint="dark" style={StyleSheet.absoluteFill} />
-          )}
           <SegmentButton
-            label="Coach"
+            label="AI Coach"
             icon="zap"
             active={tab === "coach"}
             onPress={() => onSelect("coach")}
@@ -93,14 +112,14 @@ function SegmentButton({
         styles.segment,
         {
           backgroundColor: active ? colors.primary : "transparent",
-          opacity: pressed ? 0.8 : 1,
+          opacity: pressed ? 0.85 : 1,
         },
       ]}
       accessibilityRole="button"
       accessibilityState={{ selected: active }}
       accessibilityLabel={label}
     >
-      <Feather name={icon} size={15} color={active ? "#fff" : colors.mutedForeground} />
+      <Feather name={icon} size={14} color={active ? "#fff" : colors.mutedForeground} />
       <Text
         style={[
           styles.segmentLabel,
@@ -114,12 +133,27 @@ function SegmentButton({
 }
 
 const styles = StyleSheet.create({
-  switcherWrap: {
+  header: {
     position: "absolute",
+    top: 0,
     left: 0,
     right: 0,
     alignItems: "center",
     zIndex: 50,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+    gap: 10,
+    paddingHorizontal: 20,
+  },
+  titleRow: {
+    flexDirection: "row",
+    alignItems: "center",
+    gap: 8,
+    height: 36,
+  },
+  title: {
+    fontSize: 22,
+    fontWeight: "900",
+    letterSpacing: -0.4,
   },
   switcher: {
     flexDirection: "row",
@@ -127,7 +161,7 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     padding: 4,
     gap: 4,
-    minWidth: 220,
+    alignSelf: "center",
   },
   segment: {
     flexDirection: "row",
@@ -137,7 +171,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 18,
     paddingVertical: 9,
     borderRadius: 18,
-    minWidth: 100,
+    minWidth: 110,
   },
   segmentLabel: {
     fontSize: 13,

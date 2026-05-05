@@ -79,7 +79,7 @@ export default function TabLayout() {
       <Tabs.Screen
         name="coach"
         options={{
-          title: "Coach + Plan",
+          title: "Coach",
           tabBarIcon: ({ color }) =>
             isIOS ? (
               <SymbolView name="brain.head.profile" tintColor={color} size={22} />
