@@ -4,7 +4,7 @@ import { iapService, PRODUCT_IDS, ProductInfo } from "@/services/iap";
 
 const FALLBACK: Record<string, { price: string; period?: string }> = {
   [PRODUCT_IDS.scanWeekly]: { price: "$5.99", period: "/wk" },
-  [PRODUCT_IDS.coachPlanMonthly]: { price: "$4.99", period: "/mo" },
+  [PRODUCT_IDS.coachPlanMonthly]: { price: "$4.99", period: "/wk" },
   [PRODUCT_IDS.allAccessYearly]: { price: "$59.99", period: "/yr" },
   [PRODUCT_IDS.fullPotentialLifetime]: { price: "$5.99" },
 };

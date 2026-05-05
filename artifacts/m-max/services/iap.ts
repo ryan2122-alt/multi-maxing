@@ -1,9 +1,9 @@
 import { Platform } from "react-native";
 
 export const PRODUCT_IDS = {
-  scanWeekly: "mmax.scan.weekly",
-  coachPlanMonthly: "mmax.coachplan.monthly",
-  allAccessYearly: "mmax.allaccess.yearly",
+  scanWeekly: "com.mmax.scanpro.weekly",
+  coachPlanMonthly: "com.mmax.coach.weekly",
+  allAccessYearly: "com.mmax.subscription.yearly",
   fullPotentialLifetime: "mmax.fullpotential.lifetime",
 } as const;
 

@@ -344,7 +344,7 @@ export function PlanScreen(props?: { extraTopPad?: number; hidePaywall?: boolean
                 </View>
               ))}
             </View>
-            <SlideToUnlock label={`Slide to unlock · ${coachPrice}/mo`} accentColor="#A855F7" onSlideComplete={() => setShowConfirm(true)} />
+            <SlideToUnlock label={`Slide to unlock · ${coachPrice}/wk`} accentColor="#A855F7" onSlideComplete={() => setShowConfirm(true)} />
             <Text style={styles.lockedFine}>Coach + Plan bundle · Cancel anytime</Text>
           </Animated.View>
         </View>

@@ -308,7 +308,7 @@ export function CoachScreen(props?: { extraTopPad?: number; hidePaywall?: boolea
               ))}
             </View>
             <SlideToUnlock
-              label={`Slide to unlock · ${coachPrice}/mo`}
+              label={`Slide to unlock · ${coachPrice}/wk`}
               accentColor="#A855F7"
               onSlideComplete={() => setShowConfirm(true)}
             />

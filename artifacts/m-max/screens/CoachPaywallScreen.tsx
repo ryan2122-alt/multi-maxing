@@ -190,7 +190,7 @@ export function CoachPaywallScreen({ visible, onClose }: Props) {
               <View style={[styles.priceCard, { backgroundColor: ACCENT + "18", borderColor: ACCENT + "66" }]}>
                 <View style={styles.priceLeft}>
                   <Text style={[styles.priceAmount, { color: "#fff" }]}>{coachPrice}</Text>
-                  <Text style={[styles.pricePer, { color: "#999" }]}> / month</Text>
+                  <Text style={[styles.pricePer, { color: "#999" }]}> / week</Text>
                 </View>
                 <View style={[styles.bestValueTag, { backgroundColor: GOLD + "22", borderColor: GOLD + "55" }]}>
                   <Text style={[styles.bestValueText, { color: GOLD }]}>BEST VALUE</Text>
@@ -210,13 +210,13 @@ export function CoachPaywallScreen({ visible, onClose }: Props) {
                 ) : (
                   <>
                     <Text style={styles.ctaEmoji}>⚡</Text>
-                    <Text style={styles.ctaText}>Get Coach + Plan · {coachPrice}/mo</Text>
+                    <Text style={styles.ctaText}>Get Coach · {coachPrice}/wk</Text>
                   </>
                 )}
               </Pressable>
 
               <Text style={[styles.fine, { color: "#666" }]}>
-                Cancel anytime · Billed monthly · Secure payment
+                Cancel anytime · Billed weekly · Secure payment
               </Text>
             </ScrollView>
           )}
