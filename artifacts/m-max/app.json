@@ -4,14 +4,14 @@
     "slug": "m-max",
     "version": "1.0.1",
     "orientation": "portrait",
-    "icon": "./assets/images/app_icon.png",
+    "icon": "./assets/images/m-max-logo-transparent-1024.png",
     "scheme": "mmax",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "primaryColor": "#7C3AED",
     "description": "Multi-Max is your private, on-device self-improvement coach. Track personal wellness habits, set growth goals, and follow a personalized plan to build the best version of yourself. All photo analysis runs entirely on your device — never uploaded, never shared. Intended for personal self-assessment only.",
     "splash": {
-      "image": "./assets/images/app_icon.png",
+      "image": "./assets/images/m-max-logo-transparent-1024.png",
       "resizeMode": "contain",
       "backgroundColor": "#0A0A0F"
     },
@@ -39,7 +39,7 @@
       "package": "com.mmax.looksmaxxing",
       "versionCode": 6,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/app_icon.png",
+        "foregroundImage": "./assets/images/m-max-logo-transparent-1024.png",
         "backgroundColor": "#0A0A0F"
       },
       "permissions": [
