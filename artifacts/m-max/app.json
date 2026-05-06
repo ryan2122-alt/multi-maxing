@@ -4,7 +4,7 @@
     "slug": "m-max",
     "version": "1.0.1",
     "orientation": "portrait",
-    "icon": "./assets/images/m-max-logo-transparent-1024.png",
+    "icon": "@assets/favicon_1778025839659.png",
     "scheme": "mmax",
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
@@ -39,7 +39,7 @@
       "package": "com.mmax.looksmaxxing",
       "versionCode": 6,
       "adaptiveIcon": {
-        "foregroundImage": "./assets/images/m-max-logo-transparent-1024.png",
+        "foregroundImage": "@assets/favicon_1778025839659.png",
         "backgroundColor": "#0A0A0F"
       },
       "permissions": [
