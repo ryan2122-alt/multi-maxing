@@ -1,10 +1,10 @@
 import { Platform } from "react-native";
 
 export const PRODUCT_IDS = {
-  scanWeekly: "com.mmax.scanpro.test",
-  coachPlanMonthly: "com.mmax.coach.test",
-  allAccessYearly: "com.mmax.subscription.yearly.test",
-  fullPotentialLifetime: "mmax.fullpotential.lifetime",
+  scanWeekly: "com.mmax.iap.scan_v1",
+  coachPlanMonthly: "com.mmax.iap.coach_v1",
+  allAccessYearly: "com.mmax.iap.allaccess_v1",
+  fullPotentialLifetime: "com.mmax.iap.fullpotential_v1",
 } as const;
 
 export type ProductId = (typeof PRODUCT_IDS)[keyof typeof PRODUCT_IDS];
