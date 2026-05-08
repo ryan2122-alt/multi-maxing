@@ -282,11 +282,11 @@ export function ResultsScreen() {
         </View>
       </LinearGradient>
 
-    <ScrollView
-      style={[styles.container, { backgroundColor: "#0A0A0F" }]}
-      contentContainerStyle={{ paddingTop: 18, paddingBottom: botPad, gap: 18, paddingHorizontal: 20 }}
-      showsVerticalScrollIndicator={false}
-    >
+      <ScrollView
+        style={[styles.container, { backgroundColor: "#0A0A0F" }]}
+        contentContainerStyle={{ paddingTop: 18, paddingBottom: botPad, gap: 18, paddingHorizontal: 20 }}
+        showsVerticalScrollIndicator={false}
+      >
       {/* ── HEADER (Back · ANALYSIS · Expand) ── */}
       <View style={styles.header}>
         <Pressable
@@ -702,7 +702,7 @@ export function ResultsScreen() {
         onClose={() => setShowFPPaywall(false)}
         currentScore={scan.overall}
       />
-    </ScrollView>
+      </ScrollView>
     </View>
   );
 }

@@ -54,11 +54,11 @@ export function ProgressScreen() {
 
   return (
     <>
-    <ScrollView
-      style={[styles.container, { backgroundColor: colors.background }]}
-      contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, gap: 28, paddingHorizontal: 20 }}
-      showsVerticalScrollIndicator={false}
-    >
+      <ScrollView
+        style={[styles.container, { backgroundColor: colors.background }]}
+        contentContainerStyle={{ paddingTop: topPad, paddingBottom: botPad, gap: 28, paddingHorizontal: 20 }}
+        showsVerticalScrollIndicator={false}
+      >
       <View style={styles.header}>
         <Text style={[styles.title, { color: colors.foreground }]}>Progress</Text>
         <View style={styles.headerRight}>
@@ -197,8 +197,8 @@ export function ProgressScreen() {
         </Pressable>
       )}
 
-    </ScrollView>
-    <PaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
+      </ScrollView>
+      <PaywallScreen visible={showPaywall} onClose={() => setShowPaywall(false)} />
     </>
   );
 }
