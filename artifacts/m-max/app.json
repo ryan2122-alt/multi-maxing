@@ -21,10 +21,7 @@
       "buildNumber": "8",
       "infoPlist": {
         "NSCameraUsageDescription": "M-Max uses your camera to capture front and side face photos for on-device AI analysis. Face data is used only for AI analysis and is not stored or shared.",
-        "ITSAppUsesNonExemptEncryption": false,
-        "UIRequiresFullScreen": false,
-        "UIStatusBarStyle": "UIStatusBarStyleLightContent",
-        "UIBackgroundModes": []
+        "ITSAppUsesNonExemptEncryption": false
       },
       "privacyManifests": {
         "NSPrivacyAccessedAPITypes": [
@@ -69,7 +66,6 @@
         "expo-camera",
         {
           "cameraPermission": "M-Max uses your camera to capture front and side face photos for on-device AI analysis. Face data is used only for AI analysis and is not stored or shared.",
-          "microphonePermission": false,
           "recordAudioAndroid": false
         }
       ],
