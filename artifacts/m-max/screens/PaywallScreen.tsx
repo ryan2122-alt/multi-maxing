@@ -141,7 +141,7 @@ export function PaywallScreen({ visible, onClose }: PaywallScreenProps) {
         <Animated.View
           style={[
             styles.sheet,
-            { backgroundColor: "#0D0B18", paddingBottom: Platform.OS === "web" ? 36 : insets.bottom + 20 },
+            { backgroundColor: "#0D0B18", paddingBottom: 36 },
             sheetStyle,
           ]}
         >

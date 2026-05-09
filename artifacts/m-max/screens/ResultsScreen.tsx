@@ -170,8 +170,8 @@ function PulsingCTA({ onPress }: { onPress: () => void }) {
 // ── EMPTY STATE ──────────────────────────────────────────────────────────────
 function EmptyState() {
   const insets = useSafeAreaInsets();
-  const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
-  const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
+  const topPad = 84;
+  const botPad = 100;
   return (
     <ScrollView
       style={{ flex: 1, backgroundColor: "#0A0A0F" }}
@@ -242,8 +242,8 @@ export function ResultsScreen() {
   const [showFPPaywall, setShowFPPaywall] = useState(false);
   const scan = getLatestScan();
 
-  const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
-  const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
+  const topPad = 84;
+  const botPad = 100;
 
   if (!scan) return <EmptyState />;
 

@@ -298,8 +298,8 @@ export function PlanScreen(props?: { extraTopPad?: number; hidePaywall?: boolean
   const [coachMsg, setCoachMsg] = useState<string | null>(null);
   const toastRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const topPad = (Platform.OS === "web" ? 84 : insets.top + 16) + (props?.extraTopPad ?? 0);
-  const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
+  const topPad = (84) + (props?.extraTopPad ?? 0);
+  const botPad = 100;
 
   const enterOpacity = useSharedValue(0);
   const enterY = useSharedValue(36);

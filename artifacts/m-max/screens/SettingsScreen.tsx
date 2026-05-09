@@ -67,8 +67,8 @@ export function SettingsScreen() {
     );
   };
 
-  const topPad = Platform.OS === "web" ? 84 : insets.top + 16;
-  const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
+  const topPad = 84;
+  const botPad = 100;
 
   return (
     <>

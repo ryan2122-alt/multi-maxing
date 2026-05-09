@@ -623,8 +623,8 @@ export function ScanScreen() {
     setReviewPhotoUri(undefined);
   };
 
-  const topPad = Platform.OS === "web" ? 84 : insets.top;
-  const botPad = Platform.OS === "web" ? 100 : insets.bottom + 20;
+  const topPad = 84;
+  const botPad = 100;
   const cornerColor = faceInFrame === true ? "#22C55E" : colors.primary;
   const captureReady = faceInFrame === true && !analyzing && !capturing;
 

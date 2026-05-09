@@ -16,10 +16,10 @@ export function CoachPlanScreen() {
   const insets = useSafeAreaInsets();
   const [tab, setTab] = useState<Tab>("coach");
 
-  const isWeb = Platform.OS === "web";
-  const isIOS = Platform.OS === "ios";
+  const isWeb = true;
+  const isIOS = false;
 
-  const headerTopInset = isWeb ? 0 : insets.top;
+  const headerTopInset = 0;
   const titleHeight = 36;
   const switcherHeight = 44;
   const headerVerticalPad = 12;

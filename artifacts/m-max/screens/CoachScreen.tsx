@@ -211,8 +211,8 @@ export function CoachScreen(props?: { extraTopPad?: number; hidePaywall?: boolea
   const [chatInput, setChatInput] = useState("");
   const [chatHistory, setChatHistory] = useState<{ from: "user" | "coach"; text: string }[]>([]);
 
-  const topPad = (Platform.OS === "web" ? 84 : insets.top + 16) + (props?.extraTopPad ?? 0);
-  const botPad = Platform.OS === "web" ? 100 : insets.bottom + 80;
+  const topPad = (84) + (props?.extraTopPad ?? 0);
+  const botPad = 100;
 
   const scan = getLatestScan();
   const selected = GOALS.find((g) => g.id === selectedId) ?? null;
