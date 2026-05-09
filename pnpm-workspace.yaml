@@ -177,3 +177,5 @@ overrides:
   "minimatch>brace-expansion": "2.0.3"
   # postcss XSS via unescaped </style> (GHSA-qx2v-qp2m-jg93) — patched 8.5.14
   "postcss": "8.5.14"
+  # fast-uri path traversal + host confusion (GHSA-q3j6-qgpj-74h6, GHSA-v39h-62p7-jpjc) — patched 3.1.2
+  "fast-uri": "3.1.2"
