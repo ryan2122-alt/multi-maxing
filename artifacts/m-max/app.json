@@ -1,7 +1,7 @@
 {
   "expo": {
-    "name": "M-Max",
-    "slug": "m-max",
+    "name": "M-Maxing",
+    "slug": "multi-maxing",
     "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/app_icon.png",
